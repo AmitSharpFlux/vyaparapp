@@ -1,0 +1,57 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing</p>
+    <h1>SKU price history</h1>
+    <p>Every price change is kept: old and new price, date, who changed it and why. History cannot be edited.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" routerLink="/pricing">Price lists</a>
+</header>
+
+<section class="ui-card">
+  <app-sku-picker placeholder="Find a SKU by name, code or barcode" (selected)="select($event)" />
+</section>
+
+@if (sku(); as s) {
+  <section class="ui-card">
+    <p class="ui-eyebrow">{{ s.skuCode }}</p>
+    <h2>{{ s.displayName }}</h2>
+    @if (failed()) {
+      <p class="ui-alert" role="alert">History could not be loaded.</p>
+    } @else if (history(); as h) {
+      @if (h.items.length) {
+        <table class="ui-table ui-table-stack">
+          <thead><tr><th>When</th><th>Price list</th><th>Old</th><th>New</th><th>From</th><th>Source</th><th>By</th><th>Reason</th></tr></thead>
+          <tbody>
+            @for (e of h.items; track e.skuPriceHistoryId) {
+              <tr>
+                <td>{{ e.changedAt | date: 'medium' }}</td>
+                <td data-label="Price list">{{ e.priceListName }} <span class="ui-muted">{{ e.currencyCode }}</span></td>
+                <td data-label="Old">{{ money(e.previousPrice, e.currencyCode) }}</td>
+                <td data-label="New">
+                  @if (e.changeType === 'removed') { <span class="ui-badge ui-badge-muted">Removed</span> } @else { <strong>{{ money(e.newPrice, e.currencyCode) }}</strong> <span class="ui-muted">{{ change(e) }}</span> }
+                </td>
+                <td data-label="Effective">{{ e.effectiveFrom }}</td>
+                <td data-label="Source">{{ e.changeSource }}</td>
+                <td data-label="By">{{ e.changedByName ?? '—' }}</td>
+                <td data-label="Reason">{{ e.reason }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="ui-pager">
+          <span>{{ h.totalCount }} change(s)</span>
+          <div class="ui-actions">
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="h.page <= 1" (click)="go(h.page - 1)">Previous</button>
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="h.page >= h.totalPages" (click)="go(h.page + 1)">Next</button>
+          </div>
+        </div>
+      } @else {
+        <div class="ui-empty"><strong>No price changes yet.</strong>This SKU has never been priced in this shop.</div>
+      }
+    } @else {
+      <p class="ui-muted" aria-live="polite">Loading history…</p>
+    }
+  </section>
+} @else {
+  <div class="ui-empty"><strong>Choose a SKU</strong>to see its price changes.</div>
+}

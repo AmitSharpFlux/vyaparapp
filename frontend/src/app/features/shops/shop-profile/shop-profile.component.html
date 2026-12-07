@@ -1,0 +1,94 @@
+@if (shop(); as shop) {
+  <header class="ui-page-heading">
+    <div class="identity">
+      <div class="ui-logo">
+        @if (shop.logoUrl) { <img [src]="shop.logoUrl" [alt]="shop.shopName + ' logo'" /> } @else { {{ shop.shopName.charAt(0) }} }
+      </div>
+      <div>
+        <p class="ui-eyebrow">{{ businessType() }}</p>
+        <h1>{{ shop.shopName }}</h1>
+        <div class="badges">
+          @if (shop.isCurrent) { <span class="ui-badge">Active shop</span> }
+          @if (shop.isDefault) { <span class="ui-badge ui-badge-gold">Default</span> }
+          <span class="ui-badge" [class.ui-badge-muted]="!shop.isActive">{{ shop.isActive ? 'Active' : 'Inactive' }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="ui-actions">
+      @if (shop.isActive && !shop.isCurrent) {
+        <button class="ui-btn" type="button" [disabled]="busy()" (click)="selectShop()">Work in this shop</button>
+      }
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shop.shopId, 'settings']">Settings</a>
+      @if (canManage()) {
+        <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shop.shopId, 'edit']">Edit</a>
+      }
+    </div>
+  </header>
+
+  @if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+  <div class="layout">
+    <div>
+      <section class="ui-card">
+        <h2>Business</h2>
+        <dl>
+          <dt>Legal name</dt><dd>{{ shop.legalBusinessName || '—' }}</dd>
+          <dt>Owner</dt><dd>{{ shop.ownerName || '—' }}</dd>
+          <dt>GSTIN</dt><dd>{{ shop.gstin || 'Not registered' }}</dd>
+          <dt>PAN</dt><dd>{{ shop.panNumber || '—' }}</dd>
+          @if (shop.description) { <dt>Description</dt><dd>{{ shop.description }}</dd> }
+        </dl>
+      </section>
+      <section class="ui-card">
+        <h2>Contact and address</h2>
+        <dl>
+          <dt>Mobile</dt><dd>{{ shop.mobileNumber || '—' }}</dd>
+          <dt>Email</dt><dd>{{ shop.email || '—' }}</dd>
+          <dt>Address</dt>
+          <dd>{{ shop.address }}<br />{{ shop.city }}, {{ shop.state }} {{ shop.pinCode }}<br />{{ shop.country }}</dd>
+        </dl>
+      </section>
+    </div>
+
+    @if (canManage()) {
+      <aside>
+        <section class="ui-card">
+          <h2>Logo</h2>
+          <p>PNG, JPEG or WebP, up to 2 MB.</p>
+          <div class="ui-actions">
+            <label class="ui-btn ui-btn-secondary" [class.disabled]="busy()">
+              {{ shop.logoUrl ? 'Change logo' : 'Upload logo' }}
+              <input type="file" hidden [accept]="acceptedLogoTypes()" [disabled]="busy()" (change)="onLogoSelected($event)" />
+            </label>
+            @if (shop.logoUrl) {
+              <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="removeLogo()">Remove</button>
+            }
+          </div>
+        </section>
+        <section class="ui-card">
+          <h2>Status</h2>
+          <p>
+            @if (shop.isDefault) { The default shop is used when no shop is selected and cannot be deactivated. }
+            @else { Inactive shops are hidden from the shop selector. }
+          </p>
+          <div class="ui-actions">
+            @if (!shop.isDefault && shop.isActive) {
+              <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="makeDefault()">Make default</button>
+            }
+            @if (!shop.isDefault) {
+              <button class="ui-btn" type="button" [class.ui-btn-danger]="shop.isActive" [disabled]="busy()" (click)="toggleActive(shop)">
+                {{ shop.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+            }
+          </div>
+        </section>
+      </aside>
+    }
+  </div>
+} @else if (shop() === null) {
+  <p class="ui-alert" role="alert">This shop could not be found.</p>
+  <a class="ui-btn ui-btn-secondary" routerLink="/shops">Back to shops</a>
+} @else {
+  <p class="ui-muted">Loading…</p>
+}

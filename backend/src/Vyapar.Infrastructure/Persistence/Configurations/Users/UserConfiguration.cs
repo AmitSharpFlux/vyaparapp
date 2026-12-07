@@ -1,0 +1,4 @@
+using Microsoft.EntityFrameworkCore;using Microsoft.EntityFrameworkCore.Metadata.Builders;using Vyapar.Domain.Entities.Users;
+namespace Vyapar.Infrastructure.Persistence.Configurations.Users;
+public sealed class UserConfiguration:IEntityTypeConfiguration<User>{public void Configure(EntityTypeBuilder<User>builder){builder.ToTable("users",t=>t.HasCheckConstraint("ck_users_contact_required","email IS NOT NULL OR mobile_number IS NOT NULL"));builder.HasKey(x=>x.UserId);builder.Property(x=>x.UserId).ValueGeneratedNever();builder.Property(x=>x.FullName).HasMaxLength(200);builder.Property(x=>x.Email).HasMaxLength(200);builder.Property(x=>x.MobileNumber).HasMaxLength(20);builder.HasIndex(x=>x.Email).IsUnique().HasFilter("email IS NOT NULL");builder.HasIndex(x=>x.MobileNumber).IsUnique().HasFilter("mobile_number IS NOT NULL");}}
+

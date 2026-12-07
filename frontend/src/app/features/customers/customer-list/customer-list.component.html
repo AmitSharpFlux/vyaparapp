@@ -1,0 +1,111 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Customers</p>
+    <h1>Customers</h1>
+    <p>Search by name, mobile, customer code or GSTIN.</p>
+  </div>
+  <div class="ui-actions">
+    @if (can(permissions.import) || can(permissions.export)) {
+      <a class="ui-btn ui-btn-secondary" routerLink="/customers/import">Import / export</a>
+    }
+    @if (can(permissions.create)) {
+      <a class="ui-btn" routerLink="/customers/new">+ Add customer</a>
+    }
+  </div>
+</header>
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field ui-search">
+      Search
+      <input type="search" [formControl]="searchControl" placeholder="Name, mobile, CUS-000123 or GSTIN" autocomplete="off" />
+    </label>
+    <label class="ui-field">
+      Type
+      <select [value]="criteria().customerTypeId ?? ''" (change)="patch({ customerTypeId: $any($event.target).value || undefined })">
+        <option value="">All types</option>
+        @for (type of types(); track type.customerTypeId) {
+          <option [value]="type.customerTypeId">{{ type.typeName }}</option>
+        }
+      </select>
+    </label>
+    <label class="ui-field">
+      Status
+      <select [value]="statusValue()" (change)="setStatus($any($event.target).value)">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="all">All</option>
+      </select>
+    </label>
+    <label class="ui-field">
+      Show
+      <select [value]="criteria().scope" (change)="patch({ scope: $any($event.target).value })">
+        <option value="shop">This shop</option>
+        <option value="all">All shops</option>
+      </select>
+    </label>
+    <label class="ui-field">
+      Sort
+      <select [value]="criteria().sortBy + ':' + criteria().sortDirection" (change)="setSort($any($event.target).value)">
+        <option value="name:asc">Name A–Z</option>
+        <option value="name:desc">Name Z–A</option>
+        <option value="code:asc">Code</option>
+        <option value="createdAt:desc">Newest first</option>
+        <option value="updatedAt:desc">Recently updated</option>
+      </select>
+    </label>
+  </div>
+
+  @if (failed()) {
+    <div class="ui-alert" role="alert">
+      Customers could not be loaded.
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button>
+    </div>
+  } @else if (page(); as result) {
+    @if (result.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>Mobile</th><th>Type</th><th>City</th><th>GSTIN</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          @for (customer of result.items; track customer.customerId) {
+            <tr>
+              <td data-label="Code">{{ customer.customerCode }}</td>
+              <td>
+                <a [routerLink]="['/customers', customer.customerId]">{{ customer.customerName }}</a>
+                @if (customer.companyName) { <div class="ui-muted">{{ customer.companyName }}</div> }
+              </td>
+              <td data-label="Mobile">{{ customer.mobileNumber }}</td>
+              <td data-label="Type">{{ customer.customerType.typeName }}</td>
+              <td data-label="City">{{ customer.city }}</td>
+              <td data-label="GSTIN">{{ customer.gstin || '—' }}</td>
+              <td>
+                @if (customer.isActive) { <span class="ui-badge">Active</span> }
+                @else { <span class="ui-badge ui-badge-muted">Inactive</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} customer{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="patch({ page: result.page - 1 })">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="patch({ page: result.page + 1 })">Next</button>
+        </div>
+      </div>
+    } @else if (hasFilters()) {
+      <div class="ui-empty">
+        <strong>No customers match these filters.</strong>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="clearFilters()">Clear filters</button>
+      </div>
+    } @else {
+      <div class="ui-empty">
+        <strong>No customers yet.</strong>
+        Add your first customer or import a list from Excel.
+      </div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading customers…</p>
+  }
+</section>

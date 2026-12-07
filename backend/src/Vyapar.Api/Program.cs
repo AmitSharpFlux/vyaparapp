@@ -1,0 +1,127 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Vyapar.Api.Configuration;
+using Vyapar.Api.Modules.Authentication;
+using Vyapar.Api.Modules.Authorization;
+using Vyapar.Api.Middleware;
+using Vyapar.Api.Modules.SystemHealth;
+using Vyapar.Api.Modules.Shops;
+using Vyapar.Api.Modules.Customers;
+using Vyapar.Api.Modules.Products;
+using Vyapar.Api.Modules.Pricing;
+using Vyapar.Api.Modules.Gst;
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
+using Vyapar.Infrastructure.Configuration;
+using Vyapar.Infrastructure;
+using Vyapar.Application.Common.Interfaces;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+    options.UseUtcTimestamp = true;
+});
+
+builder.Services.AddControllers();
+builder.Services.AddOptions<JwtOptions>().Bind(builder.Configuration.GetSection(JwtOptions.SectionName)).Validate(x=>x.SigningKey.Length>=32,"JWT signing key must be at least 32 characters").ValidateOnStart();
+var jwt=builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>o.TokenValidationParameters=new TokenValidationParameters{ValidateIssuer=true,ValidIssuer=jwt.Issuer,ValidateAudience=true,ValidAudience=jwt.Audience,ValidateIssuerSigningKey=true,IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),ValidateLifetime=true,ClockSkew=TimeSpan.FromSeconds(30)});
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(o=>o.AddFixedWindowLimiter("login",x=>{x.PermitLimit=5;x.Window=TimeSpan.FromMinutes(1);x.QueueLimit=0;}));
+builder.Services.AddScoped<PasswordService>();builder.Services.AddScoped<JwtTokenService>();builder.Services.AddScoped<AuthenticationService>();builder.Services.AddScoped<PasswordRecoveryService>();builder.Services.AddScoped<IDevelopmentEmailService,DevelopmentEmailService>();builder.Services.AddScoped<PermissionService>();builder.Services.AddScoped<UserAccessService>();
+builder.Services.AddScoped<PermissionGuard>();builder.Services.AddScoped<ShopService>();builder.Services.AddScoped<ShopSettingsService>();
+builder.Services.AddScoped<CustomerService>();builder.Services.AddScoped<CustomerDuplicateDetector>();builder.Services.AddScoped<CustomerAddressService>();builder.Services.AddScoped<CustomerCreditService>();builder.Services.AddScoped<CustomerImportService>();
+builder.Services.AddScoped<ProductCategoryService>();builder.Services.AddScoped<ProductAttributeService>();builder.Services.AddScoped<ProductService>();builder.Services.AddScoped<ProductImageService>();builder.Services.AddScoped<UnitConversionService>();builder.Services.AddScoped<UnitService>();builder.Services.AddScoped<ProductVariantService>();builder.Services.AddScoped<ProductPackagingService>();builder.Services.AddScoped<ProductSkuService>();builder.Services.AddScoped<ProductSelectionService>();builder.Services.AddSingleton(TimeProvider.System);builder.Services.AddScoped<PricingContext>();builder.Services.AddScoped<PriceListService>();builder.Services.AddScoped<PriceListItemService>();builder.Services.AddScoped<PriceHistoryService>();builder.Services.AddScoped<BulkPriceUpdateService>();builder.Services.AddScoped<PriceImportService>();builder.Services.AddScoped<PricingEngineService>();builder.Services.AddScoped<CustomerPricingSupport>();builder.Services.AddScoped<CustomerPricingService>();builder.Services.AddScoped<CustomerTypePricingService>();builder.Services.AddScoped<CustomerPriceListAssignmentService>();builder.Services.AddScoped<CustomerPricingHistoryService>();
+builder.Services.AddScoped<GstCalculationService>();
+builder.Services.AddOptions<ProductCatalogueOptions>().Bind(builder.Configuration.GetSection(ProductCatalogueOptions.SectionName)).Validate(x=>x.ProductCodeDigits is >= 4 and <= 12 && x.MaxCategoryDepth is >= 1 and <= 10 && x.MaxImageBytes is > 0 and <= 3*1024*1024 && x.MaxValuesPerAttribute is > 0 and <= 1000 && x.MaxSkusPerBulkRequest is > 0 and <= 500 && x.MaxSkuMatches is > 0 and <= 200 && !string.IsNullOrWhiteSpace(x.ProductCodePrefix),"Invalid ProductCatalogue options").ValidateOnStart();
+builder.Services.AddOptions<CustomerOptions>().Bind(builder.Configuration.GetSection(CustomerOptions.SectionName)).Validate(x=>x.CodeDigits is >= 4 and <= 12 && x.MaxImportRows is > 0 and <= 20000 && x.MaxImportFileBytes is > 0 and <= 5*1024*1024,"Invalid Customers options").ValidateOnStart();
+builder.Services.AddOptions<ShopDefaultsOptions>().Bind(builder.Configuration.GetSection(ShopDefaultsOptions.SectionName)).Validate(x=>x.MaxLogoBytes is > 0 and <= 2*1024*1024,"ShopDefaults:MaxLogoBytes must be between 1 byte and 2 MB").ValidateOnStart();
+builder.Services.PostConfigure<FileStorageOptions>(o=>o.LocalRootPath=Path.Combine(builder.Environment.ContentRootPath,o.LocalRootPath));
+builder.Services.AddSingleton<Microsoft.AspNetCore.Identity.IPasswordHasher<Vyapar.Domain.Entities.Users.User>,Microsoft.AspNetCore.Identity.PasswordHasher<Vyapar.Domain.Entities.Users.User>>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+builder.Services.AddVyaparInfrastructure(builder.Configuration);
+
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularDevelopment", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Content-Disposition") // lets the SPA read download file names (customer export/template)
+            .AllowCredentials();
+    });
+});
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseCors("AngularDevelopment");
+app.UseRateLimiter();
+app.UseAuthentication();
+// Must be explicit and after UseAuthentication: otherwise ASP.NET Core auto-inserts authorization at the start
+// of the pipeline, before the bearer token is read, and every [Authorize] endpoint answers 401.
+app.UseAuthorization();
+app.UseMiddleware<TenantResolutionMiddleware>();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Vyapar API v1"));
+}
+
+// Local development storage: serve stored files (shop logos) read-only under the configured public path.
+var fileStorage=app.Services.GetRequiredService<IOptions<FileStorageOptions>>().Value;
+if(fileStorage.Provider=="Local")
+{
+    Directory.CreateDirectory(fileStorage.LocalRootPath);
+    var publicPath=new Uri(new Uri("http://placeholder"),fileStorage.PublicBaseUrl).AbsolutePath.TrimEnd('/');
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider=new PhysicalFileProvider(fileStorage.LocalRootPath),
+        RequestPath=publicPath,
+        ServeUnknownFileTypes=false,
+        OnPrepareResponse=context=>
+        {
+            context.Context.Response.Headers.XContentTypeOptions="nosniff";
+            context.Context.Response.Headers.ContentSecurityPolicy="default-src 'none'";
+            context.Context.Response.Headers.CacheControl="public,max-age=86400";
+        }
+    });
+}
+
+app.MapControllers();
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registration => registration.Tags.Contains("ready"),
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync,
+    ResultStatusCodes =
+    {
+        [HealthStatus.Healthy] = StatusCodes.Status200OK,
+        [HealthStatus.Degraded] = StatusCodes.Status200OK,
+        [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+    }
+});
+
+app.Run();
+
+public partial class Program;

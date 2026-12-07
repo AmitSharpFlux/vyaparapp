@@ -1,0 +1,94 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Products</h1>
+    <p>Each product is a general item such as Basmati Rice; pack sizes and prices come later as variants.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/categories/tree">Categories</a>
+    <a class="ui-btn ui-btn-secondary" routerLink="/products/attributes">Attributes</a>
+    <a class="ui-btn ui-btn-secondary" routerLink="/products/units">Units</a>
+    <a class="ui-btn ui-btn-secondary" routerLink="/products/skus">Find SKU</a>
+    @if (can(permissions.create)) { <a class="ui-btn" routerLink="/products/new">+ Add product</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field ui-search">
+      Search
+      <input type="search" [formControl]="searchControl" placeholder="Name, code or barcode" autocomplete="off" />
+    </label>
+    <label class="ui-field">
+      Category
+      <select [value]="criteria().categoryId ?? ''" (change)="patch({ categoryId: $any($event.target).value || undefined })">
+        <option value="">All categories</option>
+        @for (option of categoryChoices(); track option.id) {
+          <option [value]="option.id">{{ option.label }}{{ option.isActive ? '' : ' (inactive)' }}</option>
+        }
+      </select>
+    </label>
+    <label class="ui-field">
+      Status
+      <select [value]="statusValue()" (change)="setStatus($any($event.target).value)">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="all">All</option>
+      </select>
+    </label>
+    <label class="ui-field">
+      Sort
+      <select [value]="criteria().sortBy + ':' + criteria().sortDirection" (change)="setSort($any($event.target).value)">
+        <option value="name:asc">Name A–Z</option>
+        <option value="name:desc">Name Z–A</option>
+        <option value="code:asc">Code</option>
+        <option value="createdAt:desc">Newest first</option>
+      </select>
+    </label>
+    @if (criteria().categoryId) {
+      <label class="ui-check" style="align-self: center">
+        <input type="checkbox" [checked]="criteria().includeSubcategories" (change)="patch({ includeSubcategories: $any($event.target).checked })" />
+        Include subcategories
+      </label>
+    }
+  </div>
+
+  @if (failed()) {
+    <div class="ui-alert" role="alert">Products could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></div>
+  } @else if (page(); as result) {
+    @if (result.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead><tr><th>Product</th><th>Code</th><th>Category</th><th>Brand</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (p of result.items; track p.productId) {
+            <tr>
+              <td>
+                <div class="name">
+                  <div class="ui-logo thumb">@if (p.imageUrl) { <img [src]="p.imageUrl" alt="" loading="lazy" /> } @else { {{ p.productName.charAt(0) }} }</div>
+                  <a [routerLink]="['/products', p.productId]">{{ p.productName }}</a>
+                </div>
+              </td>
+              <td data-label="Code">{{ p.productCode }}</td>
+              <td data-label="Category">{{ p.category.path.join(' › ') }}</td>
+              <td data-label="Brand">{{ p.brand || '—' }}</td>
+              <td>@if (p.isActive) { <span class="ui-badge">Active</span> } @else { <span class="ui-badge ui-badge-muted">Inactive</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} product{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="patch({ page: result.page - 1 })">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="patch({ page: result.page + 1 })">Next</button>
+        </div>
+      </div>
+    } @else if (hasFilters()) {
+      <div class="ui-empty"><strong>No products match these filters.</strong><button class="ui-btn ui-btn-secondary" type="button" (click)="clearFilters()">Clear filters</button></div>
+    } @else {
+      <div class="ui-empty"><strong>No products yet.</strong>Create a category, then add products such as Rice, Sugar or Tea.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading products…</p>
+  }
+</section>

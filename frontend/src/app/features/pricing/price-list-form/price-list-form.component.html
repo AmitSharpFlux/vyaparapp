@@ -1,0 +1,48 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing</p>
+    <h1>{{ isEdit() ? 'Edit price list' : 'New price list' }}</h1>
+    <p>Prices in this list apply between its dates. Only one active default list can apply on any day.</p>
+  </div>
+</header>
+
+@if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as m) { <p class="ui-alert" role="alert">{{ m }}</p> }
+    <section class="ui-card">
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('priceListName', 'Name')">Name *
+          <input formControlName="priceListName" placeholder="e.g. Retail" />
+          @if (error('priceListName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }</label>
+        <label class="ui-field" [class.ui-invalid]="error('priceListCode', 'Code')">Code {{ isEdit() ? '*' : '' }}
+          <input formControlName="priceListCode" style="text-transform: uppercase" />
+          @if (error('priceListCode', 'Code'); as m) { <small class="ui-error">{{ m }}</small> } @else if (!isEdit()) { <small>Leave empty to use the name.</small> }</label>
+        <label class="ui-field">Type
+          <select formControlName="priceListType">@for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }</select></label>
+        <label class="ui-field" [class.ui-invalid]="error('currencyCode', 'Currency')">Currency
+          <select formControlName="currencyCode">
+            @if (!isEdit()) { <option value="">Shop currency</option> }
+            @for (c of currencies; track c) { <option [value]="c">{{ c }}</option> }
+          </select>
+          @if (error('currencyCode', 'Currency'); as m) { <small class="ui-error">{{ m }}</small> } @else if (isEdit()) { <small>Fixed once the list has prices.</small> }</label>
+        <label class="ui-field" [class.ui-invalid]="error('effectiveFrom', 'Start date')">Effective from {{ isEdit() ? '*' : '' }}
+          <input type="date" formControlName="effectiveFrom" />
+          @if (!isEdit()) { <small>Leave empty to start today.</small> }</label>
+        <label class="ui-field" [class.ui-invalid]="datesInvalid()">Effective to
+          <input type="date" formControlName="effectiveTo" />
+          @if (datesInvalid()) { <small class="ui-error">The end date must be on or after the start date.</small> } @else { <small>Optional; empty means no end.</small> }</label>
+        <label class="ui-field ui-span-all">Description <textarea formControlName="description" maxlength="500"></textarea></label>
+        @if (!isEdit()) {
+          <label class="ui-check ui-span-all"><input type="checkbox" formControlName="isDefault" />
+            <span>Make this the default price list <small>Refused if another default list already applies on these dates; use "Make default" on the overview to replace it.</small></span></label>
+        }
+      </div>
+    </section>
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create price list' }}</button>
+      <a class="ui-btn ui-btn-secondary" routerLink="/pricing">Cancel</a>
+    </div>
+  </form>
+}

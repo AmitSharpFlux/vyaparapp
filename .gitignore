@@ -1,0 +1,32 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/secrets.json
+
+# Editors and operating systems
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and generated files
+*.log
+backend/build.log
+
+# Local file storage (shop logos in development)
+backend/src/Vyapar.Api/storage/
+.test-artifacts

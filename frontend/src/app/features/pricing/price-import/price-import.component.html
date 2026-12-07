@@ -1,0 +1,74 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing{{ list() ? ' · ' + list()!.priceListName + ' · ' + list()!.currencyCode : '' }}</p>
+    <h1>Import &amp; export prices</h1>
+    <p>Edit prices in Excel and bring them back. Exports use the same columns, so an exported file can be re-imported.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', priceListId()]">Back to prices</a>
+</header>
+
+@if (error(); as e) { <p class="ui-alert" role="alert">{{ e }}</p> }
+
+@if (canImport()) {
+  <section class="ui-card">
+    <h2>Import</h2>
+    <p>Columns: <strong>SkuCode</strong>, <strong>SellingPrice</strong>, MinSellingQuantity, EffectiveFrom (yyyy-mm-dd, today or later; empty for today). Up to 5,000 rows.</p>
+    <div class="ui-actions" style="margin-bottom: 16px">
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="template('xlsx')">Excel template</button>
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="template('csv')">CSV template</button>
+    </div>
+    <div class="ui-form-grid">
+      <label class="ui-field">File (.xlsx or .csv) <input type="file" accept=".csv,.xlsx" (change)="onFile($event)" /></label>
+      <label class="ui-field">Reason (for import) <input [formControl]="reason" maxlength="500" placeholder="e.g. Supplier price list, December" /></label>
+    </div>
+    <div class="ui-actions" style="margin-top: 16px">
+      <button class="ui-btn" type="button" [disabled]="!file() || busy()" (click)="run(false)">Check file</button>
+      @if (result(); as r) {
+        @if (!r.committed && !r.errors.length && r.changeCount) {
+          <button class="ui-btn" type="button" [disabled]="busy()" (click)="run(true)">Import {{ r.changeCount }} change(s)</button>
+        }
+      }
+    </div>
+  </section>
+
+  @if (result(); as r) {
+    <section class="ui-card" aria-live="polite">
+      @if (r.committed) {
+        <p class="ui-alert ui-alert-success">Imported {{ r.changeCount }} price change(s); {{ r.unchangedCount }} row(s) were unchanged.</p>
+      } @else if (r.errors.length) {
+        <p class="ui-alert">Nothing was imported. Fix the {{ r.errors.length }} problem(s) below and check again.</p>
+      } @else {
+        <p class="ui-alert ui-alert-success">All {{ r.totalRows }} row(s) are valid: {{ r.changeCount }} change(s), {{ r.unchangedCount }} unchanged.</p>
+      }
+      @if (r.errors.length) {
+        <table class="ui-table">
+          <thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead>
+          <tbody>@for (e of r.errors.slice(0, 200); track $index) { <tr><td>{{ e.row || 'File' }}</td><td>{{ e.column || '—' }}</td><td>{{ e.message }}</td></tr> }</tbody>
+        </table>
+      }
+      @if (r.changes.length) {
+        <h2 style="margin-top: 16px">Price changes</h2>
+        <table class="ui-table ui-table-stack">
+          <thead><tr><th>SKU</th><th>Old</th><th>New</th></tr></thead>
+          <tbody>
+            @for (c of r.changes; track $index) {
+              <tr><td>{{ c.sku.skuCode }} <span class="ui-muted">{{ c.sku.productName }}</span></td><td data-label="Old">{{ money(c.oldPrice, list()?.currencyCode ?? 'INR') }}</td><td data-label="New"><strong>{{ money(c.newPrice, list()?.currencyCode ?? 'INR') }}</strong></td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+@if (canExport()) {
+  <section class="ui-card">
+    <h2>Export</h2>
+    <p>Current prices of this list, with product, variant and packaging for reference.</p>
+    <label class="ui-check"><input type="checkbox" [checked]="includeUnpriced()" (change)="includeUnpriced.set($any($event.target).checked)" /> Include SKUs without a price (to fill in)</label>
+    <div class="ui-actions" style="margin-top: 12px">
+      <button class="ui-btn" type="button" [disabled]="busy()" (click)="exportPrices('xlsx')">Export Excel</button>
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="exportPrices('csv')">Export CSV</button>
+    </div>
+  </section>
+}

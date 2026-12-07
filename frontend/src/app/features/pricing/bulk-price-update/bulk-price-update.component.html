@@ -1,0 +1,68 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing{{ list() ? ' · ' + list()!.priceListName + ' · ' + list()!.currencyCode : '' }}</p>
+    <h1>Bulk price update</h1>
+    <p>Raise or lower existing prices by a percentage or an amount. SKUs without a price are left alone.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', priceListId()]">Back to prices</a>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+<section class="ui-card">
+  <h2>1. Describe the change</h2>
+  <p>Example: +5 % for the Rice category, or −2 for everything.</p>
+  <form [formGroup]="form" (ngSubmit)="review()" class="ui-form-grid" novalidate>
+    <label class="ui-field">Change by
+      <select formControlName="mode"><option value="percentage">Percentage (%)</option><option value="fixed_amount">Amount ({{ list()?.currencyCode ?? '' }})</option></select></label>
+    <label class="ui-field" [class.ui-invalid]="form.controls.value.invalid && form.controls.value.touched">Value *
+      <input formControlName="value" inputmode="decimal" placeholder="5 or -2" />
+      <small>Negative values lower prices.</small></label>
+    <label class="ui-field">Products in
+      <select formControlName="categoryId">
+        <option value="">All priced SKUs</option>
+        @for (o of categoryChoices(); track o.id) { <option [value]="o.id">{{ o.label }}</option> }
+      </select>
+      <small>Includes subcategories.</small></label>
+    <label class="ui-field">Round to
+      <select formControlName="roundTo">@for (r of roundingSteps; track r) { <option [value]="r">{{ r === 0.01 ? 'paise (0.01)' : r }}</option> }</select></label>
+    <label class="ui-field">Effective from <input type="date" formControlName="effectiveFrom" /></label>
+    <label class="ui-field" [class.ui-invalid]="form.controls.reason.invalid && form.controls.reason.touched">Reason *
+      <input formControlName="reason" maxlength="500" placeholder="e.g. Supplier increase" /></label>
+    <div class="ui-actions ui-span-all"><button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() && !preview() ? 'Calculating…' : 'Preview changes' }}</button></div>
+  </form>
+</section>
+
+@if (preview(); as p) {
+  <section class="ui-card" aria-live="polite">
+    <h2>2. Check and confirm</h2>
+    <p>{{ p.changeCount }} price(s) change from {{ p.effectiveFrom }}; {{ p.unchangedCount }} unchanged; {{ p.skippedUnpricedCount }} SKU(s) in scope have no price.</p>
+    @if (p.errors.length) {
+      <div class="ui-alert" role="alert">
+        Nothing can be applied: {{ p.errors.length }} price(s) would be zero or negative.
+        @for (e of p.errors.slice(0, 20); track $index) { <div>{{ e.skuCode }}: {{ e.message }}</div> }
+      </div>
+    }
+    @if (p.changes.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>SKU</th><th>Old price</th><th>New price</th><th>Change</th></tr></thead>
+        <tbody>
+          @for (c of p.changes; track c.sku.productSkuId) {
+            <tr>
+              <td>{{ c.sku.skuCode }} <div class="ui-muted">{{ c.sku.productName }}{{ c.sku.variantName ? ' · ' + c.sku.variantName : '' }} · {{ c.sku.packagingName }}</div></td>
+              <td data-label="Old">{{ money(c.oldPrice, p.currencyCode) }}</td>
+              <td data-label="New"><strong>{{ money(c.newPrice, p.currencyCode) }}</strong></td>
+              <td data-label="Change" [class.up]="(c.difference ?? 0) > 0" [class.down]="(c.difference ?? 0) < 0">{{ (c.difference ?? 0) > 0 ? '+' : '' }}{{ c.difference?.toFixed(2) }} ({{ c.percentChange }}%)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="ui-empty"><strong>No prices would change.</strong></div>
+    }
+    <div class="ui-actions" style="margin-top: 16px">
+      <button class="ui-btn" type="button" [disabled]="busy() || !p.changeCount || p.errors.length" (click)="apply()">{{ busy() ? 'Applying…' : 'Confirm ' + p.changeCount + ' change(s)' }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="preview.set(null)">Cancel</button>
+    </div>
+  </section>
+}

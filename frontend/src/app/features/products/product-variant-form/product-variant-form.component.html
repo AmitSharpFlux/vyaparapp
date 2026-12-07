@@ -1,0 +1,75 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>{{ isEdit() ? 'Edit variant' : 'Add variant' }}</h1>
+    <p>A variety, grade or version of the product. Pack sizes are set up as packaging, not as variants.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <a [routerLink]="['/products', productId()]">Back to product</a></p>
+} @else if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+    <section class="ui-card">
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('variantName', 'Name')">
+          Variant name *
+          <input formControlName="variantName" placeholder="e.g. Basmati" autocomplete="off" />
+          @if (error('variantName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('variantCode', 'Code')">
+          Variant code {{ isEdit() ? '*' : '' }}
+          <input formControlName="variantCode" autocomplete="off" style="text-transform: uppercase" />
+          @if (error('variantCode', 'Code'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else { <small>Used in generated SKU codes. {{ isEdit() ? '' : 'Leave empty to use the name.' }}</small> }
+        </label>
+        <label class="ui-field">
+          Display order
+          <input formControlName="displayOrder" type="number" min="0" max="9999" />
+        </label>
+        <label class="ui-field ui-span-all">
+          Description
+          <textarea formControlName="description" maxlength="1000"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="ui-card" [formGroup]="attributeControls">
+      <h2>Attributes</h2>
+      <p>Values for the characteristics this product leaves open, e.g. Variety or Origin.</p>
+      @if (definitions().length) {
+        <div class="ui-form-grid">
+          @for (d of definitions(); track d.productAttributeId) {
+            <label class="ui-field">
+              {{ d.attributeName }}{{ d.isActive ? '' : ' (inactive)' }}
+              @if (d.dataType === 'list') {
+                <select [formControlName]="d.productAttributeId">
+                  <option value="">— Not set —</option>
+                  @for (value of activeValues(d); track value.productAttributeValueId) {
+                    <option [value]="value.productAttributeValueId">{{ value.value }}{{ value.isActive ? '' : ' (inactive)' }}</option>
+                  }
+                </select>
+              } @else {
+                <input [formControlName]="d.productAttributeId" maxlength="200" />
+              }
+            </label>
+          }
+        </div>
+      } @else {
+        <div class="ui-empty">
+          <strong>No open attributes.</strong>
+          To describe variants by Variety, Grade and so on, add those attributes to the product without a value.
+          <a [routerLink]="['/products', productId()]">Edit product attributes</a>
+        </div>
+      }
+    </section>
+
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add variant' }}</button>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/products', productId()]">Cancel</a>
+    </div>
+  </form>
+}

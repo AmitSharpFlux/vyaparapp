@@ -1,0 +1,4 @@
+using Microsoft.EntityFrameworkCore;using Microsoft.EntityFrameworkCore.Metadata.Builders;using Vyapar.Domain.Entities.Tenants;
+namespace Vyapar.Infrastructure.Persistence.Configurations.Tenants;
+public sealed class TenantUserConfiguration:IEntityTypeConfiguration<TenantUser>{public void Configure(EntityTypeBuilder<TenantUser>builder){builder.ToTable("tenant_users");builder.HasKey(x=>x.TenantUserId);builder.Property(x=>x.TenantUserId).ValueGeneratedNever();builder.Property(x=>x.MembershipStatus).HasMaxLength(30).IsRequired();builder.HasOne(x=>x.Tenant).WithMany(x=>x.TenantUsers).HasForeignKey(x=>x.TenantId).OnDelete(DeleteBehavior.Restrict);builder.HasOne(x=>x.User).WithMany(x=>x.TenantUsers).HasForeignKey(x=>x.UserId).OnDelete(DeleteBehavior.Restrict);builder.HasIndex(x=>new{x.TenantId,x.UserId}).IsUnique().HasFilter("membership_status = 'active'").HasDatabaseName("ux_tenant_users_active_membership");}}
+

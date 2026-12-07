@@ -1,0 +1,193 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Customers</p>
+    <h1>{{ isEdit() ? 'Edit customer' : 'Add customer' }}</h1>
+    <p>Fields marked * are required. Phone numbers are saved with their country code.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <a routerLink="/customers">Back to customers</a></p>
+} @else if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading customer…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+    <section class="ui-card">
+      <h2>Contact</h2>
+      <p>Who the customer is and how to reach them.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('customerName', 'Name')">
+          Customer name *
+          <input formControlName="customerName" autocomplete="off" />
+          @if (error('customerName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('customerTypeId', 'Customer type')">
+          Customer type *
+          <select formControlName="customerTypeId">
+            @for (type of types(); track type.customerTypeId) {
+              <option [value]="type.customerTypeId">{{ type.typeName }}</option>
+            }
+          </select>
+          @if (error('customerTypeId', 'Customer type'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('mobileNumber', 'Mobile number')">
+          Mobile number *
+          <input formControlName="mobileNumber" type="tel" inputmode="tel" (blur)="checkEarly()" />
+          @if (error('mobileNumber', 'Mobile number'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else { <small>10-digit Indian mobile, or +country code for other countries.</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('whatsAppNumber', 'WhatsApp number')">
+          WhatsApp number
+          <input formControlName="whatsAppNumber" type="tel" inputmode="tel" (blur)="checkEarly()" />
+          @if (error('whatsAppNumber', 'WhatsApp number'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('alternateMobileNumber', 'Alternate mobile')">
+          Alternate mobile
+          <input formControlName="alternateMobileNumber" type="tel" inputmode="tel" (blur)="checkEarly()" />
+          @if (error('alternateMobileNumber', 'Alternate mobile'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('email', 'Email')">
+          Email
+          <input formControlName="email" type="email" autocomplete="off" />
+          @if (error('email', 'Email'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        @if (earlyWarning().length) {
+          <p class="ui-alert ui-span-all" role="status">
+            Possible existing customer:
+            @for (match of earlyWarning(); track match.customerId) {
+              <a [routerLink]="['/customers', match.customerId]" target="_blank">{{ match.customerCode }} {{ match.customerName }}</a>{{ $last ? '' : ', ' }}
+            }
+          </p>
+        }
+      </div>
+    </section>
+
+    <section class="ui-card">
+      <h2>Business &amp; tax</h2>
+      <p>Optional. GSTIN and PAN are checked for a valid format.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('companyName', 'Company name')">
+          Company name
+          <input formControlName="companyName" />
+          @if (error('companyName', 'Company name'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('gstin', 'GSTIN')">
+          GSTIN
+          <input formControlName="gstin" maxlength="15" (blur)="checkEarly()" />
+          @if (error('gstin', 'GSTIN'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('panNumber', 'PAN') || panMismatch()">
+          PAN
+          <input formControlName="panNumber" maxlength="10" />
+          @if (error('panNumber', 'PAN'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (panMismatch()) { <small class="ui-error">PAN must match characters 3–12 of the GSTIN.</small> }
+        </label>
+      </div>
+    </section>
+
+    <section class="ui-card">
+      <h2>Billing address</h2>
+      <p>Used on invoices.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error('billingAddressLine1', 'Address')">
+          Address line 1 *
+          <input formControlName="billingAddressLine1" />
+          @if (error('billingAddressLine1', 'Address'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field ui-span-all">
+          Address line 2
+          <input formControlName="billingAddressLine2" />
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('city', 'City')">
+          City *
+          <input formControlName="city" />
+          @if (error('city', 'City'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('state', 'State')">
+          State *
+          <input formControlName="state" />
+          @if (error('state', 'State'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('country', 'Country')">
+          Country *
+          <input formControlName="country" />
+          @if (error('country', 'Country'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('pinCode', 'PIN code')">
+          PIN code *
+          <input formControlName="pinCode" inputmode="numeric" />
+          @if (error('pinCode', 'PIN code'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error('notes', 'Notes')">
+          Notes
+          <textarea formControlName="notes" maxlength="2000"></textarea>
+          @if (error('notes', 'Notes'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+      </div>
+    </section>
+
+    @if (!isEdit()) {
+      <section class="ui-card">
+        <label class="ui-check">
+          <input type="checkbox" formControlName="addDelivery" />
+          <span>Add a delivery address now <small>You can add more delivery addresses later.</small></span>
+        </label>
+        @if (form.controls.addDelivery.value) {
+          <div class="ui-form-grid" formGroupName="delivery" style="margin-top: 16px">
+            <label class="ui-field">Label <input formControlName="label" placeholder="Godown, Home…" /></label>
+            <label class="ui-field">Contact name <input formControlName="contactName" /></label>
+            <label class="ui-field" [class.ui-invalid]="error('delivery.contactPhone', 'Contact phone')">
+              Contact phone <input formControlName="contactPhone" type="tel" />
+              @if (error('delivery.contactPhone', 'Contact phone'); as m) { <small class="ui-error">{{ m }}</small> }
+            </label>
+            <label class="ui-field ui-span-all" [class.ui-invalid]="error('delivery.addressLine1', 'Address')">
+              Address *
+              <input formControlName="addressLine1" />
+              @if (error('delivery.addressLine1', 'Address'); as m) { <small class="ui-error">{{ m }}</small> }
+            </label>
+            <label class="ui-field" [class.ui-invalid]="error('delivery.city', 'City')">City * <input formControlName="city" /></label>
+            <label class="ui-field" [class.ui-invalid]="error('delivery.state', 'State')">State * <input formControlName="state" /></label>
+            <label class="ui-field" [class.ui-invalid]="error('delivery.country', 'Country')">Country * <input formControlName="country" /></label>
+            <label class="ui-field" [class.ui-invalid]="error('delivery.pinCode', 'PIN code')">
+              PIN code * <input formControlName="pinCode" inputmode="numeric" />
+              @if (error('delivery.pinCode', 'PIN code'); as m) { <small class="ui-error">{{ m }}</small> }
+            </label>
+          </div>
+        }
+      </section>
+    }
+
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add customer' }}</button>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="isEdit() ? ['/customers', customerId()] : ['/customers']">Cancel</a>
+    </div>
+  </form>
+}
+
+<dialog #duplicateDialog class="ui-dialog" aria-labelledby="duplicate-title">
+  <h2 id="duplicate-title">This may be an existing customer</h2>
+  <p class="ui-muted">Check the matches below. Open an existing customer instead, or save anyway if this is a different person. Records are never merged automatically.</p>
+  <table class="ui-table">
+    <thead><tr><th>Customer</th><th>Mobile</th><th>Why</th></tr></thead>
+    <tbody>
+      @for (match of duplicates(); track match.customerId) {
+        <tr>
+          <td>
+            <a [routerLink]="['/customers', match.customerId]" (click)="closeDialog()">{{ match.customerCode }} · {{ match.customerName }}</a>
+            <div class="ui-muted">{{ match.city }}{{ match.isActive ? '' : ' · inactive' }}</div>
+          </td>
+          <td>{{ match.mobileNumber }}</td>
+          <td>
+            @for (reason of match.reasons; track reason) { <div>{{ reasonLabels[reason] }}</div> }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <div class="ui-actions">
+    <button class="ui-btn ui-btn-secondary" type="button" (click)="closeDialog()">Go back and edit</button>
+    <button class="ui-btn" type="button" [disabled]="saving()" (click)="submit(true)">{{ saving() ? 'Saving…' : 'Save anyway' }}</button>
+  </div>
+</dialog>

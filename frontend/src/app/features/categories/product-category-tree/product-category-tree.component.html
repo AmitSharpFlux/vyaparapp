@@ -1,0 +1,94 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Category tree</h1>
+    <p>Select a category to see its details, add subcategories or view its products.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/categories">List view</a>
+    @if (canManage()) { <a class="ui-btn" routerLink="/categories/new">+ Top-level category</a> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+<div class="layout">
+  <section class="ui-card">
+    <div class="ui-actions" style="margin-bottom: 12px">
+      <label class="ui-check"><input type="checkbox" [checked]="includeInactive()" (change)="setIncludeInactive($any($event.target).checked)" /> Show inactive</label>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="expandAll(true)">Expand all</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="expandAll(false)">Collapse all</button>
+    </div>
+
+    @if (loadError()) {
+      <div class="ui-alert" role="alert">The category tree could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></div>
+    } @else if (tree(); as nodes) {
+      @if (nodes.length) {
+        <ul class="tree" role="tree">
+          <ng-container *ngTemplateOutlet="branch; context: { $implicit: nodes }" />
+        </ul>
+      } @else {
+        <div class="ui-empty"><strong>No categories yet.</strong>Start with a top-level category such as Rice or Pulses.</div>
+      }
+    } @else {
+      <p class="ui-muted" aria-live="polite">Loading categories…</p>
+    }
+  </section>
+
+  <aside class="ui-card details">
+    @if (selected(); as c) {
+      <div class="ui-logo">
+        @if (c.imageUrl) { <img [src]="c.imageUrl" alt="" /> } @else { {{ c.categoryName.charAt(0) }} }
+      </div>
+      <p class="ui-eyebrow">{{ c.path.slice(0, -1).join(' › ') || 'Top level' }}</p>
+      <h2>{{ c.categoryName }}</h2>
+      @if (!c.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> }
+      @if (c.description) { <p>{{ c.description }}</p> }
+      <dl class="ui-dl">
+        <div><dt>Code</dt><dd>{{ c.categoryCode }}</dd></div>
+        <div><dt>Level</dt><dd>{{ c.level }}</dd></div>
+        <div><dt>Products</dt><dd>{{ c.productCount }}</dd></div>
+        <div><dt>Subcategories</dt><dd>{{ c.subcategoryCount }}</dd></div>
+      </dl>
+      <div class="ui-actions" style="margin-top: 16px">
+        <a class="ui-btn ui-btn-secondary" [routerLink]="['/products']" [queryParams]="{ categoryId: c.productCategoryId }">View products</a>
+        @if (canManage()) {
+          @if (c.isActive) { <a class="ui-btn ui-btn-secondary" routerLink="/categories/new" [queryParams]="{ parentId: c.productCategoryId }">+ Subcategory</a> }
+          <a class="ui-btn ui-btn-secondary" [routerLink]="['/categories', c.productCategoryId, 'edit']">Edit</a>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="toggleActive()">{{ c.isActive ? 'Deactivate' : 'Activate' }}</button>
+          <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy() || c.productCount > 0 || c.subcategoryCount > 0" (click)="remove()">Delete</button>
+        }
+      </div>
+      @if (canManage() && (c.productCount > 0 || c.subcategoryCount > 0)) {
+        <p class="ui-muted">Categories with products or subcategories cannot be deleted; deactivate them instead.</p>
+      }
+    } @else {
+      <div class="ui-empty"><strong>No category selected.</strong>Choose one from the tree.</div>
+    }
+  </aside>
+</div>
+
+<ng-template #branch let-nodes>
+  @for (node of nodes; track node.productCategoryId) {
+    <li role="treeitem" [attr.aria-expanded]="node.children.length ? expanded().has(node.productCategoryId) : null">
+      <div class="node" [class.selected]="selected()?.productCategoryId === node.productCategoryId" [class.inactive]="!node.isActive">
+        @if (node.children.length) {
+          <button class="twisty" type="button" [attr.aria-label]="(expanded().has(node.productCategoryId) ? 'Collapse ' : 'Expand ') + node.categoryName" (click)="toggle(node)">
+            {{ expanded().has(node.productCategoryId) ? '▾' : '▸' }}
+          </button>
+        } @else {
+          <span class="twisty" aria-hidden="true"></span>
+        }
+        <button class="name" type="button" (click)="select(node)">
+          {{ node.categoryName }}
+          <span class="ui-muted">{{ node.totalProductCount }}</span>
+        </button>
+      </div>
+      @if (node.children.length && expanded().has(node.productCategoryId)) {
+        <ul role="group">
+          <ng-container *ngTemplateOutlet="branch; context: { $implicit: node.children }" />
+        </ul>
+      }
+    </li>
+  }
+</ng-template>

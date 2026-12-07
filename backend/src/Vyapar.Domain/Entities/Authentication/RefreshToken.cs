@@ -1,0 +1,2 @@
+namespace Vyapar.Domain.Entities.Authentication;
+public sealed class RefreshToken{public Guid RefreshTokenId{get;set;}=Guid.CreateVersion7();public Guid UserId{get;set;}public Guid? TenantId{get;set;}public Guid? ShopId{get;set;}public required string TokenHash{get;set;}public DateTimeOffset ExpiresAt{get;set;}public DateTimeOffset CreatedAt{get;set;}=DateTimeOffset.UtcNow;public DateTimeOffset? RevokedAt{get;set;}public Guid? ReplacedByTokenId{get;set;}public bool IsActive=>RevokedAt is null&&ExpiresAt>DateTimeOffset.UtcNow;}

@@ -1,0 +1,33 @@
+<section class="ui-card">
+  <h2>{{ rule() ? 'Edit special price for ' + rule()!.sku.skuCode : 'New special price' }}</h2>
+  <p>Only this customer pays this price, in this shop. The standard price list is not changed.</p>
+  @if (error(); as e) {
+    <div class="ui-alert" role="alert">
+      {{ e }}
+      @for (c of conflicts(); track $index) {
+        <div>Conflicts with {{ money(c.sellingPrice, rule()?.currencyCode ?? 'INR') }} for quantities {{ c.minQuantity ?? 0 }}–{{ c.maxQuantity ?? '∞' }}, {{ c.effectiveFrom }} → {{ c.effectiveTo ?? 'open' }}</div>
+      }
+    </div>
+  }
+  @if (!rule()) {
+    <app-sku-picker placeholder="Product, SKU code or barcode" (selected)="sku.set($event)" />
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="ui-form-grid" style="margin-top: 12px">
+    <label class="ui-field" [class.ui-invalid]="form.controls.sellingPrice.invalid && form.controls.sellingPrice.touched">Special price *
+      <input formControlName="sellingPrice" inputmode="decimal" placeholder="e.g. 115" />
+      <small>Per {{ sku()?.sellingUnit?.symbol ?? rule()?.sku?.sellingUnitSymbol ?? 'selling unit' }}.</small></label>
+    <label class="ui-field" [class.ui-invalid]="form.controls.minQuantity.invalid">From quantity
+      <input formControlName="minQuantity" inputmode="decimal" placeholder="any" /></label>
+    <label class="ui-field" [class.ui-invalid]="form.controls.maxQuantity.invalid">Up to quantity
+      <input formControlName="maxQuantity" inputmode="decimal" placeholder="no limit" /></label>
+    <label class="ui-field">Effective from <input type="date" formControlName="effectiveFrom" [min]="today" /></label>
+    <label class="ui-field">Effective to <input type="date" formControlName="effectiveTo" /><small>Optional.</small></label>
+    <label class="ui-field ui-span-all" [class.ui-invalid]="form.controls.reason.invalid && form.controls.reason.touched">Reason *
+      <input formControlName="reason" maxlength="500" placeholder="e.g. Long-standing customer" /></label>
+    @if (problem(); as p) { <p class="ui-error ui-span-all">{{ p }}</p> }
+    <div class="ui-actions ui-span-all">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save special price' }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="cancelled.emit()">Cancel</button>
+    </div>
+  </form>
+</section>

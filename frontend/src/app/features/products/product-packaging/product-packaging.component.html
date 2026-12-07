@@ -1,0 +1,137 @@
+<section class="ui-card" id="packaging">
+  <div class="ui-page-heading" style="margin-bottom: 12px">
+    <div>
+      <h2>Packaging</h2>
+      <p>How the product is sold: loose by weight or volume, or in fixed packs. Prices are set separately.</p>
+    </div>
+    @if (canManage() && product().baseUnit && editing() === null) {
+      <div class="ui-actions">
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="startAdd('fixed')">+ Fixed pack</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="startAdd('loose')">+ Loose sale</button>
+      </div>
+    }
+  </div>
+
+  @if (!product().baseUnit) {
+    <div class="ui-empty">
+      <strong>Set a base unit first.</strong>
+      Pack contents are measured in the product's base unit (e.g. kg for rice).
+      @if (canManage()) { <a [routerLink]="['/products', product().productId, 'edit']">Edit product</a> }
+    </div>
+  } @else {
+    <p class="ui-muted">Base unit: {{ product().baseUnit!.unitName }} ({{ product().baseUnit!.symbol }})</p>
+  }
+
+  @if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+  @if (editing() !== null) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="ui-form-grid" style="margin-bottom: 20px">
+      @if (formError(); as e) { <p class="ui-alert ui-span-all" role="alert">{{ e }}</p> }
+      <label class="ui-field">
+        Type
+        <select formControlName="packagingType">
+          <option value="fixed">Fixed pack (packet, bag, bottle, box…)</option>
+          <option value="loose">Loose, by measured quantity</option>
+        </select>
+      </label>
+      <label class="ui-field">
+        Selling unit *
+        <select formControlName="sellingUnitId">
+          <option value="" disabled>Select a unit</option>
+          @for (u of form.controls.packagingType.value === 'loose' ? measurableUnits() : sellingUnits(); track u.measurementUnitId) {
+            <option [value]="u.measurementUnitId">{{ u.unitName }} ({{ u.symbol }})</option>
+          }
+        </select>
+        <small>{{ form.controls.packagingType.value === 'loose' ? 'The unit customers buy by, e.g. kg.' : 'What one pack is called, e.g. bag or packet.' }}</small>
+      </label>
+      @if (form.controls.packagingType.value === 'fixed') {
+        <label class="ui-field">
+          Contents
+          <select formControlName="contents">
+            <option value="unit">A quantity of a unit (25 kg)</option>
+            <option value="inner" [disabled]="!innerOptions().length">A number of other packs (12 bottles)</option>
+          </select>
+        </label>
+        <label class="ui-field" [class.ui-invalid]="form.controls.packQuantity.invalid && form.controls.packQuantity.touched">
+          {{ form.controls.contents.value === 'inner' ? 'Number of packs *' : 'Quantity *' }}
+          <input formControlName="packQuantity" inputmode="decimal" placeholder="e.g. 25" />
+          @if (form.controls.packQuantity.invalid && form.controls.packQuantity.touched) { <small class="ui-error">Enter a positive number with up to 4 decimals.</small> }
+        </label>
+        @if (form.controls.contents.value === 'unit') {
+          <label class="ui-field">
+            Unit of contents *
+            <select formControlName="packUnitId">
+              @for (u of measurableUnits(); track u.measurementUnitId) { <option [value]="u.measurementUnitId">{{ u.unitName }} ({{ u.symbol }})</option> }
+            </select>
+            <small>Must convert to {{ product().baseUnit?.unitName }}.</small>
+          </label>
+        } @else {
+          <label class="ui-field">
+            Inner pack *
+            <select formControlName="innerPackagingOptionId">
+              <option value="" disabled>Select a pack</option>
+              @for (o of innerOptions(); track o.productPackagingOptionId) { <option [value]="o.productPackagingOptionId">{{ o.packagingName }} ({{ o.description }})</option> }
+            </select>
+          </label>
+        }
+      } @else {
+        <label class="ui-field" [class.ui-invalid]="form.controls.quantityStep.invalid && form.controls.quantityStep.touched">
+          Quantity step
+          <input formControlName="quantityStep" inputmode="decimal" placeholder="e.g. 0.25" />
+          <small>Smallest amount sold. Leave empty for 0.001 (decimal units) or 1.</small>
+        </label>
+      }
+      @if (variants().length) {
+        <label class="ui-field">
+          For variant
+          <select formControlName="productVariantId">
+            <option value="">All variants</option>
+            @for (v of variants(); track v.productVariantId) { <option [value]="v.productVariantId">{{ v.variantName }}</option> }
+          </select>
+        </label>
+      }
+      <label class="ui-field">
+        Name
+        <input formControlName="packagingName" maxlength="100" placeholder="Generated, e.g. 25 kg bag" />
+      </label>
+      <label class="ui-field">
+        Display order
+        <input formControlName="displayOrder" type="number" min="0" max="9999" />
+      </label>
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save packaging' }}</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="editing.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (options(); as list) {
+    @if (list.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Packaging</th><th>Contents</th><th>In {{ product().baseUnit?.symbol }}</th><th>Applies to</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (o of list; track o.productPackagingOptionId) {
+            <tr>
+              <td><strong>{{ o.packagingName }}</strong> <span class="ui-badge ui-badge-muted">{{ o.packagingType }}</span></td>
+              <td data-label="Contents">{{ o.description }}</td>
+              <td data-label="Base quantity">{{ format(o.baseQuantity) }} {{ o.baseUnit.symbol }}{{ o.packagingType === 'loose' ? ' per ' + o.sellingUnit.symbol : '' }}</td>
+              <td data-label="Applies to">{{ variantName(o.productVariantId) }}</td>
+              <td>@if (o.isActive) { <span class="ui-badge">Active</span> } @else { <span class="ui-badge ui-badge-muted">Inactive</span> }</td>
+              <td>
+                @if (canManage()) {
+                  <div class="ui-actions">
+                    <button class="ui-btn ui-btn-secondary" type="button" (click)="startEdit(o)">Edit</button>
+                    <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="toggle(o)">{{ o.isActive ? 'Deactivate' : 'Activate' }}</button>
+                    <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="remove(o)">Delete</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (product().baseUnit) {
+      <div class="ui-empty"><strong>No packaging yet.</strong>Add a loose sale or fixed packs such as a 1 kg packet or 25 kg bag.</div>
+    }
+  }
+</section>

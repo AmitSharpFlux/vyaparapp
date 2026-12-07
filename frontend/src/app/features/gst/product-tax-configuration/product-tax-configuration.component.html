@@ -1,0 +1,68 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">{{ shop()?.shopName ?? 'Shop' }}</p>
+    <h1>Product / SKU GST</h1>
+    <p>Set a shop-specific tax rate or exemption. A SKU setting overrides its product default.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shopId(), 'gst', 'rates']">Manage GST rates</a>
+</header>
+
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+<section class="ui-card">
+  <h2>Select a sellable SKU</h2>
+  <app-sku-picker (selected)="selectSku($event)" />
+</section>
+
+@if (selectedSku(); as sku) {
+  <section class="ui-card">
+    <h2>Tax configuration · {{ sku.displayName }}</h2>
+    @if (loading()) { <p class="ui-muted">Loading tax configuration…</p> }
+    @else if (rates(); as options) {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="ui-form-grid">
+          <label class="ui-field">
+            Apply configuration to
+            <select formControlName="scope">
+              <option value="sku">This SKU only</option>
+              <option value="product">All SKUs of this product (default)</option>
+            </select>
+          </label>
+          <label class="ui-field">
+            GST rate
+            <select formControlName="gstTaxRateId">
+              <option value="">Select a saved rate</option>
+              @for (rate of options; track rate.gstTaxRateId) {
+                <option [value]="rate.gstTaxRateId">{{ rate.rateCode }} · {{ rate.rateName }} ({{ rate.ratePercentage }}%) · from {{ rate.effectiveFrom }}</option>
+              }
+            </select>
+            <small>The calculation checks whether the selected rate is effective on its transaction date.</small>
+            @if (!form.controls.isTaxExempt.value && form.controls.gstTaxRateId.invalid && form.controls.gstTaxRateId.touched) { <small class="ui-error">Choose a saved GST rate.</small> }
+          </label>
+          <label class="ui-field">
+            HSN / SAC code (optional)
+            <input formControlName="hsnSacCode" maxlength="8" inputmode="numeric" placeholder="4–8 digits" />
+            @if (form.controls.hsnSacCode.invalid && form.controls.hsnSacCode.touched) { <small class="ui-error">Use a 4–8 digit HSN/SAC code.</small> }
+          </label>
+          <label class="ui-check ui-span-all">
+            <input type="checkbox" formControlName="isTaxExempt" />
+            Mark this SKU as tax exempt
+          </label>
+        </div>
+        @if (configuration(); as config) {
+          <p class="ui-muted">Current saved configuration: {{ config.isTaxExempt ? 'Tax exempt' : config.rateCode + ' (' + config.ratePercentage + '%)' }}.</p>
+        } @else {
+          <p class="ui-muted">No SKU override exists. The product-level setting will apply, if configured.</p>
+        }
+        @if (canManage()) {
+          <div class="ui-actions">
+            <button class="ui-btn" type="submit" [disabled]="saving() || form.invalid">{{ saving() ? 'Saving…' : 'Save SKU GST' }}</button>
+          </div>
+        }
+      </form>
+    } @else {
+      <p class="ui-alert" role="alert">GST rates could not be loaded. Create a rate first.</p>
+    }
+  </section>
+}

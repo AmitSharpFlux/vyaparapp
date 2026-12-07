@@ -1,0 +1,63 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>{{ isEdit() ? 'Edit category' : 'Add category' }}</h1>
+    <p>Fields marked * are required.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <a routerLink="/categories">Back to categories</a></p>
+} @else if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading category…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+    <section class="ui-card">
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('categoryName', 'Name')">
+          Category name *
+          <input formControlName="categoryName" autocomplete="off" />
+          @if (error('categoryName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('categoryCode', 'Code')">
+          Category code {{ isEdit() ? '*' : '' }}
+          <input formControlName="categoryCode" autocomplete="off" style="text-transform: uppercase" />
+          @if (error('categoryCode', 'Code'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (!isEdit()) { <small>Leave empty to create one from the name.</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('parentCategoryId', 'Parent')">
+          Parent category
+          <select formControlName="parentCategoryId">
+            <option value="">— None (top level) —</option>
+            @for (option of parentOptions(); track option.id) {
+              <option [value]="option.id">{{ option.label }}{{ option.isActive ? '' : ' (inactive)' }}</option>
+            }
+          </select>
+          @if (error('parentCategoryId', 'Parent'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (isEdit()) { <small>Moving a category also moves its subcategories.</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('displayOrder', 'Display order')">
+          Display order
+          <input formControlName="displayOrder" type="number" min="0" max="9999" />
+          @if (error('displayOrder', 'Display order'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else { <small>Lower numbers appear first.</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error('description', 'Description')">
+          Description
+          <textarea formControlName="description" maxlength="1000"></textarea>
+          @if (error('description', 'Description'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <div class="ui-field ui-span-all">
+          Category image
+          <app-image-picker [currentUrl]="category()?.imageUrl ?? null" label="Category image" [removable]="isEdit()" [disabled]="saving()"
+            (fileChange)="image.set($event)" (removeRequested)="removeImage()" />
+        </div>
+      </div>
+    </section>
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add category' }}</button>
+      <a class="ui-btn ui-btn-secondary" routerLink="/categories/tree">Cancel</a>
+    </div>
+  </form>
+}

@@ -1,0 +1,58 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Business</p>
+    <h1>Shops</h1>
+    <p>All shops in your business. The active shop scopes your daily work.</p>
+  </div>
+  @if (canManage()) {
+    <a class="ui-btn" routerLink="/shops/new">+ Add shop</a>
+  }
+</header>
+
+@if (error(); as message) {
+  <p class="ui-alert" role="alert">{{ message }}</p>
+}
+
+<div class="toolbar">
+  <label class="ui-check">
+    <input type="checkbox" [checked]="includeInactive()" (change)="includeInactive.set($any($event.target).checked)" />
+    Show inactive shops
+  </label>
+</div>
+
+@if (shops(); as list) {
+  <div class="shop-grid">
+    @for (shop of list; track shop.shopId) {
+      <article class="ui-card shop-card" [class.inactive]="!shop.isActive">
+        <div class="identity" (click)="open(shop.shopId)">
+          <div class="ui-logo ui-logo-small">
+            @if (shop.logoUrl) { <img [src]="shop.logoUrl" alt="" /> } @else { {{ shop.shopName.charAt(0) }} }
+          </div>
+          <div>
+            <h2>{{ shop.shopName }}</h2>
+            <span class="ui-muted">{{ businessTypeLabel(shop.businessType) }} · {{ shop.city || '—' }}</span>
+          </div>
+        </div>
+        <div class="badges">
+          @if (shop.isCurrent) { <span class="ui-badge">Active shop</span> }
+          @if (shop.isDefault) { <span class="ui-badge ui-badge-gold">Default</span> }
+          @if (!shop.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> }
+        </div>
+        <div class="ui-actions">
+          <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shop.shopId]">View</a>
+          @if (shop.isActive && !shop.isCurrent) {
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="selecting() === shop.shopId" (click)="select(shop.shopId)">
+              {{ selecting() === shop.shopId ? 'Switching…' : 'Make active' }}
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p class="ui-muted">No shops to show.</p>
+    }
+  </div>
+} @else if (shops() === null) {
+  <p class="ui-alert" role="alert">Shops could not be loaded.</p>
+} @else {
+  <p class="ui-muted">Loading…</p>
+}

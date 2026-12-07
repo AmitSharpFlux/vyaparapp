@@ -1,0 +1,48 @@
+using System.Text.Json;
+using Vyapar.Domain.Entities.Tenants;
+
+namespace Vyapar.Domain.Entities.Shops;
+
+public sealed class ShopSetting : ITenantOwnedEntity
+{
+    public Guid ShopSettingId { get; set; } = Guid.CreateVersion7();
+    public Guid TenantId { get; set; }
+    public Guid ShopId { get; set; }
+
+    // General
+    public string? DisplayName { get; set; }
+    public string? DefaultLanguage { get; set; }
+    public JsonDocument SupportedLanguages { get; set; } = JsonDocument.Parse("[]");
+    public string? TimeZone { get; set; }
+    public string? DateFormat { get; set; }
+    public string? CurrencyCode { get; set; }
+
+    // Billing
+    public string? InvoicePrefix { get; set; }
+
+    /// <summary>Last issued invoice number (0 = none issued). The next invoice number is <c>InvoiceSequence + 1</c>.</summary>
+    public long InvoiceSequence { get; set; }
+
+    public string? InvoiceFooterText { get; set; }
+    public bool ShowLogoOnInvoice { get; set; } = true;
+    public int DefaultPaymentTermsDays { get; set; }
+
+    // Tax (the business GSTIN itself is stored on shops.gst_number)
+    public bool GstEnabled { get; set; }
+
+    /// <summary>Default GST calculation mode: <c>inclusive</c> or <c>exclusive</c>.</summary>
+    public string? DefaultTaxMode { get; set; }
+
+    // Orders
+    public string OrderPriceLockMode { get; set; } = ShopReferenceData.PriceLockAtConfirmation;
+    public bool RequireOrderConfirmation { get; set; } = true;
+    public bool AllowPartialFulfillment { get; set; } = true;
+
+    // Inventory
+    public bool InventoryEnabled { get; set; }
+    public bool AllowNegativeStock { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public Shop Shop { get; set; } = null!;
+}

@@ -1,0 +1,87 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing</p>
+    <h1>Price lists</h1>
+    <p>Retail, wholesale and other prices for this shop. The default list prices sales unless another list is chosen.</p>
+  </div>
+  <div class="ui-actions">
+    @if (can(permissions.history)) { <a class="ui-btn ui-btn-secondary" routerLink="/pricing/history">Price history</a> }
+    @if (can(permissions.manage)) { <a class="ui-btn" routerLink="/pricing/new">+ New price list</a> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+@if (copying(); as source) {
+  <section class="ui-card">
+    <h2>Copy {{ source.priceListName }}</h2>
+    <p>Creates a new list with the current prices, optionally adjusted. Every copied price is recorded in history.</p>
+    <form [formGroup]="copyForm" (ngSubmit)="copy()" class="ui-form-grid">
+      <label class="ui-field">New name * <input formControlName="priceListName" /></label>
+      <label class="ui-field">Type
+        <select formControlName="priceListType">@for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }</select></label>
+      <label class="ui-field" [class.ui-invalid]="copyForm.controls.adjustmentPercent.invalid">Adjust prices by %
+        <input formControlName="adjustmentPercent" inputmode="decimal" placeholder="e.g. -5" />
+        <small>Optional. Negative to reduce.</small></label>
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="busy()">Copy price list</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="copying.set(null)">Cancel</button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field ui-search">Search <input type="search" [value]="search()" (input)="search.set($any($event.target).value)" placeholder="Name or code" /></label>
+    <label class="ui-field">Status
+      <select [value]="status()" (change)="status.set($any($event.target).value)">
+        <option value="all">All</option><option value="active">Active</option><option value="inactive">Inactive</option>
+      </select></label>
+  </div>
+
+  @if (failed()) {
+    <div class="ui-alert" role="alert">Price lists could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></div>
+  } @else if (lists() === null) {
+    <p class="ui-muted" aria-live="polite">Loading price lists…</p>
+  } @else if (visible().length) {
+    <table class="ui-table ui-table-stack">
+      <thead><tr><th>Price list</th><th>Type</th><th>Currency</th><th>Dates</th><th>Priced SKUs</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (l of visible(); track l.priceListId) {
+          <tr>
+            <td>
+              <a [routerLink]="['/pricing', l.priceListId]">{{ l.priceListName }}</a>
+              <div class="ui-muted">{{ l.priceListCode }}</div>
+            </td>
+            <td data-label="Type">{{ typeLabel(l.priceListType) }}</td>
+            <td data-label="Currency"><strong>{{ l.currencyCode }}</strong></td>
+            <td data-label="Dates">{{ l.effectiveFrom }} → {{ l.effectiveTo ?? 'open' }}</td>
+            <td data-label="Priced SKUs">{{ l.pricedSkuCount }}</td>
+            <td>
+              @if (l.isDefault) { <span class="ui-badge ui-badge-gold">Default</span> }
+              @if (!l.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> }
+              @else if (!l.isEffectiveToday) { <span class="ui-badge ui-badge-muted">Not in effect today</span> }
+              @else { <span class="ui-badge">In effect</span> }
+            </td>
+            <td>
+              <div class="ui-actions">
+                <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', l.priceListId]">Prices</a>
+                @if (can(permissions.manage)) {
+                  <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', l.priceListId, 'edit']">Edit</a>
+                  @if (!l.isDefault && l.isActive) { <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="makeDefault(l)">Make default</button> }
+                  <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="startCopy(l)">Copy</button>
+                  <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="toggle(l)">{{ l.isActive ? 'Deactivate' : 'Activate' }}</button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else if ((lists() ?? []).length) {
+    <div class="ui-empty"><strong>No price lists match.</strong></div>
+  } @else {
+    <div class="ui-empty"><strong>No price lists yet.</strong>Create a Retail list and make it the default to start pricing SKUs.</div>
+  }
+</section>

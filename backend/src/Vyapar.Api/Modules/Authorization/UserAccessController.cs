@@ -1,0 +1,3 @@
+using System.Security.Claims;using Microsoft.AspNetCore.Authorization;using Microsoft.AspNetCore.Mvc;
+namespace Vyapar.Api.Modules.Authorization;
+[ApiController,Authorize,Route("api/v1/users")]public sealed class UserAccessController(UserAccessService access):ControllerBase{[HttpPut("{userId:guid}/activation")]public async Task<IActionResult> SetActivation(Guid userId,[FromBody]SetUserActivationRequest request,CancellationToken ct){await access.SetActiveAsync(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),userId,request.IsActive,ct);return NoContent();}}public sealed record SetUserActivationRequest(bool IsActive);

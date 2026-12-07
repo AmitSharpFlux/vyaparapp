@@ -1,0 +1,118 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Product attributes</h1>
+    <p>Characteristics your products can have, such as Variety, Grade, Origin or Colour. Add new ones any time.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/products">Products</a>
+    @if (canManage() && editing() !== 'new') { <button class="ui-btn" type="button" (click)="startCreate()">+ Add attribute</button> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+<ng-template #editor>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate class="ui-form-grid">
+    @if (formError(); as e) { <p class="ui-alert ui-span-all" role="alert">{{ e }}</p> }
+    <label class="ui-field" [class.ui-invalid]="error('attributeName', 'Name')">
+      Name *
+      <input formControlName="attributeName" placeholder="e.g. Variety" />
+      @if (error('attributeName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }
+    </label>
+    <label class="ui-field">
+      Type *
+      <select formControlName="dataType">
+        <option value="list">List of values</option>
+        <option value="text">Free text</option>
+      </select>
+      <small>List: choose from fixed values (Premium, Standard). Text: type any value (Punjab).</small>
+    </label>
+    <label class="ui-field" [class.ui-invalid]="error('displayOrder', 'Display order')">
+      Display order
+      <input formControlName="displayOrder" type="number" min="0" max="9999" />
+    </label>
+    <label class="ui-field ui-span-all">
+      Description
+      <input formControlName="description" maxlength="500" />
+    </label>
+    @if (editing() === 'new' && form.controls.dataType.value === 'list') {
+      <label class="ui-field ui-span-all">
+        Values
+        <input formControlName="values" placeholder="Comma separated, e.g. Premium, Standard, Economy" />
+      </label>
+    }
+    <label class="ui-check ui-span-all">
+      <input type="checkbox" formControlName="isVariantDimension" />
+      <span>Varies by variant <small>Tick for characteristics that distinguish pack sizes or SKUs of the same product.</small></span>
+    </label>
+    <div class="ui-actions ui-span-all">
+      <button class="ui-btn" type="submit" [disabled]="busy() === 'form'">{{ busy() === 'form' ? 'Saving…' : 'Save attribute' }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="editing.set(null)">Cancel</button>
+    </div>
+  </form>
+</ng-template>
+
+@if (editing() === 'new') {
+  <section class="ui-card"><h2>New attribute</h2><p>Codes are generated from the name.</p><ng-container [ngTemplateOutlet]="editor" /></section>
+}
+
+@if (loadError()) {
+  <div class="ui-alert" role="alert">Attributes could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></div>
+} @else if (attributes(); as list) {
+  @for (a of list; track a.productAttributeId) {
+    <section class="ui-card">
+      @if (editing() === a.productAttributeId) {
+        <h2>Edit {{ a.attributeName }}</h2>
+        <p>The type can change only while no product uses the attribute.</p>
+        <ng-container [ngTemplateOutlet]="editor" />
+      } @else {
+        <div class="ui-page-heading" style="margin-bottom: 8px">
+          <div>
+            <h2>{{ a.attributeName }}</h2>
+            <p>
+              <code>{{ a.attributeCode }}</code> · {{ a.dataType === 'list' ? 'List of values' : 'Free text' }}
+              @if (a.isVariantDimension) { · varies by variant }
+              @if (!a.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> }
+            </p>
+            @if (a.description) { <p>{{ a.description }}</p> }
+          </div>
+          @if (canManage()) {
+            <div class="ui-actions">
+              <button class="ui-btn ui-btn-secondary" type="button" (click)="startEdit(a)">Edit</button>
+              <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy() === a.productAttributeId" (click)="toggleActive(a)">{{ a.isActive ? 'Deactivate' : 'Activate' }}</button>
+              <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy() === a.productAttributeId" (click)="remove(a)">Delete</button>
+            </div>
+          }
+        </div>
+        @if (a.dataType === 'list') {
+          <div class="ui-actions">
+            @for (v of a.values; track v.productAttributeValueId) {
+              <span class="ui-badge" [class.ui-badge-muted]="!v.isActive">
+                {{ v.value }}
+                @if (canManage()) {
+                  <button type="button" class="ui-btn ui-btn-secondary" style="padding: 0 6px; margin-left: 4px" [attr.aria-label]="'Rename ' + v.value" (click)="renameValue(a, v)">✎</button>
+                  <button type="button" class="ui-btn ui-btn-secondary" style="padding: 0 6px" [attr.aria-label]="(v.isActive ? 'Deactivate ' : 'Activate ') + v.value" (click)="toggleValue(a, v)">{{ v.isActive ? '⏸' : '▶' }}</button>
+                  <button type="button" class="ui-btn ui-btn-danger" style="padding: 0 6px" [attr.aria-label]="'Delete ' + v.value" (click)="deleteValue(a, v)">×</button>
+                }
+              </span>
+            } @empty {
+              <span class="ui-muted">No values yet.</span>
+            }
+          </div>
+          @if (canManage()) {
+            <div class="ui-actions" style="margin-top: 12px">
+              <input class="value-input" [value]="newValues()[a.productAttributeId] ?? ''" maxlength="100" placeholder="New value"
+                [attr.aria-label]="'New value for ' + a.attributeName" (input)="setNewValue(a.productAttributeId, $any($event.target).value)" (keydown.enter)="addValue(a)" />
+              <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy() === a.productAttributeId" (click)="addValue(a)">Add value</button>
+            </div>
+          }
+        }
+      }
+    </section>
+  } @empty {
+    <div class="ui-empty"><strong>No attributes yet.</strong>Add attributes such as Variety, Grade or Origin to describe your products.</div>
+  }
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading attributes…</p>
+}

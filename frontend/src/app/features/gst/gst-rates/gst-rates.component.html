@@ -1,0 +1,60 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">{{ shop()?.shopName ?? 'Shop' }}</p>
+    <h1>GST tax rates</h1>
+    <p>Manage dated rate records. Effective and historical rates cannot be overwritten.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shopId(), 'settings']">GST settings</a>
+</header>
+
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+<section class="ui-card">
+  <h2>{{ editing() ? 'Update scheduled rate' : 'Add GST rate' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="fieldError('rateCode', 'Rate code')">Rate code<input formControlName="rateCode" maxlength="30" placeholder="GST18" />
+        @if (fieldError('rateCode', 'Rate code'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="fieldError('rateName', 'Rate name')">Rate name<input formControlName="rateName" maxlength="100" placeholder="Standard rate" />
+        @if (fieldError('rateName', 'Rate name'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="fieldError('ratePercentage', 'Rate')">Rate (%)<input type="number" formControlName="ratePercentage" min="0" max="100" step="0.01" />
+        @if (fieldError('ratePercentage', 'Rate'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="fieldError('effectiveFrom', 'Effective from')">Effective from<input type="date" formControlName="effectiveFrom" />
+        @if (fieldError('effectiveFrom', 'Effective from'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field">Effective to (optional)<input type="date" formControlName="effectiveTo" /></label>
+    </div>
+    @if (canManage()) {
+      <div class="ui-actions">
+        <button class="ui-btn" type="submit" [disabled]="saving() || form.invalid">{{ saving() ? 'Saving…' : editing() ? 'Update rate' : 'Create rate' }}</button>
+        @if (editing()) { <button class="ui-btn ui-btn-secondary" type="button" (click)="clear()">Cancel</button> }
+      </div>
+    }
+  </form>
+</section>
+
+<section class="ui-card">
+  <h2>Saved rates</h2>
+  @if (rates(); as items) {
+    @if (items.length) {
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th>Code</th><th>Name</th><th>Rate</th><th>Effective dates</th><th></th></tr></thead>
+          <tbody>
+            @for (rate of items; track rate.gstTaxRateId) {
+              <tr>
+                <td>{{ rate.rateCode }}</td><td>{{ rate.rateName }}</td><td>{{ rate.ratePercentage }}%</td>
+                <td>{{ rate.effectiveFrom }} – {{ rate.effectiveTo ?? 'Open ended' }}</td>
+                <td>@if (canManage() && canEdit(rate)) { <button class="ui-btn ui-btn-secondary" type="button" (click)="choose(rate)">{{ rate.effectiveFrom <= today ? 'Set end date' : 'Edit scheduled rate' }}</button> }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else { <p class="ui-muted">No GST rates have been configured for this shop.</p> }
+  } @else { <p class="ui-muted">Rates could not be loaded.</p> }
+</section>

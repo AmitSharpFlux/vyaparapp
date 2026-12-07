@@ -1,0 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+namespace Vyapar.Api.Modules.Authentication.DTOs;
+public sealed record RegisterUserRequest([Required,EmailAddress]string Email,[Required,MinLength(10)]string Password,[Required,MaxLength(200)]string FullName);
+public sealed record LoginRequest([Required,EmailAddress]string Email,[Required]string Password);
+public sealed record SelectTenantRequest(Guid TenantId);public sealed record SelectShopRequest(Guid ShopId);
+public sealed record ForgotPasswordRequest([Required,EmailAddress]string Email);
+public sealed record ResetPasswordRequest([Required]string Token,[Required,MinLength(10)]string NewPassword);
+public sealed record ChangePasswordRequest([Required]string CurrentPassword,[Required,MinLength(10)]string NewPassword);
+public sealed record AuthResponse(string AccessToken,DateTimeOffset ExpiresAt,IReadOnlyList<TenantOption> Tenants,Guid? ActiveTenantId,Guid? ActiveShopId);
+public sealed record TenantOption(Guid TenantId,string BusinessName,IReadOnlyList<ShopOption> Shops);public sealed record ShopOption(Guid ShopId,string ShopName,bool IsDefault);
+public sealed record VerifyEmailRequest([Required]string Token);

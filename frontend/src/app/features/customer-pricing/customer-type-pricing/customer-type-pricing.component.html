@@ -1,0 +1,88 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing</p>
+    <h1>Customer type pricing</h1>
+    <p>Prices for every customer of a type. A customer's own special price still takes priority.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/customer-pricing">Customer pricing</a>
+    @if (can(permissions.history) && typeId()) { <a class="ui-btn ui-btn-secondary" routerLink="/customer-pricing/history" [queryParams]="{ customerTypeId: typeId() }">History</a> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field">Customer type
+      <select [value]="typeId()" (change)="setType($any($event.target).value)">
+        <option value="">All types</option>
+        @for (t of types(); track t.customerTypeId) { <option [value]="t.customerTypeId">{{ t.typeName }}</option> }
+      </select></label>
+    @if (can(permissions.manageTypes) && typeId() && editing() === null) {
+      <button class="ui-btn" type="button" style="align-self: end" (click)="startAdd()">+ Rule for {{ selectedType()?.typeName }}</button>
+    }
+  </div>
+  @if (can(permissions.manageTypes) && !typeId()) { <p class="ui-muted">Choose a customer type to add rules.</p> }
+
+  @if (editing() !== null) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="ui-form-grid" style="margin-bottom: 20px">
+      @if (editing() === 'new') {
+        <div class="ui-span-all"><app-sku-picker placeholder="Product, SKU code or barcode" (selected)="sku.set($event)" /></div>
+      }
+      <label class="ui-field">Rule
+        <select formControlName="ruleType">@for (t of ruleTypes; track t) { <option [value]="t">{{ ruleLabels[t] }}</option> }</select></label>
+      <label class="ui-field" [class.ui-invalid]="form.controls.value.invalid && form.controls.value.touched">
+        {{ form.controls.ruleType.value === 'percentage_discount' ? 'Discount %' : form.controls.ruleType.value === 'amount_discount' ? 'Discount amount' : 'Price' }} *
+        <input formControlName="value" inputmode="decimal" /></label>
+      <label class="ui-field">From quantity <input formControlName="minQuantity" inputmode="decimal" placeholder="any" /></label>
+      <label class="ui-field">Up to quantity <input formControlName="maxQuantity" inputmode="decimal" placeholder="no limit" /></label>
+      <label class="ui-field">Priority <input formControlName="priority" inputmode="numeric" /><small>1 = strongest; needed when rules overlap.</small></label>
+      <label class="ui-field">Effective from <input type="date" formControlName="effectiveFrom" /></label>
+      <label class="ui-field">Effective to <input type="date" formControlName="effectiveTo" /></label>
+      <label class="ui-field ui-span-all" [class.ui-invalid]="form.controls.description.invalid && form.controls.description.touched">Description *
+        <input formControlName="description" maxlength="500" placeholder="e.g. Wholesale rate" /></label>
+      @if (editing() !== 'new') { <label class="ui-field ui-span-all">Reason for change * <input formControlName="reason" maxlength="500" /></label> }
+      @if (problem(); as p) { <p class="ui-error ui-span-all">{{ p }}</p> }
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="busy()">Save rule</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="editing.set(null)">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">Rules could not be loaded.</p>
+  } @else if (rules(); as list) {
+    @if (list.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Type</th><th>SKU</th><th>Rule</th><th>Quantity</th><th>Priority</th><th>Dates</th><th></th></tr></thead>
+        <tbody>
+          @for (r of list; track r.customerTypeSkuPriceId) {
+            <tr>
+              <td>{{ r.customerTypeName }}</td>
+              <td data-label="SKU"><strong>{{ r.sku.skuCode }}</strong><div class="ui-muted">{{ r.sku.productName }} · {{ r.sku.packagingName }}</div></td>
+              <td data-label="Rule"><strong>{{ describe(r) }}</strong><div class="ui-muted">{{ r.description }}</div></td>
+              <td data-label="Quantity">{{ range(r.minQuantity, r.maxQuantity) }}</td>
+              <td data-label="Priority">{{ r.priority }}</td>
+              <td data-label="Dates">{{ r.effectiveFrom }} → {{ r.effectiveTo ?? 'open' }}
+                @if (!r.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> } @else if (r.isEffectiveToday) { <span class="ui-badge">In effect</span> }</td>
+              <td>
+                @if (can(permissions.manageTypes)) {
+                  <div class="ui-actions">
+                    @if (r.isActive && editing() === null) { <button class="ui-btn ui-btn-secondary" type="button" (click)="startEdit(r)">Edit</button> }
+                    <button class="ui-btn ui-btn-secondary" type="button" (click)="toggle(r)">{{ r.isActive ? 'Deactivate' : 'Reactivate' }}</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="ui-empty"><strong>No customer type rules.</strong>Customers of this type pay their price list's prices.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading rules…</p>
+  }
+</section>

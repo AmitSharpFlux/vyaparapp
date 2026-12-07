@@ -1,0 +1,71 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>{{ isEdit() ? 'Edit SKU' : 'Add SKU' }}</h1>
+    <p>An SKU is one sellable item: the product, a variant and a packaging. Codes and barcodes must be unique.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <a [routerLink]="['/products', productId()]">Back to product</a></p>
+} @else if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading…</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+    <section class="ui-card">
+      <div class="ui-form-grid">
+        @if (variants().length) {
+          <label class="ui-field" [class.ui-invalid]="error('productVariantId', 'Variant')">
+            Variant {{ isEdit() ? '' : '*' }}
+            <select formControlName="productVariantId">
+              <option value="" disabled>Select the exact variant</option>
+              @for (v of isEdit() ? variants() : activeVariants(); track v.productVariantId) { <option [value]="v.productVariantId">{{ v.variantName }}</option> }
+            </select>
+            @if (error('productVariantId', 'Variant'); as m) { <small class="ui-error">{{ m }}</small> }
+          </label>
+        }
+        <label class="ui-field" [class.ui-invalid]="error('productPackagingOptionId', 'Packaging')">
+          Packaging *
+          <select formControlName="productPackagingOptionId">
+            <option value="" disabled>Select packaging</option>
+            @for (o of isEdit() ? packaging() : packagingChoices(); track o.productPackagingOptionId) { <option [value]="o.productPackagingOptionId">{{ o.packagingName }}</option> }
+          </select>
+          @if (error('productPackagingOptionId', 'Packaging'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (chosenPackaging(); as p) { <small>{{ p.description }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('skuCode', 'SKU code')">
+          SKU code {{ isEdit() ? '*' : '' }}
+          <div class="ui-actions">
+            <input formControlName="skuCode" autocomplete="off" style="text-transform: uppercase; flex: 1" />
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="isEdit() && !form.controls.productPackagingOptionId.value" (click)="generate()">Generate</button>
+          </div>
+          @if (error('skuCode', 'SKU code'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (!isEdit()) { <small>Leave empty to generate one, e.g. RICE-BASMATI-5KG.</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('barcode', 'Barcode')">
+          Barcode
+          <input formControlName="barcode" inputmode="numeric" autocomplete="off" />
+          @if (error('barcode', 'Barcode'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('minOrderQuantity', 'Minimum') || limitProblem('minOrderQuantity')">
+          Minimum order quantity
+          <input formControlName="minOrderQuantity" [attr.inputmode]="chosenPackaging()?.allowsDecimalQuantity ? 'decimal' : 'numeric'" placeholder="Default: 1 pack or one step" />
+          @if (error('minOrderQuantity', 'Minimum') ?? limitProblem('minOrderQuantity'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (chosenPackaging(); as p) {
+            <small>In {{ p.sellingUnit.unitName }}. {{ p.packagingType === 'fixed' ? 'Whole packs only.' : p.allowsDecimalQuantity ? 'Decimals in steps of ' + format(p.quantityStep) + '.' : 'Whole numbers.' }}</small>
+          }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('maxOrderQuantity', 'Maximum') || limitProblem('maxOrderQuantity')">
+          Maximum order quantity
+          <input formControlName="maxOrderQuantity" [attr.inputmode]="chosenPackaging()?.allowsDecimalQuantity ? 'decimal' : 'numeric'" placeholder="No limit" />
+          @if (error('maxOrderQuantity', 'Maximum') ?? limitProblem('maxOrderQuantity'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+      </div>
+    </section>
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add SKU' }}</button>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/products', productId()]">Cancel</a>
+    </div>
+  </form>
+}

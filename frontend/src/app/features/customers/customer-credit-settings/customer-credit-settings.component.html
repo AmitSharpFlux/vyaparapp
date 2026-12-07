@@ -1,0 +1,50 @@
+<section class="ui-card" id="credit">
+  <div class="ui-page-heading" style="margin-bottom: 12px">
+    <div>
+      <h2>Credit settings</h2>
+      <p>Credit terms for future sales. Outstanding balances are not tracked yet.</p>
+    </div>
+    @if (canManage() && !editing()) {
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="edit()">Change</button>
+    }
+  </div>
+
+  @if (message(); as text) { <p class="ui-muted" role="status">{{ text }}</p> }
+
+  @if (editing()) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="ui-form-grid">
+      <label class="ui-check ui-span-all"><input type="checkbox" formControlName="creditAllowed" /> Allow sales on credit</label>
+      <label class="ui-field" [class.ui-invalid]="error('creditLimit', 'Credit limit') || limitNeeded()">
+        Credit limit (₹)
+        <input formControlName="creditLimit" type="number" min="0" step="0.01" inputmode="decimal" />
+        @if (error('creditLimit', 'Credit limit'); as m) { <small class="ui-error">{{ m }}</small> }
+        @else if (limitNeeded()) { <small class="ui-error">Enter a credit limit greater than zero.</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('paymentDueDays', 'Payment due days')">
+        Payment due (days)
+        <input formControlName="paymentDueDays" type="number" min="0" max="365" step="1" inputmode="numeric" />
+        @if (error('paymentDueDays', 'Payment due days'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-field ui-span-all" [class.ui-invalid]="error('creditNotes', 'Notes')">
+        Internal credit notes
+        <textarea formControlName="creditNotes" maxlength="1000"></textarea>
+        <small>Visible only to people who can manage credit.</small>
+      </label>
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save credit settings' }}</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="editing.set(false)">Cancel</button>
+      </div>
+    </form>
+  } @else if (credit(); as c) {
+    @if (!c.isConfigured) {
+      <div class="ui-empty"><strong>Credit not set up.</strong>This customer pays at the time of sale.</div>
+    } @else {
+      <dl class="ui-dl">
+        <div><dt>Credit</dt><dd>{{ c.creditAllowed ? 'Allowed' : 'Not allowed' }}</dd></div>
+        <div><dt>Credit limit</dt><dd>₹{{ c.creditLimit | number: '1.2-2' }}</dd></div>
+        <div><dt>Payment due</dt><dd>{{ c.paymentDueDays }} days</dd></div>
+        @if (canManage() && c.creditNotes) { <div><dt>Internal notes</dt><dd>{{ c.creditNotes }}</dd></div> }
+      </dl>
+    }
+  }
+</section>

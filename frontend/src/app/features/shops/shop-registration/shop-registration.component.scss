@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.registration {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.onboarding {
+  min-height: 100vh;
+  padding: 40px 20px 60px;
+}
+
+@media (max-width: 620px) {
+  .onboarding {
+    padding: 24px 14px 40px;
+  }
+}

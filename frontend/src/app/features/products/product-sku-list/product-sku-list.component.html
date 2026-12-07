@@ -1,0 +1,64 @@
+<section class="ui-card" id="skus">
+  <div class="ui-page-heading" style="margin-bottom: 12px">
+    <div>
+      <h2>SKUs</h2>
+      <p>Each sellable combination of variant and packaging has its own SKU code.</p>
+    </div>
+    @if (canManage()) {
+      <div class="ui-actions">
+        @if (missing().length) {
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="createMissing()">Create {{ missing().length }} missing SKU(s)</button>
+        }
+        @if (packaging().length) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/products', productId(), 'skus', 'new']">+ Add SKU</a> }
+      </div>
+    }
+  </div>
+
+  @if (message(); as m) {
+    <div class="ui-alert" [class.ui-alert-success]="!m.error" role="status">
+      {{ m.text }}
+      @for (d of m.details ?? []; track $index) { <div>{{ d }}</div> }
+    </div>
+  }
+
+  @if (skus(); as list) {
+    @if (list.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>SKU code</th><th>Variant</th><th>Packaging</th><th>Order quantity</th><th>Barcode</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (s of list; track s.productSkuId) {
+            <tr>
+              <td><strong>{{ s.skuCode }}</strong></td>
+              <td data-label="Variant">{{ s.variant?.variantName ?? '—' }}</td>
+              <td data-label="Packaging">{{ s.packagingName }}<div class="ui-muted">{{ s.packagingDescription }}</div></td>
+              <td data-label="Order quantity">
+                {{ format(s.minOrderQuantity) }}{{ s.maxOrderQuantity !== null ? '–' + format(s.maxOrderQuantity) : '+' }} {{ s.sellingUnit.symbol }}
+                <div class="ui-muted">{{ s.isLoose ? (s.allowsDecimalQuantity ? 'decimals, step ' + format(s.quantityStep) : 'whole ' + s.sellingUnit.symbol) : 'whole packs' }}</div>
+              </td>
+              <td data-label="Barcode">{{ s.barcode || '—' }}</td>
+              <td>
+                @if (s.isSellable) { <span class="ui-badge">Sellable</span> }
+                @else if (s.isActive) { <span class="ui-badge ui-badge-gold">Parent inactive</span> }
+                @else { <span class="ui-badge ui-badge-muted">Inactive</span> }
+              </td>
+              <td>
+                @if (canManage()) {
+                  <div class="ui-actions">
+                    <a class="ui-btn ui-btn-secondary" [routerLink]="['/products', productId(), 'skus', s.productSkuId, 'edit']">Edit</a>
+                    <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="toggle(s)">{{ s.isActive ? 'Deactivate' : 'Activate' }}</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (packaging().length) {
+      <div class="ui-empty"><strong>No SKUs yet.</strong>Create one per variant and packaging, or all missing ones at once.</div>
+    } @else {
+      <div class="ui-empty"><strong>No SKUs yet.</strong>Add packaging first; each SKU is a variant in a packaging.</div>
+    }
+  } @else {
+    <p class="ui-muted">Loading SKUs…</p>
+  }
+</section>

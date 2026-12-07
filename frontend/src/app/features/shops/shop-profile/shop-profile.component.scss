@@ -1,0 +1,70 @@
+:host {
+  display: block;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h1 {
+    margin-bottom: 8px;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+
+  aside .ui-card + .ui-card {
+    margin-top: 20px;
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 10px 16px;
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+}
+
+dt {
+  color: #7a867e;
+}
+
+dd {
+  margin: 0;
+  color: #1d3025;
+  overflow-wrap: anywhere;
+}
+
+label.disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+
+    dd {
+      margin-bottom: 10px;
+    }
+  }
+}

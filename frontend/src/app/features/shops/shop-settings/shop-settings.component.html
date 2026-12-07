@@ -1,0 +1,155 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">{{ shop()?.shopName ?? 'Shop' }}</p>
+    <h1>Shop settings</h1>
+    <p>Business preferences for this shop. Product tax rates are configured separately.</p>
+  </div>
+  @if (shop(); as shop) {
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shop.shopId]">Shop profile</a>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/gst', shop.shopId, 'rates']">GST rates</a>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/gst', shop.shopId, 'products']">Product tax</a>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/gst', shop.shopId, 'preview']">Tax preview</a>
+    </div>
+  }
+</header>
+
+@if (!canEdit() && shop()) {
+  <p class="ui-alert ui-alert-success" role="status">You can view these settings. Changing them requires the shop settings permission.</p>
+}
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+@if (shop() && referenceData(); as reference) {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="ui-card" formGroupName="general">
+      <h2>General</h2>
+      <p>Language, regional formats and currency.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field">
+          Shop display name
+          <input formControlName="displayName" [placeholder]="shop()?.shopName ?? ''" />
+          <small>Shown in the app and on documents. Defaults to the shop name.</small>
+        </label>
+        <label class="ui-field">
+          Default language
+          <select formControlName="defaultLanguage">
+            @for (option of reference.languages; track option.code) { <option [value]="option.code">{{ option.label }}</option> }
+          </select>
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error$('general.timeZone', 'Time zone')">
+          Time zone
+          <input formControlName="timeZone" list="time-zones" />
+          <datalist id="time-zones">
+            @for (zone of timeZones; track zone) { <option [value]="zone"></option> }
+          </datalist>
+          @if (error$('general.timeZone', 'Time zone'); as message) { <small class="ui-error">{{ message }}</small> }
+        </label>
+        <label class="ui-field">
+          Date format
+          <select formControlName="dateFormat">
+            @for (option of reference.dateFormats; track option.code) { <option [value]="option.code">{{ option.code }} ({{ option.label }})</option> }
+          </select>
+        </label>
+        <label class="ui-field">
+          Currency
+          <select formControlName="currencyCode">
+            @for (option of reference.currencies; track option.code) { <option [value]="option.code">{{ option.label }}</option> }
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="ui-card" formGroupName="billing">
+      <h2>Billing</h2>
+      <p>Invoice numbering and printed details.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error$('billing.invoicePrefix', 'Invoice prefix')">
+          Invoice prefix
+          <input formControlName="invoicePrefix" maxlength="20" placeholder="INV-" style="text-transform: uppercase" />
+          @if (error$('billing.invoicePrefix', 'Invoice prefix'); as message) { <small class="ui-error">{{ message }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error$('billing.nextInvoiceNumber', 'Next invoice number')">
+          Next invoice number
+          <input formControlName="nextInvoiceNumber" type="number" min="1" />
+          @if (error$('billing.nextInvoiceNumber', 'Next invoice number'); as message) { <small class="ui-error">{{ message }}</small> }
+          @else { <small>Preview: {{ form.controls.billing.controls.invoicePrefix.value.toUpperCase() }}{{ form.controls.billing.controls.nextInvoiceNumber.value }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error$('billing.defaultPaymentTermsDays', 'Payment terms')">
+          Default payment terms (days)
+          <input formControlName="defaultPaymentTermsDays" type="number" min="0" max="365" />
+          @if (error$('billing.defaultPaymentTermsDays', 'Payment terms'); as message) { <small class="ui-error">{{ message }}</small> }
+          @else { <small>0 means due on receipt.</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error$('billing.invoiceFooterText', 'Footer text')">
+          Invoice footer text
+          <textarea formControlName="invoiceFooterText" maxlength="500" placeholder="Thank you for shopping with us!"></textarea>
+          @if (error$('billing.invoiceFooterText', 'Footer text'); as message) { <small class="ui-error">{{ message }}</small> }
+        </label>
+        <label class="ui-check ui-span-all"><input type="checkbox" formControlName="showLogoOnInvoice" /> Show shop logo on invoices</label>
+      </div>
+    </section>
+
+    <section class="ui-card" formGroupName="tax">
+      <h2>Tax</h2>
+      <p>GST registration and price mode. Manage rates and product/SKU tax settings from the GST links above.</p>
+      <div class="ui-form-grid">
+        <label class="ui-check ui-span-all">
+          <input type="checkbox" formControlName="gstEnabled" />
+          <span>GST enabled<small>Turn on if this shop is GST-registered.</small></span>
+        </label>
+        <label class="ui-field">
+          Default GST calculation
+          <select formControlName="gstCalculationMode">
+            @for (option of reference.gstCalculationModes; track option.code) { <option [value]="option.code">{{ option.label }}</option> }
+          </select>
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error$('tax.businessGstin', 'GSTIN')">
+          Business GSTIN
+          <input formControlName="businessGstin" maxlength="15" style="text-transform: uppercase" />
+          @if (error$('tax.businessGstin', 'GSTIN'); as message) { <small class="ui-error">{{ message }}</small> }
+          @else { <small>Same GSTIN as on the shop profile.</small> }
+        </label>
+      </div>
+    </section>
+
+    <section class="ui-card" formGroupName="orders">
+      <h2>Orders</h2>
+      <p>Defaults for how orders are confirmed and priced.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field">
+          Price locking
+          <select formControlName="priceLockMode">
+            @for (option of reference.priceLockModes; track option.code) { <option [value]="option.code">{{ option.label }}</option> }
+          </select>
+        </label>
+        <div class="checks">
+          <label class="ui-check"><input type="checkbox" formControlName="requireOwnerConfirmation" /> Require owner confirmation before an order is confirmed</label>
+          <label class="ui-check"><input type="checkbox" formControlName="allowPartialFulfillment" /> Allow partial fulfillment</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="ui-card" formGroupName="inventory">
+      <h2>Inventory</h2>
+      <p>Stock tracking preferences. Inventory screens arrive in a later release.</p>
+      <div class="checks">
+        <label class="ui-check"><input type="checkbox" formControlName="inventoryEnabled" /> Enable inventory management</label>
+        <label class="ui-check">
+          <input type="checkbox" formControlName="allowNegativeStock" />
+          <span>Allow negative stock<small>Otherwise sales beyond available stock are blocked.</small></span>
+        </label>
+      </div>
+    </section>
+
+    @if (canEdit()) {
+      <div class="ui-actions save-bar">
+        <button class="ui-btn" type="submit" [disabled]="busy() || form.pristine">{{ busy() ? 'Saving…' : 'Save settings' }}</button>
+      </div>
+    }
+  </form>
+} @else if (loadFailed()) {
+  <p class="ui-alert" role="alert">Settings could not be loaded.</p>
+} @else {
+  <p class="ui-muted">Loading…</p>
+}

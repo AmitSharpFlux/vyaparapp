@@ -1,0 +1,78 @@
+<section class="ui-card" id="addresses">
+  <div class="ui-page-heading" style="margin-bottom: 12px">
+    <div>
+      <h2>Delivery addresses</h2>
+      <p>The default address is suggested first for deliveries.</p>
+    </div>
+    @if (canEdit() && editing() === null) {
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="startAdd()">+ Add address</button>
+    }
+  </div>
+
+  @if (message(); as text) { <p class="ui-muted" role="status">{{ text }}</p> }
+
+  @if (editing() !== null) {
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="ui-form-grid" style="margin-bottom: 20px">
+      <label class="ui-field">Label <input formControlName="label" placeholder="Godown, Home…" /></label>
+      <label class="ui-field">Contact name <input formControlName="contactName" /></label>
+      <label class="ui-field" [class.ui-invalid]="error('contactPhone', 'Contact phone')">
+        Contact phone <input formControlName="contactPhone" type="tel" />
+        @if (error('contactPhone', 'Contact phone'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-field ui-span-all" [class.ui-invalid]="error('addressLine1', 'Address')">
+        Address line 1 * <input formControlName="addressLine1" />
+        @if (error('addressLine1', 'Address'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-field">Address line 2 <input formControlName="addressLine2" /></label>
+      <label class="ui-field">Landmark <input formControlName="landmark" /></label>
+      <label class="ui-field" [class.ui-invalid]="error('city', 'City')">
+        City * <input formControlName="city" />
+        @if (error('city', 'City'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('state', 'State')">
+        State * <input formControlName="state" />
+        @if (error('state', 'State'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('country', 'Country')">Country * <input formControlName="country" /></label>
+      <label class="ui-field" [class.ui-invalid]="error('pinCode', 'PIN code')">
+        PIN code * <input formControlName="pinCode" inputmode="numeric" />
+        @if (error('pinCode', 'PIN code'); as m) { <small class="ui-error">{{ m }}</small> }
+      </label>
+      <label class="ui-check ui-span-all"><input type="checkbox" formControlName="isDefault" /> Make this the default delivery address</label>
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save address' }}</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="cancel()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  @for (address of addresses(); track address.customerAddressId) {
+    <article class="ui-card" style="padding: 16px; box-shadow: none">
+      <div class="ui-actions" style="justify-content: space-between">
+        <strong>{{ address.label || 'Delivery address' }}</strong>
+        @if (address.isDefault) { <span class="ui-badge">Default</span> }
+      </div>
+      <p style="margin: 6px 0">
+        {{ address.addressLine1 }}{{ address.addressLine2 ? ', ' + address.addressLine2 : '' }}<br />
+        @if (address.landmark) { Near {{ address.landmark }}<br /> }
+        {{ address.city }}, {{ address.state }} {{ address.pinCode }}, {{ address.country }}
+      </p>
+      @if (address.contactName || address.contactPhone) {
+        <p class="ui-muted" style="margin: 0 0 8px">{{ address.contactName }} {{ address.contactPhone }}</p>
+      }
+      @if (canEdit()) {
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="startEdit(address)">Edit</button>
+          @if (!address.isDefault) {
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="makeDefault(address)">Make default</button>
+          }
+          <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="remove(address)">Delete</button>
+        </div>
+      }
+    </article>
+  } @empty {
+    @if (editing() === null) {
+      <div class="ui-empty"><strong>No delivery addresses.</strong>Deliveries will use the billing address until one is added.</div>
+    }
+  }
+</section>

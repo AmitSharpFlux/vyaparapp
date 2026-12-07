@@ -1,0 +1,61 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">System foundation</p>
+    <h1>Workspace overview</h1>
+    <p>The Vyapar application shell is ready for business modules.</p>
+  </div>
+  <span class="release-badge">Initial setup</span>
+</section>
+
+<section class="overview-grid">
+  <article class="welcome-card">
+    <div>
+      <span class="card-label">Vyapar platform</span>
+      <h2>Built for grocery and wholesale businesses</h2>
+      <p>Multi-tenant foundations, reliable dependencies, and a responsive PWA shell are connected and ready.</p>
+    </div>
+    <div class="logo-watermark" aria-hidden="true">V</div>
+  </article>
+
+  @if (healthState$ | async; as state) {
+    <article class="health-card">
+      <header>
+        <div>
+          <span class="card-label">Live connection</span>
+          <h2>Backend health</h2>
+        </div>
+        <span class="status-pill" [class.healthy]="state.health?.status === 'Healthy'" [class.error]="state.connectionError">
+          @if (state.loading) { Checking }
+          @else if (state.connectionError) { Offline }
+          @else { {{ state.health?.status }} }
+        </span>
+      </header>
+
+      @if (state.connectionError) {
+        <p class="connection-message">The API is not reachable. Start <code>Vyapar.Api</code> on port 5246 and refresh.</p>
+      } @else if (state.health) {
+        <div class="dependency-list">
+          @for (dependency of state.health.dependencies | keyvalue; track dependency.key) {
+            <div>
+              <span class="dependency-dot" [class.healthy]="dependency.value.status === 'Healthy'"></span>
+              <span>
+                <strong>{{ dependency.key | titlecase }}</strong>
+                <small>{{ dependency.value.description }}</small>
+              </span>
+              <em>{{ dependency.value.status }}</em>
+            </div>
+          }
+        </div>
+        <footer>Checked {{ state.health.checkedAtUtc | date: 'medium' }}</footer>
+      }
+    </article>
+  }
+</section>
+
+<section class="next-step-card">
+  <span>Next milestone</span>
+  <div>
+    <h2>Business modules will be introduced after setup approval</h2>
+    <p>No customer, product, pricing, order, or authentication functionality is included in this foundation.</p>
+  </div>
+</section>

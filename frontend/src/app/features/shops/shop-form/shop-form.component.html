@@ -1,0 +1,119 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <section class="ui-card">
+    <h2>Shop details</h2>
+    <p>How your shop appears to customers and on documents.</p>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="error('shopName', 'Shop name')">
+        Shop name *
+        <input formControlName="shopName" autocomplete="organization" />
+        @if (error('shopName', 'Shop name'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('legalBusinessName', 'Legal name')">
+        Business legal name
+        <input formControlName="legalBusinessName" />
+        @if (error('legalBusinessName', 'Legal name'); as message) { <small class="ui-error">{{ message }}</small> }
+        @else { <small>As registered, if different from the shop name.</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('businessType', 'Business type')">
+        Business type *
+        <select formControlName="businessType">
+          <option value="" disabled>Select a business type</option>
+          @for (type of referenceData().businessTypes; track type.code) {
+            <option [value]="type.code">{{ type.label }}</option>
+          }
+        </select>
+        @if (error('businessType', 'Business type'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field ui-span-all" [class.ui-invalid]="error('description', 'Description')">
+        Shop description
+        <textarea formControlName="description" maxlength="1000"></textarea>
+        @if (error('description', 'Description'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      @if (allowLogo()) {
+        <label class="ui-field ui-span-all" [class.ui-invalid]="logoError()">
+          Business logo
+          <input type="file" [accept]="referenceData().allowedLogoContentTypes.join(',')" (change)="onLogoSelected($event)" />
+          @if (logoError(); as message) { <small class="ui-error">{{ message }}</small> }
+          @else { <small>Optional. PNG, JPEG or WebP, up to {{ referenceData().maxLogoBytes / 1024 / 1024 }} MB.</small> }
+        </label>
+      }
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <h2>Owner and contact</h2>
+    <p>Used for account communication and printed on invoices.</p>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="error('ownerName', 'Owner name')">
+        Owner name *
+        <input formControlName="ownerName" autocomplete="name" />
+        @if (error('ownerName', 'Owner name'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('mobileNumber', 'Mobile number')">
+        Mobile number *
+        <input formControlName="mobileNumber" type="tel" autocomplete="tel" placeholder="98765 43210" />
+        @if (error('mobileNumber', 'Mobile number'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('email', 'Email')">
+        Email address *
+        <input formControlName="email" type="email" autocomplete="email" />
+        @if (error('email', 'Email'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <h2>Address</h2>
+    <p>The shop's business address.</p>
+    <div class="ui-form-grid">
+      <label class="ui-field ui-span-all" [class.ui-invalid]="error('address', 'Address')">
+        Address *
+        <input formControlName="address" autocomplete="street-address" />
+        @if (error('address', 'Address'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('city', 'City')">
+        City *
+        <input formControlName="city" autocomplete="address-level2" />
+        @if (error('city', 'City'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('state', 'State')">
+        State *
+        <input formControlName="state" autocomplete="address-level1" />
+        @if (error('state', 'State'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('country', 'Country')">
+        Country *
+        <input formControlName="country" autocomplete="country-name" />
+        @if (error('country', 'Country'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('pinCode', 'PIN code')">
+        PIN code *
+        <input formControlName="pinCode" autocomplete="postal-code" inputmode="numeric" />
+        @if (error('pinCode', 'PIN code'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <h2>Tax registration</h2>
+    <p>Optional. Leave blank if the shop is not GST-registered.</p>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="error('gstin', 'GSTIN')">
+        GSTIN
+        <input formControlName="gstin" maxlength="15" placeholder="27ABCDE1234F1Z5" style="text-transform: uppercase" />
+        @if (error('gstin', 'GSTIN'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field" [class.ui-invalid]="error('panNumber', 'PAN') || panMismatch">
+        PAN number
+        <input formControlName="panNumber" maxlength="10" placeholder="ABCDE1234F" style="text-transform: uppercase" />
+        @if (error('panNumber', 'PAN'); as message) { <small class="ui-error">{{ message }}</small> }
+        @else if (panMismatch) { <small class="ui-error">PAN does not match the PAN inside the GSTIN.</small> }
+      </label>
+    </div>
+  </section>
+
+  <div class="ui-actions" style="margin-top: 20px">
+    <button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : submitLabel() }}</button>
+    <button class="ui-btn ui-btn-secondary" type="button" (click)="cancelled.emit()" [disabled]="busy()">Cancel</button>
+  </div>
+</form>

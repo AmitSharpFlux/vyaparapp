@@ -1,0 +1,88 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>{{ isEdit() ? 'Edit product' : 'Add product' }}</h1>
+    <p>Describe the general product. Pack sizes, grades as SKUs and prices are added later as variants.</p>
+  </div>
+</header>
+
+@if (loadError(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <a routerLink="/products">Back to products</a></p>
+} @else if (loading()) {
+  <p class="ui-muted" aria-live="polite">Loading product…</p>
+} @else {
+  @if (noCategories()) {
+    <p class="ui-alert" role="status">Products need a category. <a routerLink="/categories/new">Create a category first.</a></p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (formError(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+    <section class="ui-card">
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="error('productName', 'Name')">
+          Product name *
+          <input formControlName="productName" autocomplete="off" placeholder="e.g. Basmati Rice" />
+          @if (error('productName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('productCategoryId', 'Category')">
+          Category *
+          <select formControlName="productCategoryId">
+            <option value="" disabled>Select a category</option>
+            @for (option of categoryChoices(); track option.id) {
+              <option [value]="option.id">{{ option.label }}{{ option.isActive ? '' : ' (inactive)' }}</option>
+            }
+          </select>
+          @if (error('productCategoryId', 'Category'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('baseUnitId', 'Base unit')">
+          Base unit
+          <select formControlName="baseUnitId">
+            <option value="">— Not set —</option>
+            @for (group of unitGroups; track group.value) {
+              @if (unitsIn(group.value).length) {
+                <optgroup [label]="group.label">
+                  @for (unit of unitsIn(group.value); track unit.measurementUnitId) {
+                    <option [value]="unit.measurementUnitId">{{ unit.unitName }} ({{ unit.symbol }})</option>
+                  }
+                </optgroup>
+              }
+            }
+          </select>
+          @if (error('baseUnitId', 'Base unit'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else { <small>How stock is measured, e.g. kg for rice, L for oil. Needed for packaging; fixed once packaging exists.</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('productCode', 'Code')">
+          Product code {{ isEdit() ? '*' : '' }}
+          <input formControlName="productCode" autocomplete="off" style="text-transform: uppercase" />
+          @if (error('productCode', 'Code'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else if (!isEdit()) { <small>Leave empty to generate one (PRD-000001…).</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('brand', 'Brand')">
+          Brand
+          <input formControlName="brand" />
+          @if (error('brand', 'Brand'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        <label class="ui-field" [class.ui-invalid]="error('barcode', 'Barcode')">
+          Barcode
+          <input formControlName="barcode" inputmode="numeric" autocomplete="off" />
+          @if (error('barcode', 'Barcode'); as m) { <small class="ui-error">{{ m }}</small> }
+          @else { <small>Optional; must be unique.</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error('description', 'Description')">
+          Description
+          <textarea formControlName="description" maxlength="2000"></textarea>
+          @if (error('description', 'Description'); as m) { <small class="ui-error">{{ m }}</small> }
+        </label>
+        @if (canManageImages()) {
+          <div class="ui-field ui-span-all">
+            Product image
+            <app-image-picker [currentUrl]="product()?.imageUrl ?? null" [maxBytes]="maxImageBytes" label="Product image" [disabled]="saving()" (fileChange)="image.set($event)" />
+          </div>
+        }
+      </div>
+    </section>
+    <div class="ui-actions" style="margin-top: 20px">
+      <button class="ui-btn" type="submit" [disabled]="saving() || noCategories()">{{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add product' }}</button>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="isEdit() ? ['/products', productId()] : ['/products']">Cancel</a>
+    </div>
+  </form>
+}

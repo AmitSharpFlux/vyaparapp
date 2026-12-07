@@ -1,0 +1,111 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Units</h1>
+    <p>Units for measuring and selling. Conversions only connect units of the same kind (weight with weight).</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/products">Products</a>
+    @if (canManage() && !showUnitForm()) { <button class="ui-btn" type="button" (click)="showUnitForm.set(true)">+ Add unit</button> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+@if (showUnitForm()) {
+  <section class="ui-card">
+    <h2>New unit</h2>
+    <p>For units you use that are not built in, such as a crate or sack.</p>
+    <form [formGroup]="unitForm" (ngSubmit)="saveUnit()" novalidate class="ui-form-grid">
+      @if (unitFormError(); as e) { <p class="ui-alert ui-span-all" role="alert">{{ e }}</p> }
+      <label class="ui-field" [class.ui-invalid]="error('unitName', 'Name')">Name * <input formControlName="unitName" placeholder="Crate" />
+        @if (error('unitName', 'Name'); as m) { <small class="ui-error">{{ m }}</small> }</label>
+      <label class="ui-field" [class.ui-invalid]="error('unitCode', 'Code')">Code * <input formControlName="unitCode" placeholder="crate" />
+        @if (error('unitCode', 'Code'); as m) { <small class="ui-error">{{ m }}</small> }</label>
+      <label class="ui-field" [class.ui-invalid]="error('symbol', 'Symbol')">Symbol * <input formControlName="symbol" placeholder="crt" /></label>
+      <label class="ui-field">Kind
+        <select formControlName="unitCategory">@for (c of categories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }</select>
+        <small>Cannot change later.</small></label>
+      <label class="ui-check ui-span-all"><input type="checkbox" formControlName="allowsDecimal" /> Allow decimal quantities (e.g. 1.5)</label>
+      <div class="ui-actions ui-span-all">
+        <button class="ui-btn" type="submit" [disabled]="busy()">Save unit</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="showUnitForm.set(false)">Cancel</button>
+      </div>
+    </form>
+  </section>
+}
+
+@if (units(); as all) {
+  @for (c of categories; track c.value) {
+    @if (unitsIn(c.value).length) {
+      <section class="ui-card">
+        <h2>{{ c.label }}</h2>
+        <div class="ui-actions" style="margin-bottom: 10px">
+          @for (u of unitsIn(c.value); track u.measurementUnitId) {
+            <span class="ui-badge" [class.ui-badge-muted]="!u.isActive" [title]="u.allowsDecimal ? 'Decimals allowed' : 'Whole numbers only'">
+              {{ u.unitName }} ({{ u.symbol }}){{ u.isSystemUnit ? '' : ' · yours' }}{{ u.allowsDecimal ? ' · 0.5' : '' }}
+              @if (canManage() && !u.isSystemUnit) {
+                <button type="button" class="ui-btn ui-btn-secondary" style="padding: 0 6px; margin-left: 4px" (click)="toggleUnit(u)">{{ u.isActive ? 'Deactivate' : 'Activate' }}</button>
+              }
+            </span>
+          }
+        </div>
+        @for (conv of conversionsIn(c.value); track conv.unitConversionId) {
+          <div class="ui-actions">
+            <span>{{ conv.description }}</span>
+            @if (conv.isSystemConversion) { <span class="ui-muted">built in</span> }
+            @else if (canManage()) { <button class="ui-btn ui-btn-danger" type="button" style="padding: 2px 8px" (click)="deleteConversion(conv)">Delete</button> }
+          </div>
+        } @empty {
+          <p class="ui-muted">No conversions in this group.</p>
+        }
+      </section>
+    }
+  }
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading units…</p>
+}
+
+@if (canManage()) {
+  <section class="ui-card">
+    <h2>Add a conversion</h2>
+    <p>"1 crate = 24 pcs". Conversions chain automatically (1 crate = 2 dozen).</p>
+    <form [formGroup]="conversionForm" (ngSubmit)="addConversion()" novalidate class="ui-form-grid">
+      @if (conversionError(); as e) { <p class="ui-alert ui-span-all" role="alert">{{ e }}</p> }
+      <label class="ui-field">1 ×
+        <select formControlName="fromUnitId" (change)="conversionForm.controls.toUnitId.setValue('')">
+          <option value="" disabled>From unit</option>
+          @for (u of units() ?? []; track u.measurementUnitId) { @if (u.isActive) { <option [value]="u.measurementUnitId">{{ u.unitName }}</option> } }
+        </select></label>
+      <label class="ui-field" [class.ui-invalid]="conversionForm.controls.factor.invalid && conversionForm.controls.factor.touched">equals
+        <input formControlName="factor" inputmode="decimal" placeholder="24" /></label>
+      <label class="ui-field">of
+        <select formControlName="toUnitId">
+          <option value="" disabled>{{ conversionForm.controls.fromUnitId.value ? 'Same kind of unit' : 'Choose the first unit' }}</option>
+          @for (u of compatibleWith(conversionForm.controls.fromUnitId.value); track u.measurementUnitId) { <option [value]="u.measurementUnitId">{{ u.unitName }}</option> }
+        </select></label>
+      <div class="ui-actions ui-span-all"><button class="ui-btn" type="submit" [disabled]="busy()">Add conversion</button></div>
+    </form>
+  </section>
+}
+
+<section class="ui-card">
+  <h2>Converter</h2>
+  <form [formGroup]="converterForm" (ngSubmit)="convert()" class="ui-form-grid">
+    <label class="ui-field">Quantity <input formControlName="quantity" inputmode="decimal" /></label>
+    <label class="ui-field">From
+      <select formControlName="fromUnitId" (change)="converterForm.controls.toUnitId.setValue('')">
+        <option value="" disabled>Unit</option>
+        @for (u of units() ?? []; track u.measurementUnitId) { <option [value]="u.measurementUnitId">{{ u.unitName }}</option> }
+      </select></label>
+    <label class="ui-field">To
+      <select formControlName="toUnitId">
+        <option value="" disabled>Unit</option>
+        @for (u of compatibleWith(converterForm.controls.fromUnitId.value); track u.measurementUnitId) { <option [value]="u.measurementUnitId">{{ u.unitName }}</option> }
+      </select></label>
+    <div class="ui-actions ui-span-all">
+      <button class="ui-btn ui-btn-secondary" type="submit">Convert</button>
+      @if (conversionResult(); as r) { <strong aria-live="polite">{{ r }}</strong> }
+    </div>
+  </form>
+</section>

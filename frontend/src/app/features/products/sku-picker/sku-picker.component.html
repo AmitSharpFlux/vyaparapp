@@ -1,0 +1,38 @@
+<label class="ui-field">
+  Find item
+  <input type="search" [formControl]="query" [placeholder]="placeholder()" autocomplete="off" />
+</label>
+
+@if (confirmed(); as sku) {
+  <p class="ui-alert ui-alert-success" role="status">
+    Selected <strong>{{ sku.displayName }}</strong> ({{ sku.skuCode }}) · {{ sku.packagingDescription }}
+    {{ result()?.status === 'exact' ? '— exact code match.' : '— confirmed.' }}
+    <button class="ui-btn ui-btn-secondary" type="button" (click)="clear()">Change</button>
+  </p>
+} @else if (searching()) {
+  <p class="ui-muted" aria-live="polite">Searching…</p>
+} @else if (failed()) {
+  <p class="ui-alert" role="alert">Search failed. Try again.</p>
+} @else if (result(); as r) {
+  <p [class.ui-alert]="r.status !== 'none'" class="ui-muted" role="status">{{ r.message }}{{ r.truncated ? ' Type more to narrow the list.' : '' }}</p>
+  @for (group of r.products; track group.product.productId) {
+    @for (v of group.variants; track v.variant?.productVariantId ?? 'none') {
+      <div class="group">{{ group.product.productName }}{{ v.variant ? ' · ' + v.variant.variantName : '' }}</div>
+      <div class="options" role="listbox" [attr.aria-label]="group.product.productName">
+        @for (sku of v.skus; track sku.productSkuId) {
+          <button type="button" class="candidate" role="option" [class.chosen]="candidate()?.productSkuId === sku.productSkuId"
+            [attr.aria-selected]="candidate()?.productSkuId === sku.productSkuId" (click)="choose(sku)">
+            <span><strong>{{ sku.packagingName }}</strong> · {{ sku.packagingDescription }}</span>
+            <span class="ui-muted">{{ sku.skuCode }} · {{ sku.isLoose ? (sku.allowsDecimalQuantity ? 'decimal ' + sku.sellingUnit.symbol : 'whole ' + sku.sellingUnit.symbol) : 'per ' + sku.sellingUnit.symbol }}</span>
+          </button>
+        }
+      </div>
+    }
+  }
+  @if (candidate(); as c) {
+    <div class="ui-actions" style="margin-top: 12px">
+      <button class="ui-btn" type="button" (click)="confirm()">Confirm {{ c.displayName }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="candidate.set(null)">Choose another</button>
+    </div>
+  }
+}

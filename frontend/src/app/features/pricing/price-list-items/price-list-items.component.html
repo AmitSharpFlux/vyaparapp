@@ -1,0 +1,118 @@
+@if (list(); as l) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ l.priceListCode }} · {{ l.currencyCode }}{{ l.isDefault ? ' · Default' : '' }}</p>
+      <h1>{{ l.priceListName }}</h1>
+      <p>Effective {{ l.effectiveFrom }} → {{ l.effectiveTo ?? 'open' }}. All prices in <strong>{{ l.currencyCode }}</strong> per selling unit.</p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/pricing">All price lists</a>
+      @if (can(permissions.bulk)) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', l.priceListId, 'bulk']">Bulk update</a> }
+      @if (can(permissions.import) || can(permissions.export)) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/pricing', l.priceListId, 'import']">Import / export</a> }
+    </div>
+  </header>
+}
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+@if (editCount() > 0 && can(permissions.bulk)) {
+  <section class="ui-card" aria-live="polite">
+    <h2>{{ editCount() }} unsaved change(s)</h2>
+    @if (editErrors() > 0) { <p class="ui-alert" role="alert">Fix {{ editErrors() }} invalid price(s) before reviewing.</p> }
+    @if (preview(); as p) {
+      <table class="ui-table">
+        <thead><tr><th>SKU</th><th>Old price</th><th>New price</th><th>Change</th></tr></thead>
+        <tbody>
+          @for (c of p.changes; track c.sku.productSkuId) {
+            <tr>
+              <td>{{ c.sku.skuCode }} <span class="ui-muted">{{ c.sku.productName }}{{ c.sku.variantName ? ' · ' + c.sku.variantName : '' }}</span></td>
+              <td>{{ money(c.oldPrice, p.currencyCode) }}</td>
+              <td><strong>{{ money(c.newPrice, p.currencyCode) }}</strong></td>
+              <td [class.up]="(c.difference ?? 0) > 0" [class.down]="(c.difference ?? 0) < 0">{{ c.difference === null ? 'new' : (c.difference > 0 ? '+' : '') + c.difference.toFixed(2) + (c.percentChange !== null ? ' (' + c.percentChange + '%)' : '') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @for (e of p.errors; track $index) { <p class="ui-alert">{{ e.skuCode }}: {{ e.message }}</p> }
+      <div class="ui-form-grid" style="margin-top: 12px">
+        <label class="ui-field">Reason * <input [formControl]="reason" maxlength="500" placeholder="e.g. Supplier price change" /></label>
+        <label class="ui-field">Effective from <input type="date" [formControl]="effectiveFrom" [min]="effectiveFrom.value" /></label>
+      </div>
+    }
+    <div class="ui-actions" style="margin-top: 12px">
+      @if (preview()) {
+        <button class="ui-btn" type="button" [disabled]="busy() || !preview()!.changeCount || preview()!.errors.length" (click)="confirm()">Confirm {{ preview()!.changeCount }} change(s)</button>
+      } @else {
+        <button class="ui-btn" type="button" [disabled]="busy() || editErrors() > 0" (click)="review()">Review changes</button>
+      }
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="discard()">Discard</button>
+    </div>
+  </section>
+}
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field ui-search">Search <input type="search" [formControl]="searchControl" placeholder="SKU code, product, variant or barcode" /></label>
+    <label class="ui-field">Category
+      <select [value]="criteria().categoryId" (change)="patch({ categoryId: $any($event.target).value })">
+        <option value="">All categories</option>
+        @for (o of categoryChoices(); track o.id) { <option [value]="o.id">{{ o.label }}</option> }
+      </select></label>
+    <label class="ui-field">Show
+      <select [value]="criteria().prices" (change)="patch({ prices: $any($event.target).value })">
+        <option value="all">All SKUs</option><option value="priced">Priced</option><option value="unpriced">Missing a price</option>
+      </select></label>
+  </div>
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">Prices could not be loaded.</p>
+  } @else if (page(); as p) {
+    @if (p.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead><tr><th>SKU</th><th>Price ({{ p.currencyCode }})</th><th>Since</th><th>Scheduled</th><th></th></tr></thead>
+        <tbody>
+          @for (row of p.items; track row.sku.productSkuId) {
+            <tr>
+              <td>
+                <strong>{{ row.sku.skuCode }}</strong>
+                <div class="ui-muted">{{ row.sku.productName }}{{ row.sku.variantName ? ' · ' + row.sku.variantName : '' }} · {{ row.sku.packagingName }} (per {{ row.sku.sellingUnitSymbol }})</div>
+              </td>
+              <td data-label="Price">
+                @if (can(permissions.bulk)) {
+                  <input class="price-input" [class.edited]="edits()[row.sku.productSkuId] !== undefined" [class.invalid]="problem(row)"
+                    [value]="value(row)" inputmode="decimal" placeholder="No price" [attr.aria-label]="'Price of ' + row.sku.skuCode"
+                    (input)="edit(row, $any($event.target).value)" />
+                  @if (problem(row); as m) { <div class="ui-error" style="font-size: 0.75rem">{{ m }}</div> }
+                } @else {
+                  {{ money(row.currentPrice?.sellingPrice, p.currencyCode) }}
+                }
+                @if (row.currentPrice?.minSellingQuantity) { <div class="ui-muted">min {{ row.currentPrice!.minSellingQuantity }}</div> }
+              </td>
+              <td data-label="Since">{{ row.currentPrice?.effectiveFrom ?? '—' }}</td>
+              <td data-label="Scheduled">
+                @for (s of row.scheduledPrices; track s.priceListItemId) { <div>{{ money(s.sellingPrice, p.currencyCode) }} from {{ s.effectiveFrom }}</div> } @empty { — }
+              </td>
+              <td>
+                <div class="ui-actions">
+                  @if (can(permissions.history)) { <a class="ui-btn ui-btn-secondary" routerLink="/pricing/history" [queryParams]="{ skuId: row.sku.productSkuId }">History</a> }
+                  @if (can(permissions.manage) && (row.currentPrice || row.scheduledPrices.length)) { <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="remove(row)">Remove</button> }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ p.totalCount }} SKU(s) · page {{ p.page }} of {{ p.totalPages || 1 }} · prices as of {{ p.asOf }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="p.page <= 1 || loading()" (click)="patch({ page: p.page - 1 })">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="p.page >= p.totalPages || loading()" (click)="patch({ page: p.page + 1 })">Next</button>
+        </div>
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>No SKUs match.</strong>Create SKUs under Products, or change the filters.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading prices…</p>
+  }
+</section>

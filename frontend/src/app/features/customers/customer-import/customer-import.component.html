@@ -1,0 +1,121 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Customers</p>
+    <h1>Import &amp; export</h1>
+    <p>Bring customers in from Excel or CSV, or download your customer list.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" routerLink="/customers">Back to customers</a>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+@if (canImport()) {
+  <section class="ui-card">
+    <h2>Import customers</h2>
+    <p>Start from the template. Required columns: CustomerName, MobileNumber, CustomerType, BillingAddressLine1, City, State, PinCode. Up to 5,000 rows and 5 MB.</p>
+    <div class="ui-actions" style="margin-bottom: 16px">
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="downloadTemplate('xlsx')">Download Excel template</button>
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="downloadTemplate('csv')">Download CSV template</button>
+    </div>
+    <div class="ui-form-grid">
+      <label class="ui-field">
+        File (.xlsx or .csv)
+        <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" (change)="onFile($event)" />
+      </label>
+      <label class="ui-field">
+        Possible duplicates
+        <select [value]="duplicateHandling()" (change)="setHandling($any($event.target).value)">
+          <option value="skip">Skip them (recommended)</option>
+          <option value="import">Import them anyway</option>
+        </select>
+      </label>
+    </div>
+    <div class="ui-actions" style="margin-top: 16px">
+      <button class="ui-btn" type="button" [disabled]="!file() || busy()" (click)="run(false)">{{ busy() === 'validate' ? 'Checking…' : 'Check file' }}</button>
+      @if (canCommit()) {
+        <button class="ui-btn" type="button" (click)="run(true)">{{ busy() === 'commit' ? 'Importing…' : 'Import ' + importableCount() + ' customer(s)' }}</button>
+      }
+    </div>
+  </section>
+
+  @if (result(); as r) {
+    <section class="ui-card" aria-live="polite">
+      @if (r.committed) {
+        <p class="ui-alert ui-alert-success">Imported {{ r.importedCount }} customer(s). {{ r.skippedDuplicateCount }} possible duplicate(s) skipped.</p>
+      } @else if (r.errors.length) {
+        <p class="ui-alert">Nothing was imported. Fix the {{ r.errors.length }} problem(s) below in your file and check it again.</p>
+      } @else {
+        <p class="ui-alert ui-alert-success">All {{ r.totalRows }} row(s) are valid. Review any possible duplicates, then import.</p>
+      }
+      <dl class="ui-dl" style="margin-bottom: 16px">
+        <div><dt>Rows</dt><dd>{{ r.totalRows }}</dd></div>
+        <div><dt>Valid</dt><dd>{{ r.validRows }}</dd></div>
+        <div><dt>Problems</dt><dd>{{ r.errors.length }}</dd></div>
+        <div><dt>Possible duplicates</dt><dd>{{ r.duplicates.length }}</dd></div>
+      </dl>
+
+      @if (r.errors.length) {
+        <h2>Problems</h2>
+        <table class="ui-table">
+          <thead><tr><th>Row</th><th>Column</th><th>Problem</th></tr></thead>
+          <tbody>
+            @for (e of r.errors.slice(0, 200); track $index) {
+              <tr><td>{{ e.row || 'File' }}</td><td>{{ e.column || '—' }}</td><td>{{ e.message }}</td></tr>
+            }
+          </tbody>
+        </table>
+        @if (r.errors.length > 200) { <p class="ui-muted">Showing the first 200 of {{ r.errors.length }} problems.</p> }
+      }
+
+      @if (r.duplicates.length) {
+        <h2 style="margin-top: 20px">Possible duplicates</h2>
+        <table class="ui-table">
+          <thead><tr><th>Row</th><th>Name</th><th>Matches</th></tr></thead>
+          <tbody>
+            @for (d of r.duplicates; track d.row) {
+              <tr>
+                <td>{{ d.row }}</td>
+                <td>{{ d.customerName }}</td>
+                <td>
+                  @if (d.duplicateOfRow) { <div>Same as row {{ d.duplicateOfRow }} in this file</div> }
+                  @for (m of d.existingCustomers; track m.customerId) {
+                    <div><a [routerLink]="['/customers', m.customerId]" target="_blank">{{ m.customerCode }} {{ m.customerName }}</a> · {{ m.mobileNumber }}</div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+}
+
+@if (canExport()) {
+  <section class="ui-card">
+    <h2>Export customers</h2>
+    <p>Download customers with their default delivery address. Values are written as text, so formulas never run.</p>
+    <div class="ui-form-grid">
+      <label class="ui-field">
+        Format
+        <select [value]="exportFormat()" (change)="exportFormat.set($any($event.target).value)">
+          <option value="xlsx">Excel (.xlsx)</option>
+          <option value="csv">CSV</option>
+        </select>
+      </label>
+      <label class="ui-field">
+        Customers of
+        <select [value]="exportScope()" (change)="exportScope.set($any($event.target).value)">
+          <option value="shop">This shop</option>
+          <option value="all">All shops</option>
+        </select>
+      </label>
+      <label class="ui-check" style="align-self: end">
+        <input type="checkbox" [checked]="exportInactive()" (change)="exportInactive.set($any($event.target).checked)" /> Include inactive customers
+      </label>
+    </div>
+    <div class="ui-actions" style="margin-top: 16px">
+      <button class="ui-btn" type="button" [disabled]="busy()" (click)="exportCustomers()">{{ busy() === 'download' ? 'Preparing…' : 'Export' }}</button>
+    </div>
+  </section>
+}

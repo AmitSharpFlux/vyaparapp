@@ -1,0 +1,37 @@
+<div class="registration" [class.onboarding]="isOnboarding()">
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ isOnboarding() ? 'Welcome to Vyapar' : 'Shops' }}</p>
+      <h1>{{ isOnboarding() ? 'Register your shop' : 'Add a shop' }}</h1>
+      <p>
+        @if (isOnboarding()) {
+          Tell us about your business. You can add more shops and change these details later.
+        } @else {
+          The new shop joins your current business and gets its own settings.
+        }
+      </p>
+    </div>
+    @if (!isOnboarding()) {
+      <a class="ui-btn ui-btn-secondary" routerLink="/shops">Back to shops</a>
+    }
+  </header>
+
+  @if (error(); as message) {
+    <p class="ui-alert" role="alert">{{ message }}</p>
+  }
+
+  @if (referenceData(); as reference) {
+    <app-shop-form
+      [referenceData]="reference"
+      [allowLogo]="true"
+      [busy]="busy()"
+      [submitLabel]="isOnboarding() ? 'Register shop' : 'Add shop'"
+      (saved)="register($event)"
+      (cancelled)="cancel()"
+    />
+  } @else if (referenceData() === null) {
+    <p class="ui-alert" role="alert">Shop options could not be loaded. Check your connection and refresh.</p>
+  } @else {
+    <p class="ui-muted">Loading…</p>
+  }
+</div>

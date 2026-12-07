@@ -1,0 +1,74 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Categories</h1>
+    <p>Group products into categories and subcategories, as deep as you need.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/categories/tree">Tree view</a>
+    @if (canManage()) { <a class="ui-btn" routerLink="/categories/new">+ Add category</a> }
+  </div>
+</header>
+
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+<section class="ui-card">
+  <div class="ui-toolbar">
+    <label class="ui-field ui-search">
+      Search
+      <input type="search" [formControl]="searchControl" placeholder="Category name or code" autocomplete="off" />
+    </label>
+    <label class="ui-field">
+      Status
+      <select [value]="status()" (change)="status.set($any($event.target).value)">
+        <option value="all">All</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </label>
+  </div>
+
+  @if (failed()) {
+    <div class="ui-alert" role="alert">Categories could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></div>
+  } @else if (items(); as list) {
+    @if (list.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Category</th><th>Code</th><th>Products</th><th>Subcategories</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (c of list; track c.productCategoryId) {
+            <tr>
+              <td>
+                <span [style.padding-left]="filtered() ? '0' : indent(c.level)">
+                  <a [routerLink]="['/products']" [queryParams]="{ categoryId: c.productCategoryId }">{{ c.categoryName }}</a>
+                </span>
+                @if (filtered() && c.level > 1) { <div class="ui-muted">{{ c.path.slice(0, -1).join(' › ') }}</div> }
+              </td>
+              <td data-label="Code">{{ c.categoryCode }}</td>
+              <td data-label="Products">{{ c.productCount }}</td>
+              <td data-label="Subcategories">{{ c.subcategoryCount }}</td>
+              <td>
+                @if (c.isActive) { <span class="ui-badge">Active</span> } @else { <span class="ui-badge ui-badge-muted">Inactive</span> }
+              </td>
+              <td>
+                @if (canManage()) {
+                  <div class="ui-actions">
+                    <a class="ui-btn ui-btn-secondary" [routerLink]="['/categories', c.productCategoryId, 'edit']">Edit</a>
+                    <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy() === c.productCategoryId" (click)="toggle(c)">{{ c.isActive ? 'Deactivate' : 'Activate' }}</button>
+                    <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy() === c.productCategoryId || c.productCount > 0 || c.subcategoryCount > 0"
+                      [title]="c.productCount || c.subcategoryCount ? 'Categories with products or subcategories cannot be deleted' : ''" (click)="remove(c)">Delete</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (filtered()) {
+      <div class="ui-empty"><strong>No categories match.</strong>Try another search or status.</div>
+    } @else {
+      <div class="ui-empty"><strong>No categories yet.</strong>Create categories such as Rice, Pulses or Oil to organise your products.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading categories…</p>
+  }
+</section>

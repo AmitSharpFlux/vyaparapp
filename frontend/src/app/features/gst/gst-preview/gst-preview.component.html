@@ -1,0 +1,82 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">{{ shop()?.shopName ?? 'Shop' }}</p>
+    <h1>GST calculation preview</h1>
+    <p>Preview tax for multiple SKUs using this shop's GST mode, rate configuration, and place of supply.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" [routerLink]="['/shops', shopId(), 'gst', 'products']">Configure product tax</a>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+<section class="ui-card">
+  <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="fieldError('placeOfSupplyState', 'Place of supply state')">
+        Place of supply state
+        <input formControlName="placeOfSupplyState" maxlength="100" />
+        @if (fieldError('placeOfSupplyState', 'Place of supply state'); as message) { <small class="ui-error">{{ message }}</small> }
+      </label>
+      <label class="ui-field">
+        Calculation date
+        <input formControlName="asOfDate" type="date" />
+      </label>
+    </div>
+
+    <div formArrayName="lines">
+      @for (line of lines.controls; track $index) {
+        <section class="ui-card" [formGroupName]="$index">
+          <div class="ui-form-grid">
+            <div class="ui-span-all"><app-sku-picker (selected)="selectSku($index, $event)" /></div>
+            <label class="ui-field">
+              Quantity
+              <input type="number" formControlName="quantity" min="0.0001" step="0.0001" />
+            </label>
+            <label class="ui-field">
+              Unit price
+              <input type="number" formControlName="unitPrice" min="0" step="0.01" />
+            </label>
+          </div>
+          <div class="ui-actions">
+            <span class="ui-muted">{{ line.controls.displayName.value || 'No SKU selected' }}</span>
+            <button class="ui-btn ui-btn-secondary" type="button" [disabled]="lines.length < 2" (click)="removeLine($index)">Remove line</button>
+          </div>
+        </section>
+      }
+    </div>
+    <div class="ui-actions">
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="addLine()">Add product</button>
+      <button class="ui-btn" type="submit" [disabled]="calculating() || form.invalid">{{ calculating() ? 'Calculating…' : 'Calculate GST' }}</button>
+    </div>
+  </form>
+</section>
+
+@if (result(); as calculation) {
+  <section class="ui-card">
+    <h2>Calculation · {{ calculation.priceMode }} · {{ calculation.placeOfSupplyState }}</h2>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>SKU</th><th>Taxable</th><th>Rate</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total tax</th><th>Line total</th></tr></thead>
+        <tbody>
+          @for (line of calculation.lines; track line.productSkuId) {
+            <tr>
+              <td>{{ line.productSkuId }}{{ line.isTaxExempt ? ' · exempt' : '' }}</td>
+              <td>{{ line.taxableAmount | number:'1.2-2' }}</td><td>{{ line.gstRate }}%</td>
+              <td>{{ line.cgstAmount | number:'1.2-2' }}</td><td>{{ line.sgstAmount | number:'1.2-2' }}</td>
+              <td>{{ line.igstAmount | number:'1.2-2' }}</td><td>{{ line.totalTaxAmount | number:'1.2-2' }}</td>
+              <td>{{ line.finalLineAmount | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <dl class="ui-form-grid summary">
+      <div><dt>Total taxable</dt><dd>{{ calculation.summary.totalTaxableAmount | number:'1.2-2' }}</dd></div>
+      <div><dt>Total CGST</dt><dd>{{ calculation.summary.totalCgst | number:'1.2-2' }}</dd></div>
+      <div><dt>Total SGST</dt><dd>{{ calculation.summary.totalSgst | number:'1.2-2' }}</dd></div>
+      <div><dt>Total IGST</dt><dd>{{ calculation.summary.totalIgst | number:'1.2-2' }}</dd></div>
+      <div><dt>Total tax</dt><dd>{{ calculation.summary.totalTax | number:'1.2-2' }}</dd></div>
+      <div><dt>Grand total</dt><dd><strong>{{ calculation.summary.grandTotal | number:'1.2-2' }}</strong></dd></div>
+    </dl>
+  </section>
+}

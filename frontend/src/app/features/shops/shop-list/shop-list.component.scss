@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.toolbar {
+  margin-bottom: 16px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.shop-card {
+  display: grid;
+  gap: 14px;
+  margin: 0 !important;
+
+  &.inactive {
+    opacity: 0.7;
+  }
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+
+  h2 {
+    margin: 0 0 2px;
+  }
+
+  span {
+    font-size: 0.8rem;
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 20px;
+}

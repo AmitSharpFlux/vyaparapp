@@ -1,0 +1,55 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Catalogue</p>
+    <h1>Find SKU</h1>
+    <p>Scan a barcode, type an SKU code, or search by product name. Unclear matches always need your choice.</p>
+  </div>
+  <a class="ui-btn ui-btn-secondary" routerLink="/products">Products</a>
+</header>
+
+<div class="ui-form-grid" style="align-items: start">
+  <section class="ui-card">
+    <h2>Barcode or SKU code</h2>
+    <p>Exact match only.</p>
+    <form (ngSubmit)="lookup()" class="ui-actions">
+      <input class="lookup" [formControl]="code" inputmode="text" placeholder="Scan or type" autocomplete="off" aria-label="Barcode or SKU code"
+        style="flex: 1; padding: 10px 12px; border: 1px solid #cbd8cf; border-radius: 10px" />
+      <button class="ui-btn" type="submit">Look up</button>
+    </form>
+    @if (lookupError(); as e) { <p class="ui-alert" role="alert" style="margin-top: 12px">{{ e }}</p> }
+  </section>
+
+  <section class="ui-card">
+    <h2>By product name</h2>
+    <p>e.g. "rice" or "basmati 5kg".</p>
+    <app-sku-picker (selected)="show($event)" />
+  </section>
+</div>
+
+@if (sku(); as s) {
+  <section class="ui-card">
+    <p class="ui-eyebrow">{{ s.skuCode }}{{ s.barcode ? ' · ' + s.barcode : '' }}</p>
+    <h2>{{ s.displayName }}</h2>
+    @if (!s.isSellable) { <span class="ui-badge ui-badge-muted">Not currently sellable</span> }
+    <dl class="ui-dl" style="margin-top: 12px">
+      <div><dt>Packaging</dt><dd>{{ s.packagingDescription }}</dd></div>
+      <div><dt>Selling unit</dt><dd>{{ s.sellingUnit.unitName }} ({{ s.sellingUnit.symbol }})</dd></div>
+      <div><dt>1 {{ s.sellingUnit.symbol }} contains</dt><dd>{{ format(s.conversionFactorToBase) }} {{ s.baseUnit.symbol }}</dd></div>
+      <div><dt>Order quantity</dt><dd>{{ format(s.minOrderQuantity) }}{{ s.maxOrderQuantity !== null ? '–' + format(s.maxOrderQuantity) : ' or more' }} {{ s.sellingUnit.symbol }}</dd></div>
+      <div><dt>Quantities</dt><dd>{{ s.isLoose ? (s.allowsDecimalQuantity ? 'Decimals, steps of ' + format(s.quantityStep) : 'Whole numbers') : 'Whole packs' }}</dd></div>
+    </dl>
+    <form (ngSubmit)="checkQuantity()" class="ui-actions" style="margin-top: 16px">
+      <label class="ui-field">Check a quantity ({{ s.sellingUnit.symbol }})
+        <input [formControl]="quantity" [attr.inputmode]="s.allowsDecimalQuantity ? 'decimal' : 'numeric'" /></label>
+      <button class="ui-btn ui-btn-secondary" type="submit" style="align-self: end">Check</button>
+    </form>
+    @if (check(); as c) {
+      @if (c.isValid) {
+        <p class="ui-alert ui-alert-success" role="status">Valid: {{ format(c.quantity) }} {{ s.sellingUnit.symbol }} = {{ format(c.baseQuantity) }} {{ c.baseUnit.symbol }}.</p>
+      } @else {
+        <div class="ui-alert" role="alert">@for (e of c.errors; track $index) { <div>{{ e }}</div> }</div>
+      }
+    }
+    <p><a [routerLink]="['/products', s.product.productId]" fragment="skus">Open product</a></p>
+  </section>
+}

@@ -1,0 +1,87 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Pricing</p>
+    <h1>Customer pricing</h1>
+    <p>Special prices for individual customers, their price list, and what they will pay. Standard price lists stay unchanged.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/customer-pricing/types">Customer type pricing</a>
+    @if (can(permissions.history)) { <a class="ui-btn ui-btn-secondary" routerLink="/customer-pricing/history" [queryParams]="{ customerId: customerId() }">History</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <label class="ui-field ui-search">Find customer
+    <input type="search" [formControl]="search" placeholder="Name, mobile, code or GSTIN" autocomplete="off" /></label>
+  @if (matches(); as list) {
+    @if (list.length) {
+      <ul class="ui-table" style="list-style: none; padding: 0; margin: 8px 0 0">
+        @for (c of list; track c.customerId) {
+          <li><button class="ui-btn ui-btn-secondary" type="button" style="width: 100%; justify-content: space-between; margin-bottom: 4px" (click)="select(c)">
+            <span>{{ c.customerName }} · {{ c.customerCode }}</span><span class="ui-muted">{{ c.customerType.typeName }} · {{ c.mobileNumber }}</span></button></li>
+        }
+      </ul>
+    } @else {
+      <p class="ui-muted">No customers of this shop match.</p>
+    }
+  }
+</section>
+
+@if (loadError(); as e) { <p class="ui-alert" role="alert">{{ e }}</p> }
+@if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+@if (customer(); as c) {
+  <section class="ui-card">
+    <p class="ui-eyebrow">{{ c.customerCode }} · {{ c.customerType.typeName }}</p>
+    <h2>{{ c.customerName }}</h2>
+    @if (!c.isInCurrentShop) { <p class="ui-alert">This customer is not linked to this shop yet; link them before adding special prices.</p> }
+    <div class="ui-page-heading" style="margin: 12px 0">
+      <div><h2>Special prices</h2></div>
+      <div class="ui-actions">
+        <label class="ui-check"><input type="checkbox" [checked]="includeInactive()" (change)="toggleInactive($any($event.target).checked)" /> Show inactive</label>
+        @if (can(permissions.manage) && editing() === null) { <button class="ui-btn" type="button" (click)="editing.set('new')">+ Special price</button> }
+      </div>
+    </div>
+    @if (prices(); as list) {
+      @if (list.length) {
+        <table class="ui-table ui-table-stack">
+          <thead><tr><th>SKU</th><th>Standard</th><th>Special</th><th>Quantity</th><th>Dates</th><th>Reason</th><th></th></tr></thead>
+          <tbody>
+            @for (p of list; track p.customerSkuPriceId) {
+              <tr>
+                <td><strong>{{ p.sku.skuCode }}</strong><div class="ui-muted">{{ p.sku.productName }}{{ p.sku.variantName ? ' · ' + p.sku.variantName : '' }} · {{ p.sku.packagingName }}</div></td>
+                <td data-label="Standard">{{ money(p.standardPrice, p.currencyCode) }}<div class="ui-muted">{{ p.standardPriceListCode ?? 'no list price' }}</div></td>
+                <td data-label="Special"><strong>{{ money(p.sellingPrice, p.currencyCode) }}</strong></td>
+                <td data-label="Quantity">{{ range(p.minQuantity, p.maxQuantity) }}</td>
+                <td data-label="Dates">{{ p.effectiveFrom }} → {{ p.effectiveTo ?? 'open' }}
+                  @if (!p.isActive) { <span class="ui-badge ui-badge-muted">Inactive</span> } @else if (p.isEffectiveToday) { <span class="ui-badge">In effect</span> } @else { <span class="ui-badge ui-badge-gold">Not today</span> }</td>
+                <td data-label="Reason">{{ p.reason }}</td>
+                <td>
+                  @if (can(permissions.manage)) {
+                    <div class="ui-actions">
+                      @if (p.isActive && editing() === null) { <button class="ui-btn ui-btn-secondary" type="button" (click)="editing.set(p)">Edit</button> }
+                      <button class="ui-btn ui-btn-secondary" type="button" (click)="toggle(p)">{{ p.isActive ? 'Deactivate' : 'Reactivate' }}</button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="ui-empty"><strong>No special prices.</strong>This customer pays their price list's prices.</div>
+      }
+    } @else {
+      <p class="ui-muted" aria-live="polite">Loading special prices…</p>
+    }
+  </section>
+
+  @if (editing() !== null) {
+    <app-customer-pricing-form [customerId]="c.customerId" [rule]="editingRule()" (saved)="onSaved($event)" (cancelled)="editing.set(null)" />
+  }
+
+  <app-customer-price-list-assignment [customerId]="c.customerId" [canAssign]="can(permissions.assign)" />
+  <app-customer-price-preview [customerId]="c.customerId" />
+} @else if (!customerId()) {
+  <div class="ui-empty"><strong>Choose a customer</strong>to manage their pricing.</div>
+}

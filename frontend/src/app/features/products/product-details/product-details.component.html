@@ -1,0 +1,138 @@
+@if (loadError(); as error) {
+  <p class="ui-alert" role="alert">{{ error }} <a routerLink="/products">Back to products</a></p>
+} @else if (product(); as p) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ p.productCode }} · {{ p.category.path.join(' › ') }}</p>
+      <h1>{{ p.productName }}</h1>
+      <p>
+        @if (p.isActive) { <span class="ui-badge">Active</span> } @else { <span class="ui-badge ui-badge-muted">Inactive</span> }
+        @if (!p.category.isActive) { <span class="ui-badge ui-badge-gold">Category inactive</span> }
+      </p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/products">Back</a>
+      @if (can(permissions.update)) { <a class="ui-btn" [routerLink]="['/products', p.productId, 'edit']">Edit</a> }
+      @if (can(permissions.activate)) {
+        <button class="ui-btn" [class.ui-btn-danger]="p.isActive" [class.ui-btn-secondary]="!p.isActive" type="button" [disabled]="busy()" (click)="toggleActive()">
+          {{ p.isActive ? 'Deactivate' : 'Reactivate' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (message(); as m) { <p class="ui-alert" [class.ui-alert-success]="!m.error" role="status">{{ m.text }}</p> }
+
+  <section class="ui-card">
+    <h2>Details</h2>
+    <p>Added {{ p.createdAt | date: 'mediumDate' }} · updated {{ p.updatedAt | date: 'medium' }}</p>
+    <dl class="ui-dl">
+      <div><dt>Brand</dt><dd>{{ p.brand || '—' }}</dd></div>
+      <div><dt>Barcode</dt><dd>{{ p.barcode || '—' }}</dd></div>
+      <div><dt>Base unit</dt><dd>{{ p.baseUnit ? p.baseUnit.unitName + ' (' + p.baseUnit.symbol + ')' : 'Not set' }}</dd></div>
+      <div><dt>Category</dt><dd><a [routerLink]="['/products']" [queryParams]="{ categoryId: p.category.productCategoryId }">{{ p.category.path.join(' › ') }}</a></dd></div>
+      @if (p.description) { <div style="grid-column: 1 / -1"><dt>Description</dt><dd>{{ p.description }}</dd></div> }
+    </dl>
+  </section>
+
+  <section class="ui-card">
+    <h2>Image</h2>
+    <p>Shown in product lists and, later, on order screens.</p>
+    @if (can(permissions.manageImages)) {
+      <app-image-picker [currentUrl]="p.imageUrl" [maxBytes]="maxImageBytes" label="Product image" [removable]="true" [disabled]="busy()"
+        (fileChange)="pendingImage.set($event)" (removeRequested)="removeImage()" />
+      @if (pendingImage()) {
+        <div class="ui-actions" style="margin-top: 12px">
+          <button class="ui-btn" type="button" [disabled]="busy()" (click)="uploadImage()">{{ busy() ? 'Uploading…' : p.imageUrl ? 'Replace image' : 'Upload image' }}</button>
+        </div>
+      }
+    } @else if (p.imageUrl) {
+      <div class="ui-logo"><img [src]="p.imageUrl" [alt]="p.productName" /></div>
+    } @else {
+      <div class="ui-empty"><strong>No image.</strong></div>
+    }
+  </section>
+
+  <section class="ui-card">
+    <div class="ui-page-heading" style="margin-bottom: 12px">
+      <div>
+        <h2>Attributes</h2>
+        <p>Characteristics such as Variety, Grade or Origin. Leave the value empty for ones that will differ per variant.</p>
+      </div>
+      @if (can(permissions.update) && !editingAttributes()) {
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="editAttributes()">Edit attributes</button>
+      }
+    </div>
+
+    @if (editingAttributes()) {
+      @for (error of attributeErrors(); track $index) { <p class="ui-alert" role="alert">{{ error }}</p> }
+      @for (row of rows(); track $index; let i = $index) {
+        <div class="ui-form-grid" style="margin-bottom: 12px; align-items: end">
+          <label class="ui-field">
+            Attribute
+            <select [value]="row.productAttributeId" (change)="updateRow(i, { productAttributeId: $any($event.target).value })">
+              <option value="" disabled>Select an attribute</option>
+              @for (a of choices(row); track a.productAttributeId) {
+                <option [value]="a.productAttributeId">{{ a.attributeName }}{{ a.isActive ? '' : ' (inactive)' }}</option>
+              }
+            </select>
+          </label>
+          @if (attribute(row.productAttributeId); as a) {
+            @if (a.dataType === 'list') {
+              <label class="ui-field">
+                Value
+                <select [value]="row.productAttributeValueId" (change)="updateRow(i, { productAttributeValueId: $any($event.target).value })">
+                  <option value="">— Set per variant —</option>
+                  @for (v of a.values; track v.productAttributeValueId) {
+                    @if (v.isActive || v.productAttributeValueId === row.productAttributeValueId) {
+                      <option [value]="v.productAttributeValueId">{{ v.value }}{{ v.isActive ? '' : ' (inactive)' }}</option>
+                    }
+                  }
+                </select>
+              </label>
+            } @else {
+              <label class="ui-field">
+                Value
+                <input [value]="row.textValue" maxlength="200" placeholder="Leave empty to set per variant" (input)="updateRow(i, { textValue: $any($event.target).value })" />
+              </label>
+            }
+          } @else {
+            <span></span>
+          }
+          <div class="ui-actions"><button class="ui-btn ui-btn-danger" type="button" (click)="removeRow(i)">Remove</button></div>
+        </div>
+      } @empty {
+        <p class="ui-muted">No attributes assigned.</p>
+      }
+      <div class="ui-actions">
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="addRow()">+ Add attribute</button>
+        <button class="ui-btn" type="button" [disabled]="busy()" (click)="saveAttributes()">{{ busy() ? 'Saving…' : 'Save attributes' }}</button>
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="editingAttributes.set(false)">Cancel</button>
+      </div>
+      @if (!attributes().length) {
+        <p class="ui-muted">No attributes are defined yet. <a routerLink="/products/attributes">Define attributes</a> first.</p>
+      }
+    } @else if (p.attributes.length) {
+      <dl class="ui-dl">
+        @for (a of p.attributes; track a.productAttributeId) {
+          <div>
+            <dt>{{ a.attributeName }}@if (a.isVariantDimension) { · varies by variant }</dt>
+            <dd>{{ a.value ?? 'Set per variant' }}@if (!a.isAttributeActive) { <span class="ui-badge ui-badge-muted">inactive</span> }</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <div class="ui-empty"><strong>No attributes.</strong>Add characteristics such as Variety, Grade or Origin.</div>
+    }
+  </section>
+
+  @if (can(skuPermissions.viewVariants)) {
+    <app-product-variant-list [productId]="p.productId" [canManage]="can(skuPermissions.manageVariants)" (changed)="reloadCatalogue()" />
+  }
+  @if (can(skuPermissions.viewSkus)) {
+    <app-product-packaging [product]="p" [variants]="variantList()" [canManage]="can(skuPermissions.managePackaging)" (changed)="reloadCatalogue()" />
+    <app-product-sku-list [productId]="p.productId" [variants]="variantList()" [packaging]="packagingList()" [canManage]="can(skuPermissions.manageSkus)" />
+  }
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading product…</p>
+}

@@ -1,0 +1,75 @@
+@if (loadError(); as error) {
+  <p class="ui-alert" role="alert">{{ error }} <a routerLink="/customers">Back to customers</a></p>
+} @else if (customer(); as c) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ c.customerCode }} · {{ c.customerType.typeName }}</p>
+      <h1>{{ c.customerName }}</h1>
+      <p>
+        @if (c.isActive) { <span class="ui-badge">Active</span> } @else { <span class="ui-badge ui-badge-muted">Inactive</span> }
+        @if (c.companyName) { {{ c.companyName }} }
+      </p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/customers">Back</a>
+      @if (can(permissions.update)) {
+        <a class="ui-btn" [routerLink]="['/customers', c.customerId, 'edit']">Edit</a>
+      }
+      @if (can(permissions.activate)) {
+        <button class="ui-btn" [class.ui-btn-danger]="c.isActive" [class.ui-btn-secondary]="!c.isActive" type="button" [disabled]="busy()" (click)="toggleActive()">
+          {{ c.isActive ? 'Deactivate' : 'Reactivate' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (message(); as text) { <p class="ui-alert ui-alert-success" role="status">{{ text }}</p> }
+
+  @if (!c.isInCurrentShop) {
+    <p class="ui-alert" role="status">
+      This customer belongs to another shop of your business.
+      @if (can(permissions.create)) {
+        <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="linkToShop()">Add to this shop</button>
+      }
+    </p>
+  }
+
+  <section class="ui-card">
+    <h2>Contact &amp; billing</h2>
+    <p>Saved {{ c.createdAt | date: 'mediumDate' }} · updated {{ c.updatedAt | date: 'medium' }} · used in {{ c.shopCount }} shop{{ c.shopCount === 1 ? '' : 's' }}</p>
+    <dl class="ui-dl">
+      <div><dt>Mobile</dt><dd>{{ c.mobileNumber }}</dd></div>
+      <div><dt>WhatsApp</dt><dd>{{ c.whatsAppNumber || '—' }}</dd></div>
+      <div><dt>Alternate mobile</dt><dd>{{ c.alternateMobileNumber || '—' }}</dd></div>
+      <div><dt>Email</dt><dd>{{ c.email || '—' }}</dd></div>
+      <div><dt>GSTIN</dt><dd>{{ c.gstin || '—' }}</dd></div>
+      <div><dt>PAN</dt><dd>{{ c.panNumber || '—' }}</dd></div>
+      <div>
+        <dt>Billing address</dt>
+        <dd>
+          {{ c.billingAddressLine1 }}{{ c.billingAddressLine2 ? ', ' + c.billingAddressLine2 : '' }}<br />
+          {{ c.city }}, {{ c.state }} {{ c.pinCode }}, {{ c.country }}
+        </dd>
+      </div>
+      @if (c.notes) { <div><dt>Notes</dt><dd>{{ c.notes }}</dd></div> }
+    </dl>
+  </section>
+
+  <app-customer-addresses [customerId]="c.customerId" [initial]="c.deliveryAddresses" [canEdit]="can(permissions.update)" />
+  <app-customer-credit-settings [customerId]="c.customerId" [initial]="c.credit" [canManage]="can(permissions.manageCredit)" />
+
+  <section class="ui-card">
+    <h2>Outstanding balance</h2>
+    <div class="ui-empty"><strong>No balance to show.</strong>Balances will appear once invoicing and payments are set up.</div>
+  </section>
+  <section class="ui-card">
+    <h2>Order history</h2>
+    <div class="ui-empty"><strong>No orders yet.</strong>Orders placed for this customer will be listed here.</div>
+  </section>
+  <section class="ui-card">
+    <h2>Invoice history</h2>
+    <div class="ui-empty"><strong>No invoices yet.</strong>Invoices issued to this customer will be listed here.</div>
+  </section>
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading customer…</p>
+}
