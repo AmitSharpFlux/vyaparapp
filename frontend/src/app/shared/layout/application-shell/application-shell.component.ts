@@ -7,6 +7,9 @@ import { CustomerPermissions } from '../../../features/customers/customer.models
 import { PricingPermissions } from '../../../features/pricing/pricing.models';
 import { CustomerPricingPermissions } from '../../../features/customer-pricing/customer-pricing.models';
 import { ShopPermissions } from '../../../features/shops/shop.models';
+import { OrderPermissions } from '../../../features/orders/order.models';
+import { BillingPermissions } from '../../../features/billing/billing.models';
+import { ReturnPermissions } from '../../../features/returns/returns.models';
 
 @Component({
   selector: 'app-application-shell',
@@ -21,6 +24,10 @@ export class ApplicationShellComponent implements OnInit {
   protected readonly mobileNavigationOpen = signal(false);
   protected readonly canViewShops = computed(() => this.auth.hasPermission(ShopPermissions.view));
   protected readonly canViewCustomers = computed(() => this.auth.hasPermission(CustomerPermissions.view));
+  protected readonly canViewOrders = computed(() => this.auth.hasPermission(OrderPermissions.view));
+  protected readonly canViewInvoices = computed(() => this.auth.hasPermission(BillingPermissions.invoicesView));
+  protected readonly canViewPayments = computed(() => this.auth.hasPermission(BillingPermissions.paymentsView));
+  protected readonly canViewReturns = computed(() => this.auth.hasPermission(ReturnPermissions.view));
   protected readonly canViewProducts = computed(() => this.auth.hasPermission(CataloguePermissions.view));
   protected readonly canViewPricing = computed(() => this.auth.hasPermission(PricingPermissions.view));
   protected readonly canViewCustomerPricing = computed(() => this.auth.hasPermission(CustomerPricingPermissions.view));

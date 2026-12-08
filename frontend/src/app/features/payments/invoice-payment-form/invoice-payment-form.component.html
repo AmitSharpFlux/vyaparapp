@@ -1,0 +1,33 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+  <div class="ui-form-grid">
+    <label class="ui-field" [class.ui-invalid]="invalid('paymentMethodId')">
+      Payment method
+      <select formControlName="paymentMethodId">
+        <option value="" disabled>Choose…</option>
+        @for (method of methods(); track method.paymentMethodId) { <option [value]="method.paymentMethodId">{{ method.methodName }}</option> }
+      </select>
+      @if (invalid('paymentMethodId')) { <small class="ui-error">Choose how the money was received.</small> }
+    </label>
+    <label class="ui-field" [class.ui-invalid]="invalid('amount')">
+      Amount (₹)
+      <input formControlName="amount" type="number" min="0.01" step="0.01" [max]="outstanding()" inputmode="decimal" />
+      @if (invalid('amount')) { <small class="ui-error">Enter an amount between ₹0.01 and the outstanding ₹{{ outstanding() | number: '1.2-2' }}.</small> }
+      @else { <small>Outstanding: ₹{{ outstanding() | number: '1.2-2' }}</small> }
+    </label>
+    <label class="ui-field" [class.ui-invalid]="invalid('paymentDate')">
+      Payment date
+      <input formControlName="paymentDate" type="date" [max]="today" />
+    </label>
+    <label class="ui-field" [class.ui-invalid]="invalid('referenceNumber')">
+      Reference {{ selectedMethod()?.requiresReference ? '(required)' : '(optional)' }}
+      <input formControlName="referenceNumber" maxlength="100" placeholder="UTR / cheque no. / card slip" />
+      @if (invalid('referenceNumber')) { <small class="ui-error">{{ selectedMethod()?.methodName }} payments need a reference number.</small> }
+    </label>
+    <label class="ui-field ui-span-all">Notes<textarea formControlName="notes" maxlength="1000"></textarea></label>
+  </div>
+  <div class="ui-actions">
+    <button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() ? 'Recording…' : 'Record payment' }}</button>
+    <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="cancelled.emit()">Close</button>
+  </div>
+</form>

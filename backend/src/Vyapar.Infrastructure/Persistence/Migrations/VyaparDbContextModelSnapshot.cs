@@ -552,6 +552,76 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                             CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             PermissionCode = "pricing.override",
                             PermissionName = "pricing override"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000152"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "invoices.cancel",
+                            PermissionName = "invoices cancel"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000153"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "invoices.numbering.manage",
+                            PermissionName = "invoices numbering manage"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000154"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "payments.view",
+                            PermissionName = "payments view"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000155"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "payments.reverse",
+                            PermissionName = "payments reverse"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000156"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "payment_methods.manage",
+                            PermissionName = "payment_methods manage"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "returns.view",
+                            PermissionName = "returns view"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "returns.create",
+                            PermissionName = "returns create"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000159"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "returns.resolve",
+                            PermissionName = "returns resolve"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000160"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "customer_credit.view",
+                            PermissionName = "customer_credit view"
+                        },
+                        new
+                        {
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000161"),
+                            CreatedAt = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            PermissionCode = "customer_credit.apply",
+                            PermissionName = "customer_credit apply"
                         });
                 });
 
@@ -988,6 +1058,66 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001051"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000152"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001052"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000153"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001053"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000154"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001054"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000155"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001055"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000156"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001056"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001057"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001058"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000159"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001059"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000160"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001060"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000161"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000001")
+                        },
+                        new
+                        {
                             RolePermissionId = new Guid("00000000-0000-0000-0000-000000001100"),
                             PermissionId = new Guid("00000000-0000-0000-0000-000000000101"),
                             RoleId = new Guid("00000000-0000-0000-0000-000000000002")
@@ -1294,6 +1424,66 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001151"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000152"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001152"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000153"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001153"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000154"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001154"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000155"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001155"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000156"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001156"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001157"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001158"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000159"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001159"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000160"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001160"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000161"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000002")
+                        },
+                        new
+                        {
                             RolePermissionId = new Guid("00000000-0000-0000-0000-000000001200"),
                             PermissionId = new Guid("00000000-0000-0000-0000-000000000101"),
                             RoleId = new Guid("00000000-0000-0000-0000-000000000003")
@@ -1588,8 +1778,86 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001251"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000152"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001252"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000153"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001253"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000154"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001254"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000155"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001255"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000156"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001256"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001257"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001258"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000159"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001259"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000160"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001260"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000161"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000003")
+                        },
+                        new
+                        {
                             RolePermissionId = new Guid("00000000-0000-0000-0000-000000001300"),
                             PermissionId = new Guid("00000000-0000-0000-0000-000000000101"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001301"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000102"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001305"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000106"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001309"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000110"),
                             RoleId = new Guid("00000000-0000-0000-0000-000000000004")
                         },
                         new
@@ -1626,6 +1894,42 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         {
                             RolePermissionId = new Guid("00000000-0000-0000-0000-000000001326"),
                             PermissionId = new Guid("00000000-0000-0000-0000-000000000127"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001336"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000137"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001353"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000154"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001356"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001357"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001359"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000160"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000004")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001360"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000161"),
                             RoleId = new Guid("00000000-0000-0000-0000-000000000004")
                         },
                         new
@@ -1750,6 +2054,18 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001456"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000157"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
+                            RolePermissionId = new Guid("00000000-0000-0000-0000-000000001457"),
+                            PermissionId = new Guid("00000000-0000-0000-0000-000000000158"),
+                            RoleId = new Guid("00000000-0000-0000-0000-000000000005")
+                        },
+                        new
+                        {
                             RolePermissionId = new Guid("00000000-0000-0000-0000-000000001500"),
                             PermissionId = new Guid("00000000-0000-0000-0000-000000000101"),
                             RoleId = new Guid("00000000-0000-0000-0000-000000000006")
@@ -1829,6 +2145,1096 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("i_x_user_roles_tenant_id_user_id_role_id");
 
                     b.ToTable("user_roles", (string)null);
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.DocumentNumberSequence", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("document_type");
+
+                    b.Property<string>("PeriodKey")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("period_key");
+
+                    b.Property<long>("LastValue")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_value");
+
+                    b.HasKey("TenantId", "ShopId", "DocumentType", "PeriodKey")
+                        .HasName("p_k_document_number_sequences");
+
+                    b.ToTable("document_number_sequences", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_document_number_sequences_last_value", "last_value >= 0");
+
+                            t.HasCheckConstraint("ck_document_number_sequences_type", "document_type IN ('invoice','payment','sales_return','credit_note','refund')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Invoice", b =>
+                {
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<decimal>("AdjustmentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("adjustment_amount");
+
+                    b.Property<decimal>("AmountPaid")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount_paid");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by_user_id");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency_code")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("customer_name_snapshot");
+
+                    b.Property<string>("CustomerSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("customer_snapshot_json");
+
+                    b.Property<string>("DeliveryAddressSnapshot")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("delivery_address_snapshot");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<int>("DocumentVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("document_version");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("FinancialYear")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("financial_year");
+
+                    b.Property<string>("FooterText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("footer_text");
+
+                    b.Property<decimal>("GrandTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("grand_total");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<DateOnly>("InvoiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("invoice_date");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("invoice_number");
+
+                    b.Property<string>("InvoiceType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("invoice_type");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("OrderNumberSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("order_number_snapshot");
+
+                    b.Property<decimal>("OutstandingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("outstanding_amount");
+
+                    b.Property<string>("PaymentInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("payment_instructions");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("payment_status");
+
+                    b.Property<string>("PaymentTerms")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("payment_terms");
+
+                    b.Property<int>("PaymentTermsDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("payment_terms_days");
+
+                    b.Property<int?>("PdfDocumentVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("pdf_document_version");
+
+                    b.Property<DateTimeOffset?>("PdfGeneratedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pdf_generated_at");
+
+                    b.Property<string>("PdfStorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("pdf_storage_key");
+
+                    b.Property<string>("PlaceOfSupplyState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("place_of_supply_state");
+
+                    b.Property<string>("SequenceKey")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("sequence_key");
+
+                    b.Property<long>("SequenceNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence_number");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("ShopSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("shop_snapshot_json");
+
+                    b.Property<bool>("ShowLogo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_logo");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TermsAndConditions")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("terms_and_conditions");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("InvoiceId")
+                        .HasName("p_k_invoices");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "InvoiceId")
+                        .HasName("a_k_invoices_tenant_id_shop_id_invoice_id");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .HasName("a_k_invoices_tenant_id_shop_id_customer_id_invoice_id");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .HasName("a_k_invoices_tenant_id_shop_id_order_id_invoice_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "ShopId")
+                        .HasDatabaseName("i_x_invoices_tenant_id_customer_id_shop_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceDate")
+                        .HasDatabaseName("i_x_invoices_tenant_id_shop_id_invoice_date");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_invoices_shop_invoice_number");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_invoices_one_issued_full_order")
+                        .HasFilter("invoice_type = 'full_order' AND status = 'issued'");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "InvoiceDate")
+                        .HasDatabaseName("i_x_invoices_tenant_id_shop_id_customer_id_invoice_date");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentStatus", "DueDate")
+                        .HasDatabaseName("i_x_invoices_tenant_id_shop_id_payment_status_due_date");
+
+                    b.HasIndex("TenantId", "ShopId", "SequenceKey", "SequenceNumber")
+                        .HasDatabaseName("i_x_invoices_tenant_id_shop_id_sequence_key_sequence_number");
+
+                    b.ToTable("invoices", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoices_amounts", "subtotal >= 0 AND discount_amount >= 0 AND taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 AND igst_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND grand_total >= 0");
+
+                            t.HasCheckConstraint("ck_invoices_cancellation", "(status = 'cancelled') = (cancelled_at IS NOT NULL AND cancelled_by_user_id IS NOT NULL AND cancellation_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_invoices_cancelled_unpaid", "status <> 'cancelled' OR (amount_paid = 0 AND payment_status = 'cancelled')");
+
+                            t.HasCheckConstraint("ck_invoices_dates", "due_date >= invoice_date");
+
+                            t.HasCheckConstraint("ck_invoices_document_version", "document_version >= 1");
+
+                            t.HasCheckConstraint("ck_invoices_paid", "amount_paid >= 0 AND amount_paid <= grand_total AND outstanding_amount = CASE WHEN status = 'cancelled' THEN 0 ELSE grand_total - amount_paid END");
+
+                            t.HasCheckConstraint("ck_invoices_payment_status", "payment_status IN ('unpaid','partially_paid','paid','cancelled')");
+
+                            t.HasCheckConstraint("ck_invoices_sequence_number", "sequence_number >= 1");
+
+                            t.HasCheckConstraint("ck_invoices_status", "status IN ('issued','cancelled')");
+
+                            t.HasCheckConstraint("ck_invoices_terms", "payment_terms_days BETWEEN 0 AND 365");
+
+                            t.HasCheckConstraint("ck_invoices_type", "invoice_type IN ('full_order','fulfillment')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceAdjustment", b =>
+                {
+                    b.Property<Guid>("InvoiceAdjustmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_adjustment_id");
+
+                    b.Property<string>("AdjustmentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("adjustment_type");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("InvoiceAdjustmentId")
+                        .HasName("p_k_invoice_adjustments");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId")
+                        .HasDatabaseName("i_x_invoice_adjustments_tenant_id_shop_id_invoice_id");
+
+                    b.ToTable("invoice_adjustments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_adjustments_sign", "(adjustment_type = 'discount' AND amount < 0) OR (adjustment_type = 'charge' AND amount > 0) OR (adjustment_type = 'round_off' AND amount <> 0 AND amount > -1 AND amount < 1)");
+
+                            t.HasCheckConstraint("ck_invoice_adjustments_type", "adjustment_type IN ('discount','charge','round_off')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceItem", b =>
+                {
+                    b.Property<Guid>("InvoiceItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_item_id");
+
+                    b.Property<decimal>("BaseUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("base_unit_price");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<decimal>("FinalLineAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("final_line_amount");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("gst_rate");
+
+                    b.Property<string>("HsnSacCode")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("hsn_sac_code");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<bool>("IsTaxExempt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_tax_exempt");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<Guid?>("OrderFulfillmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_fulfillment_id");
+
+                    b.Property<Guid?>("OrderFulfillmentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_fulfillment_item_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<string>("PackagingSnapshot")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("packaging_snapshot");
+
+                    b.Property<string>("PriceMode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("price_mode");
+
+                    b.Property<string>("PriceSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("price_snapshot_json");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("product_name_snapshot");
+
+                    b.Property<Guid>("ProductSkuId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_sku_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("SkuCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sku_code_snapshot");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<string>("TaxSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_snapshot_json");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("UnitNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit_name_snapshot");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<string>("VariantSnapshot")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("variant_snapshot");
+
+                    b.HasKey("InvoiceItemId")
+                        .HasName("p_k_invoice_items");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "InvoiceId", "InvoiceItemId")
+                        .HasName("a_k_invoice_items_tenant_id_shop_id_invoice_id_invoice_item_id");
+
+                    b.HasIndex("OrderFulfillmentItemId")
+                        .HasDatabaseName("i_x_invoice_items_order_fulfillment_item_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "LineNumber")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_invoice_items_tenant_id_shop_id_invoice_id_line_number");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .HasDatabaseName("i_x_invoice_items_tenant_id_shop_id_order_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .HasDatabaseName("i_x_invoice_items_tenant_id_shop_id_order_id_order_fulfillment_~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasDatabaseName("i_x_invoice_items_tenant_id_shop_id_order_id_order_item_id");
+
+                    b.ToTable("invoice_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_items_amounts", "base_unit_price >= 0 AND unit_price >= 0 AND discount_amount >= 0 AND taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 AND igst_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND final_line_amount >= 0");
+
+                            t.HasCheckConstraint("ck_invoice_items_fulfillment", "(order_fulfillment_id IS NULL) = (order_fulfillment_item_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_invoice_items_line_number", "line_number > 0");
+
+                            t.HasCheckConstraint("ck_invoice_items_price_mode", "price_mode IN ('inclusive','exclusive')");
+
+                            t.HasCheckConstraint("ck_invoice_items_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_invoice_items_rate", "gst_rate BETWEEN 0 AND 100");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceNumberSetting", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CustomSuffix")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("custom_suffix");
+
+                    b.Property<int>("FinancialYearStartMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("financial_year_start_month");
+
+                    b.Property<int>("MinimumDigits")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_digits");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prefix");
+
+                    b.Property<bool>("ResetEveryFinancialYear")
+                        .HasColumnType("boolean")
+                        .HasColumnName("reset_every_financial_year");
+
+                    b.Property<long>("StartingNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("starting_number");
+
+                    b.Property<string>("SuffixMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("suffix_mode");
+
+                    b.Property<string>("SuffixSeparator")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("suffix_separator");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_user_id");
+
+                    b.HasKey("TenantId", "ShopId")
+                        .HasName("p_k_invoice_number_settings");
+
+                    b.ToTable("invoice_number_settings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_number_settings_custom_suffix", "suffix_mode <> 'custom' OR (custom_suffix IS NOT NULL AND length(custom_suffix) > 0)");
+
+                            t.HasCheckConstraint("ck_invoice_number_settings_digits", "minimum_digits BETWEEN 0 AND 10");
+
+                            t.HasCheckConstraint("ck_invoice_number_settings_month", "financial_year_start_month BETWEEN 1 AND 12");
+
+                            t.HasCheckConstraint("ck_invoice_number_settings_reset_suffix", "NOT reset_every_financial_year OR suffix_mode IN ('fy_start_yy','fy_end_yy','fy_full')");
+
+                            t.HasCheckConstraint("ck_invoice_number_settings_starting_number", "starting_number >= 1");
+
+                            t.HasCheckConstraint("ck_invoice_number_settings_suffix_mode", "suffix_mode IN ('none','fy_start_yy','fy_end_yy','fy_full','custom')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceNumberingAudit", b =>
+                {
+                    b.Property<Guid>("InvoiceNumberingAuditId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_numbering_audit_id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by_user_id");
+
+                    b.Property<string>("NewValuesJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("new_values_json");
+
+                    b.Property<string>("PeriodKey")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("period_key");
+
+                    b.Property<string>("PreviousValuesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("previous_values_json");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("InvoiceNumberingAuditId")
+                        .HasName("p_k_invoice_numbering_audit");
+
+                    b.HasIndex("TenantId", "ShopId", "ChangedAt")
+                        .HasDatabaseName("i_x_invoice_numbering_audit_tenant_id_shop_id_changed_at");
+
+                    b.ToTable("invoice_numbering_audit", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_numbering_audit_action", "action IN ('settings_updated','sequence_reset')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceStatusHistory", b =>
+                {
+                    b.Property<Guid>("InvoiceStatusHistoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_status_history_id");
+
+                    b.Property<decimal>("AmountPaid")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount_paid");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by_user_id");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<string>("NewPaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("new_payment_status");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("new_status");
+
+                    b.Property<decimal>("OutstandingAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("outstanding_amount");
+
+                    b.Property<string>("PreviousPaymentStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("previous_payment_status");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remark");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("InvoiceStatusHistoryId")
+                        .HasName("p_k_invoice_status_history");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "ChangedAt")
+                        .HasDatabaseName("i_x_invoice_status_history_tenant_id_shop_id_invoice_id_changed~");
+
+                    b.ToTable("invoice_status_history", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_status_history_payment_status", "new_payment_status IN ('unpaid','partially_paid','paid','cancelled') AND (previous_payment_status IS NULL OR previous_payment_status IN ('unpaid','partially_paid','paid','cancelled'))");
+
+                            t.HasCheckConstraint("ck_invoice_status_history_status", "new_status IN ('issued','cancelled') AND (previous_status IS NULL OR previous_status IN ('issued','cancelled'))");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Payment", b =>
+                {
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<decimal>("AllocatedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("allocated_amount");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency_code")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<bool>("IsAdvance")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_advance");
+
+                    b.Property<string>("MethodCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("method_code_snapshot");
+
+                    b.Property<string>("MethodNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("method_name_snapshot");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_date");
+
+                    b.Property<Guid>("PaymentMethodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_method_id");
+
+                    b.Property<string>("PaymentNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("payment_number");
+
+                    b.Property<Guid>("ReceivedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("received_by_user_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference_number");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reversal_reason");
+
+                    b.Property<DateTimeOffset?>("ReversedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reversed_at");
+
+                    b.Property<Guid?>("ReversedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reversed_by_user_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnallocatedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unallocated_amount");
+
+                    b.HasKey("PaymentId")
+                        .HasName("p_k_payments");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "CustomerId", "PaymentId")
+                        .HasName("a_k_payments_tenant_id_shop_id_customer_id_payment_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "ShopId")
+                        .HasDatabaseName("i_x_payments_tenant_id_customer_id_shop_id");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentDate")
+                        .HasDatabaseName("i_x_payments_tenant_id_shop_id_payment_date");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentMethodId")
+                        .HasDatabaseName("i_x_payments_tenant_id_shop_id_payment_method_id");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payments_shop_payment_number");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "PaymentDate")
+                        .HasDatabaseName("i_x_payments_tenant_id_shop_id_customer_id_payment_date");
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amounts", "amount > 0 AND allocated_amount >= 0 AND allocated_amount <= amount AND unallocated_amount = amount - allocated_amount");
+
+                            t.HasCheckConstraint("ck_payments_reversal", "(status = 'reversed') = (reversed_at IS NOT NULL AND reversed_by_user_id IS NOT NULL AND reversal_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_payments_reversed_unallocated", "status <> 'reversed' OR allocated_amount = 0");
+
+                            t.HasCheckConstraint("ck_payments_status", "status IN ('recorded','reversed')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.PaymentAllocation", b =>
+                {
+                    b.Property<Guid>("PaymentAllocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_allocation_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("ReversesAllocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reverses_allocation_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("PaymentAllocationId")
+                        .HasName("p_k_payment_allocations");
+
+                    b.HasIndex("ReversesAllocationId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_allocations_one_reversal")
+                        .HasFilter("reverses_allocation_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId")
+                        .HasDatabaseName("i_x_payment_allocations_tenant_id_shop_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentId")
+                        .HasDatabaseName("i_x_payment_allocations_tenant_id_shop_id_payment_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .HasDatabaseName("i_x_payment_allocations_tenant_id_shop_id_customer_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "PaymentId")
+                        .HasDatabaseName("i_x_payment_allocations_tenant_id_shop_id_customer_id_payment_id");
+
+                    b.ToTable("payment_allocations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_allocations_amount", "(reverses_allocation_id IS NULL AND amount > 0) OR (reverses_allocation_id IS NOT NULL AND amount < 0 AND reason IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.PaymentMethod", b =>
+                {
+                    b.Property<Guid>("PaymentMethodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_method_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_system");
+
+                    b.Property<string>("MethodCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("method_code");
+
+                    b.Property<string>("MethodName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("method_name");
+
+                    b.Property<bool>("RequiresReference")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_reference");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("PaymentMethodId")
+                        .HasName("p_k_payment_methods");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "PaymentMethodId")
+                        .HasName("a_k_payment_methods_tenant_id_shop_id_payment_method_id");
+
+                    b.HasIndex("TenantId", "ShopId", "MethodCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_methods_shop_code");
+
+                    b.ToTable("payment_methods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_methods_code", "method_code ~ '^[a-z][a-z0-9_]{1,29}$'");
+
+                            t.HasCheckConstraint("ck_payment_methods_sort_order", "sort_order BETWEEN 0 AND 1000");
+                        });
                 });
 
             modelBuilder.Entity("Vyapar.Domain.Entities.Customers.Customer", b =>
@@ -2434,6 +3840,838 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_product_tax_configurations_hsn_sac", "hsn_sac_code IS NULL OR hsn_sac_code ~ '^[0-9]{4,8}$'");
 
                             t.HasCheckConstraint("ck_product_tax_configurations_rate_or_exempt", "(is_tax_exempt AND gst_tax_rate_id IS NULL) OR (NOT is_tax_exempt AND gst_tax_rate_id IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.BulkOrderAmendment", b =>
+                {
+                    b.Property<Guid>("BulkOrderAmendmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bulk_order_amendment_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_user_id");
+
+                    b.Property<string>("ReviewRemark")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("review_remark");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by_user_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("BulkOrderAmendmentId")
+                        .HasName("p_k_bulk_order_amendments");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "OrderId", "BulkOrderAmendmentId")
+                        .HasName("a_k_bulk_order_amendments_tenant_id_shop_id_order_id_bulk_order~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_bulk_order_amendments_tenant_id_shop_id_order_id")
+                        .HasFilter("status = 'requested'");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "RequestedAt")
+                        .HasDatabaseName("i_x_bulk_order_amendments_tenant_id_shop_id_order_id_requested_~");
+
+                    b.ToTable("bulk_order_amendments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bulk_order_amendments_status", "status IN ('requested','approved','rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.BulkOrderAmendmentItem", b =>
+                {
+                    b.Property<Guid>("BulkOrderAmendmentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bulk_order_amendment_item_id");
+
+                    b.Property<string>("ApprovedSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approved_snapshot_json");
+
+                    b.Property<Guid>("BulkOrderAmendmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bulk_order_amendment_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<decimal>("PreviousQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("previous_quantity");
+
+                    b.Property<string>("PreviousSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("previous_snapshot_json");
+
+                    b.Property<decimal>("PreviousUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("previous_unit_price");
+
+                    b.Property<decimal?>("RequestedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("requested_quantity");
+
+                    b.Property<decimal?>("RequestedUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("requested_unit_price");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("BulkOrderAmendmentItemId")
+                        .HasName("p_k_bulk_order_amendment_items");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasDatabaseName("i_x_bulk_order_amendment_items_tenant_id_shop_id_order_id_order~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "BulkOrderAmendmentId", "OrderItemId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_bulk_order_amendment_items_tenant_id_shop_id_order_id_bulk_~");
+
+                    b.ToTable("bulk_order_amendment_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bulk_order_amendment_items_change", "requested_quantity IS NOT NULL OR requested_unit_price IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_bulk_order_amendment_items_prices", "previous_unit_price >= 0 AND (requested_unit_price IS NULL OR requested_unit_price >= 0)");
+
+                            t.HasCheckConstraint("ck_bulk_order_amendment_items_quantities", "previous_quantity > 0 AND (requested_quantity IS NULL OR requested_quantity > 0)");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.Order", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<Guid?>("ConfirmedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("confirmed_by_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("DeliveryAddressSnapshot")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("delivery_address_snapshot");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<DateOnly?>("ExpectedFulfillmentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_fulfillment_date");
+
+                    b.Property<string>("FulfillmentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("fulfillment_type");
+
+                    b.Property<decimal>("GrandTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("grand_total");
+
+                    b.Property<bool>("IsBulkOrder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_bulk_order");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("order_number");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("payment_status");
+
+                    b.Property<string>("PlaceOfSupplyState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("place_of_supply_state");
+
+                    b.Property<DateTimeOffset?>("PricesLockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("prices_locked_at");
+
+                    b.Property<string>("RemainingCloseReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remaining_close_reason");
+
+                    b.Property<DateTimeOffset?>("RemainingClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("remaining_closed_at");
+
+                    b.Property<Guid?>("RemainingClosedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("remaining_closed_by_user_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("subtotal");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("OrderId")
+                        .HasName("p_k_orders");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "OrderId")
+                        .HasName("a_k_orders_tenant_id_shop_id_order_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "ShopId")
+                        .HasDatabaseName("i_x_orders_tenant_id_customer_id_shop_id");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderNumber")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_orders_tenant_id_shop_id_order_number");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "CreatedAt")
+                        .HasDatabaseName("i_x_orders_tenant_id_shop_id_customer_id_created_at");
+
+                    b.HasIndex("TenantId", "ShopId", "Status", "CreatedAt")
+                        .HasDatabaseName("i_x_orders_tenant_id_shop_id_status_created_at");
+
+                    b.ToTable("orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_orders_amounts", "subtotal >= 0 AND discount_amount >= 0 AND taxable_amount >= 0 AND tax_amount >= 0 AND grand_total >= 0");
+
+                            t.HasCheckConstraint("ck_orders_fulfillment_type", "fulfillment_type IN ('delivery','collection')");
+
+                            t.HasCheckConstraint("ck_orders_payment_status", "payment_status IN ('unpaid','partially_paid','paid','refunded')");
+
+                            t.HasCheckConstraint("ck_orders_status", "status IN ('draft','pending_confirmation','confirmed','processing','ready_for_collection','completed','cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderFulfillment", b =>
+                {
+                    b.Property<Guid>("OrderFulfillmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_fulfillment_id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly?>("FulfilledDate")
+                        .HasColumnType("date")
+                        .HasColumnName("fulfilled_date");
+
+                    b.Property<int>("FulfillmentNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("fulfillment_number");
+
+                    b.Property<string>("FulfillmentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("fulfillment_type");
+
+                    b.Property<Guid?>("HandledByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("handled_by_user_id");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<DateOnly?>("ScheduledDate")
+                        .HasColumnType("date")
+                        .HasColumnName("scheduled_date");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("OrderFulfillmentId")
+                        .HasName("p_k_order_fulfillments");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .HasName("a_k_order_fulfillments_tenant_id_shop_id_order_id_order_fulfill~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "FulfillmentNumber")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_order_fulfillments_tenant_id_shop_id_order_id_fulfillment_n~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "Status", "ScheduledDate")
+                        .HasDatabaseName("i_x_order_fulfillments_tenant_id_shop_id_order_id_status_schedu~");
+
+                    b.ToTable("order_fulfillments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_fulfillments_number", "fulfillment_number > 0");
+
+                            t.HasCheckConstraint("ck_order_fulfillments_status", "status IN ('pending','scheduled','in_progress','partially_completed','completed','cancelled')");
+
+                            t.HasCheckConstraint("ck_order_fulfillments_type", "fulfillment_type IN ('collection','delivery')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderFulfillmentItem", b =>
+                {
+                    b.Property<Guid>("OrderFulfillmentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_fulfillment_item_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("FulfilledQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("fulfilled_quantity");
+
+                    b.Property<Guid>("OrderFulfillmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_fulfillment_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<decimal>("PlannedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("planned_quantity");
+
+                    b.Property<string>("PriceSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("price_snapshot_json");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("TaxSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_snapshot_json");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("OrderFulfillmentItemId")
+                        .HasName("p_k_order_fulfillment_items");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasDatabaseName("i_x_order_fulfillment_items_tenant_id_shop_id_order_id_order_it~");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderFulfillmentId", "OrderItemId")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_order_fulfillment_items_tenant_id_shop_id_order_id_order_fu~");
+
+                    b.ToTable("order_fulfillment_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_fulfillment_items_quantities", "planned_quantity > 0 AND fulfilled_quantity >= 0 AND fulfilled_quantity <= planned_quantity");
+
+                            t.HasCheckConstraint("ck_order_fulfillment_items_unit_price", "unit_price >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderItem", b =>
+                {
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<string>("AdjustmentReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("adjustment_reason");
+
+                    b.Property<decimal>("BaseUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("base_unit_price");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("discount_amount");
+
+                    b.Property<decimal>("FinalLineAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("final_line_amount");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<decimal>("ManualDiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("manual_discount_percent");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<decimal?>("OverrideUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("override_unit_price");
+
+                    b.Property<string>("PackagingSnapshot")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("packaging_snapshot");
+
+                    b.Property<DateTimeOffset?>("PriceLockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("price_locked_at");
+
+                    b.Property<string>("PriceSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("price_snapshot_json");
+
+                    b.Property<string>("PricingSource")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("pricing_source");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("product_name_snapshot");
+
+                    b.Property<Guid>("ProductSkuId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_sku_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("SkuCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sku_code_snapshot");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<string>("TaxSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_snapshot_json");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("UnitNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("unit_name_snapshot");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.Property<string>("VariantSnapshot")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("variant_snapshot");
+
+                    b.HasKey("OrderItemId")
+                        .HasName("p_k_order_items");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasName("a_k_order_items_tenant_id_shop_id_order_id_order_item_id");
+
+                    b.HasIndex("TenantId", "ProductSkuId")
+                        .HasDatabaseName("i_x_order_items_tenant_id_product_sku_id");
+
+                    b.HasIndex("TenantId", "ProductId", "ProductSkuId")
+                        .HasDatabaseName("i_x_order_items_tenant_id_product_id_product_sku_id");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId")
+                        .HasDatabaseName("i_x_order_items_tenant_id_shop_id_order_id");
+
+                    b.ToTable("order_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_items_amounts", "base_unit_price >= 0 AND unit_price >= 0 AND discount_amount >= 0 AND taxable_amount >= 0 AND tax_amount >= 0 AND final_line_amount >= 0");
+
+                            t.HasCheckConstraint("ck_order_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderNote", b =>
+                {
+                    b.Property<Guid>("OrderNoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_note_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("OrderNoteId")
+                        .HasName("p_k_order_notes");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "CreatedAt")
+                        .HasDatabaseName("i_x_order_notes_tenant_id_shop_id_order_id_created_at");
+
+                    b.ToTable("order_notes", (string)null);
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderNumberSequence", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<long>("LastValue")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_value");
+
+                    b.HasKey("TenantId", "ShopId")
+                        .HasName("p_k_order_number_sequences");
+
+                    b.ToTable("order_number_sequences", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_number_sequences_last_value", "last_value >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderPriceAdjustment", b =>
+                {
+                    b.Property<Guid>("OrderPriceAdjustmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_price_adjustment_id");
+
+                    b.Property<string>("AdjustmentType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("adjustment_type");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid?>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("OrderPriceAdjustmentId")
+                        .HasName("p_k_order_price_adjustments");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId")
+                        .HasDatabaseName("i_x_order_price_adjustments_tenant_id_shop_id_order_id");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasDatabaseName("i_x_order_price_adjustments_tenant_id_shop_id_order_id_order_it~");
+
+                    b.ToTable("order_price_adjustments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_price_adjustments_amount", "amount >= 0");
+
+                            t.HasCheckConstraint("ck_order_price_adjustments_type", "adjustment_type IN ('manual_discount','price_override')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderStatusHistory", b =>
+                {
+                    b.Property<Guid>("OrderStatusHistoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_status_history_id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by_user_id");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("new_status");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remark");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("OrderStatusHistoryId")
+                        .HasName("p_k_order_status_history");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "ChangedAt")
+                        .HasDatabaseName("i_x_order_status_history_tenant_id_shop_id_order_id_changed_at");
+
+                    b.ToTable("order_status_history", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_order_status_history_new_status", "new_status IN ('draft','pending_confirmation','confirmed','processing','ready_for_collection','completed','cancelled')");
+
+                            t.HasCheckConstraint("ck_order_status_history_previous_status", "previous_status IS NULL OR previous_status IN ('draft','pending_confirmation','confirmed','processing','ready_for_collection','completed','cancelled')");
                         });
                 });
 
@@ -4144,6 +6382,1296 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CreditNote", b =>
+                {
+                    b.Property<Guid>("CreditNoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("credit_note_id");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<DateOnly>("CreditNoteDate")
+                        .HasColumnType("date")
+                        .HasColumnName("credit_note_date");
+
+                    b.Property<string>("CreditNoteNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("credit_note_number");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency_code")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("customer_snapshot_json");
+
+                    b.Property<int>("DocumentVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("document_version");
+
+                    b.Property<string>("FinancialYear")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("financial_year");
+
+                    b.Property<string>("FooterText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("footer_text");
+
+                    b.Property<string>("GstTreatment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("gst_treatment");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<DateOnly>("InvoiceDateSnapshot")
+                        .HasColumnType("date")
+                        .HasColumnName("invoice_date_snapshot");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<string>("InvoiceNumberSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("invoice_number_snapshot");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<int?>("PdfDocumentVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("pdf_document_version");
+
+                    b.Property<DateTimeOffset?>("PdfGeneratedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pdf_generated_at");
+
+                    b.Property<string>("PdfStorageKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("pdf_storage_key");
+
+                    b.Property<string>("PlaceOfSupplyState")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("place_of_supply_state");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ReturnNumberSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("return_number_snapshot");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<string>("SequenceKey")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("sequence_key");
+
+                    b.Property<long>("SequenceNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence_number");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("ShopSnapshotJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("shop_snapshot_json");
+
+                    b.Property<bool>("ShowLogo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_logo");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.HasKey("CreditNoteId")
+                        .HasName("p_k_credit_notes");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "CreditNoteId")
+                        .HasName("a_k_credit_notes_tenant_id_shop_id_credit_note_id");
+
+                    b.HasIndex("SalesReturnId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_notes_one_per_return");
+
+                    b.HasIndex("TenantId", "ShopId", "CreditNoteNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_notes_shop_number");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId")
+                        .HasDatabaseName("i_x_credit_notes_tenant_id_shop_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasDatabaseName("i_x_credit_notes_tenant_id_shop_id_invoice_id_sales_return_id");
+
+                    b.ToTable("credit_notes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_notes_amounts", "taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 AND igst_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND total_amount = taxable_amount + tax_amount AND total_amount > 0");
+
+                            t.HasCheckConstraint("ck_credit_notes_document_version", "document_version >= 1");
+
+                            t.HasCheckConstraint("ck_credit_notes_gst_treatment", "gst_treatment IN ('reverse_gst','value_only')");
+
+                            t.HasCheckConstraint("ck_credit_notes_sequence_number", "sequence_number >= 1");
+
+                            t.HasCheckConstraint("ck_credit_notes_value_only_tax", "gst_treatment <> 'value_only' OR tax_amount = 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CreditNoteItem", b =>
+                {
+                    b.Property<Guid>("CreditNoteItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("credit_note_item_id");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<Guid>("CreditNoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("credit_note_id");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("gst_rate");
+
+                    b.Property<string>("HsnSacCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hsn_sac_code");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<Guid>("InvoiceItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_item_id");
+
+                    b.Property<bool>("IsTaxExempt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_tax_exempt");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_number");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("product_name_snapshot");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("SalesReturnItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_item_id");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("SkuCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sku_code_snapshot");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<string>("TaxSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_snapshot_json");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<string>("UnitNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("unit_name_snapshot");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("CreditNoteItemId")
+                        .HasName("p_k_credit_note_items");
+
+                    b.HasIndex("InvoiceItemId")
+                        .HasDatabaseName("i_x_credit_note_items_invoice_item_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CreditNoteId")
+                        .HasDatabaseName("i_x_credit_note_items_tenant_id_shop_id_credit_note_id");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnItemId")
+                        .HasDatabaseName("i_x_credit_note_items_tenant_id_shop_id_sales_return_item_id");
+
+                    b.ToTable("credit_note_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_note_items_amounts", "taxable_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND total_amount = taxable_amount + tax_amount");
+
+                            t.HasCheckConstraint("ck_credit_note_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CustomerCreditTransaction", b =>
+                {
+                    b.Property<Guid>("CustomerCreditTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_credit_transaction_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid?>("CreditNoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("credit_note_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<long>("EntryNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entry_number");
+
+                    b.Property<Guid?>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<Guid?>("ReplacementOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replacement_order_id");
+
+                    b.Property<Guid?>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TransactionType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("transaction_type");
+
+                    b.HasKey("CustomerCreditTransactionId")
+                        .HasName("p_k_customer_credit_transactions");
+
+                    b.HasIndex("CreditNoteId")
+                        .HasDatabaseName("i_x_customer_credit_transactions_credit_note_id");
+
+                    b.HasIndex("InvoiceId")
+                        .HasDatabaseName("i_x_customer_credit_transactions_invoice_id");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("i_x_customer_credit_transactions_payment_id");
+
+                    b.HasIndex("SalesReturnId")
+                        .HasDatabaseName("i_x_customer_credit_transactions_sales_return_id");
+
+                    b.HasIndex("TenantId", "CustomerId", "ShopId")
+                        .HasDatabaseName("i_x_customer_credit_transactions_tenant_id_customer_id_shop_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "EntryNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_customer_credit_transactions_entry");
+
+                    b.ToTable("customer_credit_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_customer_credit_transactions_balance", "balance_after >= 0");
+
+                            t.HasCheckConstraint("ck_customer_credit_transactions_entry", "entry_number >= 1");
+
+                            t.HasCheckConstraint("ck_customer_credit_transactions_sign", "(transaction_type = 'credit_applied' AND amount < 0) OR (transaction_type <> 'credit_applied' AND amount > 0)");
+
+                            t.HasCheckConstraint("ck_customer_credit_transactions_type", "transaction_type IN ('credit_issued','credit_applied','credit_restored')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.RefundTransaction", b =>
+                {
+                    b.Property<Guid>("RefundTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("refund_transaction_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CreditNoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("credit_note_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<string>("MethodCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("method_code_snapshot");
+
+                    b.Property<string>("MethodNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("method_name_snapshot");
+
+                    b.Property<Guid?>("OriginalPaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("original_payment_id");
+
+                    b.Property<Guid>("PaymentMethodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_method_id");
+
+                    b.Property<string>("ReferenceNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference_number");
+
+                    b.Property<DateOnly>("RefundDate")
+                        .HasColumnType("date")
+                        .HasColumnName("refund_date");
+
+                    b.Property<string>("RefundNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("refund_number");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("RefundTransactionId")
+                        .HasName("p_k_refund_transactions");
+
+                    b.HasIndex("OriginalPaymentId")
+                        .HasDatabaseName("i_x_refund_transactions_original_payment_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CreditNoteId")
+                        .HasDatabaseName("i_x_refund_transactions_tenant_id_shop_id_credit_note_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId")
+                        .HasDatabaseName("i_x_refund_transactions_tenant_id_shop_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "PaymentMethodId")
+                        .HasDatabaseName("i_x_refund_transactions_tenant_id_shop_id_payment_method_id");
+
+                    b.HasIndex("TenantId", "ShopId", "RefundNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_refund_transactions_shop_number");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId")
+                        .HasDatabaseName("i_x_refund_transactions_tenant_id_shop_id_sales_return_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasDatabaseName("i_x_refund_transactions_tenant_id_shop_id_invoice_id_sales_retu~");
+
+                    b.ToTable("refund_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_refund_transactions_amount", "amount > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.ReplacementOrder", b =>
+                {
+                    b.Property<Guid>("ReplacementOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replacement_order_id");
+
+                    b.Property<decimal>("AppliedReturnAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("applied_return_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid?>("CustomerCreditTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_credit_transaction_id");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("OrderNumberSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("order_number_snapshot");
+
+                    b.Property<decimal>("PriceDifference")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("price_difference");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<decimal>("ReplacementValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("replacement_value");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("ReplacementOrderId")
+                        .HasName("p_k_replacement_orders");
+
+                    b.HasIndex("CustomerCreditTransactionId")
+                        .HasDatabaseName("i_x_replacement_orders_customer_credit_transaction_id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_replacement_orders_order");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId")
+                        .HasDatabaseName("i_x_replacement_orders_tenant_id_shop_id_order_id");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId")
+                        .HasDatabaseName("i_x_replacement_orders_tenant_id_shop_id_sales_return_id");
+
+                    b.ToTable("replacement_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_replacement_orders_amounts", "replacement_value >= 0 AND applied_return_amount >= 0 AND applied_return_amount <= replacement_value AND price_difference = replacement_value - applied_return_amount");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturn", b =>
+                {
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<Guid?>("ApprovedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approved_by_user_id");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid?>("CancelledByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by_user_id");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<Guid?>("CompletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("completed_by_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("CustomerNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("customer_name_snapshot");
+
+                    b.Property<string>("GstTreatment")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("gst_treatment");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<string>("InventoryStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("inventory_status");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<string>("InvoiceNumberSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("invoice_number_snapshot");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("ReasonCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<DateTimeOffset?>("RejectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rejected_at");
+
+                    b.Property<Guid?>("RejectedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rejected_by_user_id");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("rejection_reason");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<decimal>("ResolvedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("resolved_amount");
+
+                    b.Property<DateOnly>("ReturnDate")
+                        .HasColumnType("date")
+                        .HasColumnName("return_date");
+
+                    b.Property<string>("ReturnNumber")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("return_number");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("SalesReturnId")
+                        .HasName("p_k_sales_returns");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasName("a_k_sales_returns_tenant_id_shop_id_sales_return_id");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasName("a_k_sales_returns_tenant_id_shop_id_invoice_id_sales_return_id");
+
+                    b.HasIndex("TenantId", "ShopId", "ReturnNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sales_returns_shop_return_number");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .HasDatabaseName("i_x_sales_returns_tenant_id_shop_id_customer_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "CustomerId", "ReturnDate")
+                        .HasDatabaseName("i_x_sales_returns_tenant_id_shop_id_customer_id_return_date");
+
+                    b.HasIndex("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .HasDatabaseName("i_x_sales_returns_tenant_id_shop_id_order_id_invoice_id");
+
+                    b.HasIndex("TenantId", "ShopId", "Status", "ReturnDate")
+                        .HasDatabaseName("i_x_sales_returns_tenant_id_shop_id_status_return_date");
+
+                    b.ToTable("sales_returns", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_returns_amounts", "taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 AND igst_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND total_amount = taxable_amount + tax_amount");
+
+                            t.HasCheckConstraint("ck_sales_returns_approval", "status NOT IN ('approved','completed') OR (approved_at IS NOT NULL AND approved_by_user_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_sales_returns_cancellation", "(status = 'cancelled') = (cancelled_at IS NOT NULL AND cancelled_by_user_id IS NOT NULL AND cancellation_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_sales_returns_completion", "(status = 'completed') = (completed_at IS NOT NULL AND completed_by_user_id IS NOT NULL AND resolved_amount = total_amount AND inventory_status IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_sales_returns_gst_treatment", "gst_treatment IN ('reverse_gst','value_only')");
+
+                            t.HasCheckConstraint("ck_sales_returns_inventory_status", "inventory_status IS NULL OR inventory_status IN ('not_tracked','pending_inventory_module','applied')");
+
+                            t.HasCheckConstraint("ck_sales_returns_reason", "reason_code IN ('damaged','defective','wrong_item','quality_issue','expired','excess_quantity','customer_changed_mind','other')");
+
+                            t.HasCheckConstraint("ck_sales_returns_rejection", "(status = 'rejected') = (rejected_at IS NOT NULL AND rejected_by_user_id IS NOT NULL AND rejection_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_sales_returns_resolved", "resolved_amount >= 0 AND resolved_amount <= total_amount");
+
+                            t.HasCheckConstraint("ck_sales_returns_resolved_after_approval", "resolved_amount = 0 OR status IN ('approved','completed')");
+
+                            t.HasCheckConstraint("ck_sales_returns_status", "status IN ('draft','pending_approval','approved','rejected','completed','cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnApproval", b =>
+                {
+                    b.Property<Guid>("SalesReturnApprovalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_approval_id");
+
+                    b.Property<DateTimeOffset>("ActedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acted_at");
+
+                    b.Property<Guid>("ActedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("acted_by_user_id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("action");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("new_status");
+
+                    b.Property<string>("PreviousStatus")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remark");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("SalesReturnApprovalId")
+                        .HasName("p_k_sales_return_approvals");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId", "ActedAt")
+                        .HasDatabaseName("i_x_sales_return_approvals_tenant_id_shop_id_sales_return_id_ac~");
+
+                    b.ToTable("sales_return_approvals", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_approvals_action", "action IN ('created','updated','submitted','approved','rejected','cancelled','completed','credit_note_issued','refunded','credited','replaced','stock_disposed','attachment_added')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnAttachment", b =>
+                {
+                    b.Property<Guid>("SalesReturnAttachmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_attachment_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid>("UploadedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_user_id");
+
+                    b.HasKey("SalesReturnAttachmentId")
+                        .HasName("p_k_sales_return_attachments");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId")
+                        .HasDatabaseName("i_x_sales_return_attachments_tenant_id_shop_id_sales_return_id");
+
+                    b.ToTable("sales_return_attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_attachments_size", "size_bytes > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnItem", b =>
+                {
+                    b.Property<Guid>("SalesReturnItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_item_id");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cgst_amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal>("GstRate")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("numeric(7,4)")
+                        .HasColumnName("gst_rate");
+
+                    b.Property<string>("HsnSacCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hsn_sac_code");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("igst_amount");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<Guid>("InvoiceItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_item_id");
+
+                    b.Property<bool>("IsTaxExempt")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_tax_exempt");
+
+                    b.Property<Guid>("OrderItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_item_id");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("product_name_snapshot");
+
+                    b.Property<Guid>("ProductSkuId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_sku_id");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("ReportedCondition")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reported_condition");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("sgst_amount");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("SkuCodeSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sku_code_snapshot");
+
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_amount");
+
+                    b.Property<string>("TaxSnapshotJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("tax_snapshot_json");
+
+                    b.Property<decimal>("TaxableAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("taxable_amount");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("total_amount");
+
+                    b.Property<string>("UnitNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("unit_name_snapshot");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("SalesReturnItemId")
+                        .HasName("p_k_sales_return_items");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "SalesReturnItemId")
+                        .HasName("a_k_sales_return_items_tenant_id_shop_id_sales_return_item_id");
+
+                    b.HasAlternateKey("TenantId", "ShopId", "SalesReturnId", "SalesReturnItemId")
+                        .HasName("a_k_sales_return_items_tenant_id_shop_id_sales_return_id_sales_~");
+
+                    b.HasIndex("SalesReturnId", "InvoiceItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_sales_return_items_line_once");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceItemId")
+                        .HasDatabaseName("i_x_sales_return_items_tenant_id_shop_id_invoice_item_id");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "InvoiceItemId")
+                        .HasDatabaseName("i_x_sales_return_items_tenant_id_shop_id_invoice_id_invoice_ite~");
+
+                    b.HasIndex("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasDatabaseName("i_x_sales_return_items_tenant_id_shop_id_invoice_id_sales_retur~");
+
+                    b.ToTable("sales_return_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_items_amounts", "unit_price >= 0 AND taxable_amount >= 0 AND cgst_amount >= 0 AND sgst_amount >= 0 AND igst_amount >= 0 AND tax_amount = cgst_amount + sgst_amount + igst_amount AND total_amount = taxable_amount + tax_amount");
+
+                            t.HasCheckConstraint("ck_sales_return_items_condition", "reported_condition IN ('good','damaged','defective','supplier_return')");
+
+                            t.HasCheckConstraint("ck_sales_return_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnResolution", b =>
+                {
+                    b.Property<Guid>("SalesReturnResolutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_resolution_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid?>("CustomerCreditTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_credit_transaction_id");
+
+                    b.Property<Guid?>("RefundTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("refund_transaction_id");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<Guid?>("ReplacementOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replacement_order_id");
+
+                    b.Property<string>("ResolutionType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("resolution_type");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("SalesReturnResolutionId")
+                        .HasName("p_k_sales_return_resolutions");
+
+                    b.HasIndex("CustomerCreditTransactionId")
+                        .HasDatabaseName("i_x_sales_return_resolutions_customer_credit_transaction_id");
+
+                    b.HasIndex("RefundTransactionId")
+                        .HasDatabaseName("i_x_sales_return_resolutions_refund_transaction_id");
+
+                    b.HasIndex("ReplacementOrderId")
+                        .HasDatabaseName("i_x_sales_return_resolutions_replacement_order_id");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId")
+                        .HasDatabaseName("i_x_sales_return_resolutions_tenant_id_shop_id_sales_return_id");
+
+                    b.ToTable("sales_return_resolutions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_resolutions_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_sales_return_resolutions_link", "(resolution_type = 'refund' AND refund_transaction_id IS NOT NULL) OR (resolution_type = 'customer_credit' AND customer_credit_transaction_id IS NOT NULL) OR (resolution_type = 'replacement' AND replacement_order_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_sales_return_resolutions_type", "resolution_type IN ('refund','customer_credit','replacement')");
+                        });
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnStockDisposition", b =>
+                {
+                    b.Property<Guid>("SalesReturnStockDispositionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_stock_disposition_id");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("condition");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("notes");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("quantity");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by_user_id");
+
+                    b.Property<bool>("Restockable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("restockable");
+
+                    b.Property<Guid>("SalesReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_id");
+
+                    b.Property<Guid>("SalesReturnItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sales_return_item_id");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("shop_id");
+
+                    b.Property<string>("StockBucket")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("stock_bucket");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("SalesReturnStockDispositionId")
+                        .HasName("p_k_sales_return_stock_dispositions");
+
+                    b.HasIndex("TenantId", "ShopId", "SalesReturnId", "SalesReturnItemId")
+                        .HasDatabaseName("i_x_sales_return_stock_dispositions_tenant_id_shop_id_sales_ret~");
+
+                    b.ToTable("sales_return_stock_dispositions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_sales_return_stock_dispositions_bucket", "stock_bucket = CASE condition WHEN 'good' THEN 'sellable' ELSE condition END");
+
+                            t.HasCheckConstraint("ck_sales_return_stock_dispositions_condition", "condition IN ('good','damaged','defective','supplier_return')");
+
+                            t.HasCheckConstraint("ck_sales_return_stock_dispositions_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_sales_return_stock_dispositions_restockable", "restockable = (condition = 'good')");
+                        });
+                });
+
             modelBuilder.Entity("Vyapar.Domain.Entities.Shops.Shop", b =>
                 {
                     b.Property<Guid>("ShopId")
@@ -4341,14 +7869,23 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("invoice_footer_text");
 
-                    b.Property<string>("InvoicePrefix")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasColumnName("invoice_prefix");
+                    b.Property<string>("InvoicePaymentInstructions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("invoice_payment_instructions");
 
-                    b.Property<long>("InvoiceSequence")
-                        .HasColumnType("bigint")
-                        .HasColumnName("invoice_sequence");
+                    b.Property<string>("InvoiceTermsText")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("invoice_terms_text");
+
+                    b.Property<string>("OrderNumberPrefix")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("ORD-")
+                        .HasColumnName("order_number_prefix");
 
                     b.Property<string>("OrderPriceLockMode")
                         .IsRequired()
@@ -4672,6 +8209,179 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         .HasConstraintName("f_k_user_roles_users_user_id");
                 });
 
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.DocumentNumberSequence", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_document_number_sequences_shops_tenant_id_shop_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Invoice", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoices_shops_tenant_id_shop_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Customers.CustomerShopMapping", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId", "ShopId")
+                        .HasPrincipalKey("TenantId", "CustomerId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoices_customer_shop_mappings_tenant_id_customer_id_shop_~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoices_orders_tenant_id_shop_id_order_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceAdjustment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany("Adjustments")
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_adjustments_invoices_tenant_id_shop_id_invoice_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderFulfillmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("OrderFulfillmentItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_invoice_items_order_fulfillment_items_order_fulfillment_ite~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", "Invoice")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_items_invoices_tenant_id_shop_id_order_id_invoice_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderFulfillment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_invoice_items_order_fulfillments_tenant_id_shop_id_order_id~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_items_order_items_tenant_id_shop_id_order_id_order_~");
+
+                    b.Navigation("Invoice");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceNumberSetting", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_number_settings_shops_tenant_id_shop_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceNumberingAudit", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_numbering_audit_shops_tenant_id_shop_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.InvoiceStatusHistory", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_invoice_status_history_invoices_tenant_id_shop_id_invoice_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Payment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Customers.CustomerShopMapping", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId", "ShopId")
+                        .HasPrincipalKey("TenantId", "CustomerId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payments_customer_shop_mappings_tenant_id_customer_id_shop_~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.PaymentMethod", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "PaymentMethodId")
+                        .HasPrincipalKey("TenantId", "ShopId", "PaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payments_payment_methods_tenant_id_shop_id_payment_method_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.PaymentAllocation", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.PaymentAllocation", null)
+                        .WithMany()
+                        .HasForeignKey("ReversesAllocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_payment_allocations_payment_allocations_reverses_allocation~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payment_allocations_invoices_tenant_id_shop_id_customer_id_~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Payment", "Payment")
+                        .WithMany("Allocations")
+                        .HasForeignKey("TenantId", "ShopId", "CustomerId", "PaymentId")
+                        .HasPrincipalKey("TenantId", "ShopId", "CustomerId", "PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payment_allocations_payments_tenant_id_shop_id_customer_id_~");
+
+                    b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.PaymentMethod", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_payment_methods_shops_tenant_id_shop_id");
+                });
+
             modelBuilder.Entity("Vyapar.Domain.Entities.Customers.Customer", b =>
                 {
                     b.HasOne("Vyapar.Domain.Entities.Customers.CustomerType", "CustomerType")
@@ -4803,6 +8513,169 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_product_tax_configurations_rate");
 
                     b.Navigation("GstTaxRate");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.BulkOrderAmendment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", "Order")
+                        .WithMany("BulkAmendments")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_bulk_order_amendments_orders_tenant_id_shop_id_order_id");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.BulkOrderAmendmentItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.BulkOrderAmendment", "Amendment")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "BulkOrderAmendmentId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "BulkOrderAmendmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_bulk_order_amendment_items_bulk_order_amendments_tenant_id_~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderItem", "OrderItem")
+                        .WithMany("BulkAmendmentItems")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_bulk_order_amendment_items_order_items_tenant_id_shop_id_or~");
+
+                    b.Navigation("Amendment");
+
+                    b.Navigation("OrderItem");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.Order", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_orders_shops_tenant_id_shop_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Customers.CustomerShopMapping", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId", "ShopId")
+                        .HasPrincipalKey("TenantId", "CustomerId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_orders_customer_shop_mappings_tenant_id_customer_id_shop_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderFulfillment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", "Order")
+                        .WithMany("Fulfillments")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_fulfillments_orders_tenant_id_shop_id_order_id");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderFulfillmentItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderFulfillment", "Fulfillment")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderFulfillmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_fulfillment_items_order_fulfillments_tenant_id_shop_i~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderItem", "OrderItem")
+                        .WithMany("FulfillmentItems")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_fulfillment_items_order_items_tenant_id_shop_id_order~");
+
+                    b.Navigation("Fulfillment");
+
+                    b.Navigation("OrderItem");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Products.ProductSku", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProductId", "ProductSkuId")
+                        .HasPrincipalKey("TenantId", "ProductId", "ProductSkuId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_items_product_skus_tenant_id_product_id_product_sku_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_items_orders_tenant_id_shop_id_order_id");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderNote", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_notes_orders_tenant_id_shop_id_order_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderNumberSequence", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_number_sequences_shops_tenant_id_shop_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderPriceAdjustment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", null)
+                        .WithMany("PriceAdjustments")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_price_adjustments_orders_tenant_id_shop_id_order_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.OrderItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_order_price_adjustments_order_items_tenant_id_shop_id_order~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderStatusHistory", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", null)
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("f_k_order_status_history_orders_tenant_id_shop_id_order_id");
                 });
 
             modelBuilder.Entity("Vyapar.Domain.Entities.Pricing.CustomerPriceListAssignment", b =>
@@ -5233,6 +9106,256 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_unit_conversions_to_unit_same_category");
                 });
 
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CreditNote", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_credit_notes_sales_returns_tenant_id_shop_id_invoice_id_sal~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CreditNoteItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.InvoiceItem", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_credit_note_items_invoice_items_invoice_item_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.CreditNote", "CreditNote")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "CreditNoteId")
+                        .HasPrincipalKey("TenantId", "ShopId", "CreditNoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_credit_note_items_credit_notes_tenant_id_shop_id_credit_not~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturnItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_credit_note_items_sales_return_items_tenant_id_shop_id_sale~");
+
+                    b.Navigation("CreditNote");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CustomerCreditTransaction", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.CreditNote", null)
+                        .WithMany()
+                        .HasForeignKey("CreditNoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_customer_credit_transactions_credit_notes_credit_note_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_customer_credit_transactions_invoices_invoice_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_customer_credit_transactions_payments_payment_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany()
+                        .HasForeignKey("SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_customer_credit_transactions_sales_returns_sales_return_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Customers.CustomerShopMapping", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CustomerId", "ShopId")
+                        .HasPrincipalKey("TenantId", "CustomerId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_customer_credit_transactions_customer_shop_mappings_tenant_~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.RefundTransaction", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("OriginalPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_refund_transactions_payments_original_payment_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.CreditNote", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "CreditNoteId")
+                        .HasPrincipalKey("TenantId", "ShopId", "CreditNoteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_refund_transactions_credit_notes_tenant_id_shop_id_credit_n~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.PaymentMethod", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "PaymentMethodId")
+                        .HasPrincipalKey("TenantId", "ShopId", "PaymentMethodId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_refund_transactions_payment_methods_tenant_id_shop_id_payme~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_refund_transactions_sales_returns_tenant_id_shop_id_invoice~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.ReplacementOrder", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.CustomerCreditTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerCreditTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_replacement_orders_customer_credit_transactions_customer_cr~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Orders.Order", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_replacement_orders_orders_tenant_id_shop_id_order_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_replacement_orders_sales_returns_tenant_id_shop_id_sales_re~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturn", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Shops.Shop", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId")
+                        .HasPrincipalKey("TenantId", "ShopId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_returns_shops_tenant_id_shop_id");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "CustomerId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_returns_invoices_tenant_id_shop_id_customer_id_invoic~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Billing.Invoice", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .HasPrincipalKey("TenantId", "ShopId", "OrderId", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_returns_invoices_tenant_id_shop_id_order_id_invoice_id");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnApproval", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany("Approvals")
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_approvals_sales_returns_tenant_id_shop_id_sale~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnAttachment", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_attachments_sales_returns_tenant_id_shop_id_sa~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnItem", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Billing.InvoiceItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId", "InvoiceItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId", "InvoiceItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_items_invoice_items_tenant_id_shop_id_invoice_~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", "SalesReturn")
+                        .WithMany("Items")
+                        .HasForeignKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "InvoiceId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_items_sales_returns_tenant_id_shop_id_invoice_~");
+
+                    b.Navigation("SalesReturn");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnResolution", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.CustomerCreditTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerCreditTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_sales_return_resolutions_customer_credit_transactions_custo~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.RefundTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("RefundTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_sales_return_resolutions_refund_transactions_refund_transac~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.ReplacementOrder", null)
+                        .WithMany()
+                        .HasForeignKey("ReplacementOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("f_k_sales_return_resolutions_replacement_orders_replacement_ord~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany("Resolutions")
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_resolutions_sales_returns_tenant_id_shop_id_sa~");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturnStockDisposition", b =>
+                {
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturn", null)
+                        .WithMany("Dispositions")
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_stock_dispositions_sales_returns_tenant_id_sho~");
+
+                    b.HasOne("Vyapar.Domain.Entities.Returns.SalesReturnItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ShopId", "SalesReturnId", "SalesReturnItemId")
+                        .HasPrincipalKey("TenantId", "ShopId", "SalesReturnId", "SalesReturnItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("f_k_sales_return_stock_dispositions_sales_return_items_tenant_i~");
+                });
+
             modelBuilder.Entity("Vyapar.Domain.Entities.Shops.Shop", b =>
                 {
                     b.HasOne("Vyapar.Domain.Entities.Tenants.Tenant", "Tenant")
@@ -5279,6 +9402,20 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Invoice", b =>
+                {
+                    b.Navigation("Adjustments");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Billing.Payment", b =>
+                {
+                    b.Navigation("Allocations");
+                });
+
             modelBuilder.Entity("Vyapar.Domain.Entities.Customers.Customer", b =>
                 {
                     b.Navigation("Addresses");
@@ -5286,6 +9423,38 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
                     b.Navigation("CreditSetting");
 
                     b.Navigation("ShopMappings");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.BulkOrderAmendment", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.Order", b =>
+                {
+                    b.Navigation("BulkAmendments");
+
+                    b.Navigation("Fulfillments");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("Notes");
+
+                    b.Navigation("PriceAdjustments");
+
+                    b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderFulfillment", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Orders.OrderItem", b =>
+                {
+                    b.Navigation("BulkAmendmentItems");
+
+                    b.Navigation("FulfillmentItems");
                 });
 
             modelBuilder.Entity("Vyapar.Domain.Entities.Products.Product", b =>
@@ -5301,6 +9470,24 @@ namespace Vyapar.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Vyapar.Domain.Entities.Products.ProductVariant", b =>
                 {
                     b.Navigation("AttributeValues");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.CreditNote", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Vyapar.Domain.Entities.Returns.SalesReturn", b =>
+                {
+                    b.Navigation("Approvals");
+
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Dispositions");
+
+                    b.Navigation("Items");
+
+                    b.Navigation("Resolutions");
                 });
 
             modelBuilder.Entity("Vyapar.Domain.Entities.Shops.Shop", b =>

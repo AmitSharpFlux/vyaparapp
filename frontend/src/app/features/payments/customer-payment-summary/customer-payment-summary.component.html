@@ -1,0 +1,100 @@
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+@if (summary(); as current) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">Customer account · {{ current.balance.customerCode }}</p>
+      <h1>{{ current.balance.customerName }}</h1>
+      <p>{{ current.balance.mobileNumber }}</p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/customers', current.balance.customerId]">Customer profile</a>
+      @if (can(permissions.paymentsRecord)) {
+        <a class="ui-btn" routerLink="/payments/new" [queryParams]="{ customerId: current.balance.customerId }">+ Record payment</a>
+      }
+    </div>
+  </header>
+
+  <dl class="ui-figures" aria-label="Account balance">
+    <div><dt>Invoiced</dt><dd>₹{{ current.balance.totalInvoiced | number: '1.2-2' }}</dd></div>
+    <div><dt>Paid</dt><dd>₹{{ current.balance.totalPaid | number: '1.2-2' }}</dd></div>
+    <div class="ui-figure-due"><dt>Outstanding</dt><dd>₹{{ current.balance.outstanding | number: '1.2-2' }}</dd></div>
+    <div class="ui-figure-due"><dt>Overdue</dt><dd>₹{{ current.balance.overdueAmount | number: '1.2-2' }}</dd></div>
+    <div><dt>Advance on account</dt><dd>₹{{ current.balance.advanceBalance | number: '1.2-2' }}</dd></div>
+    <div><dt>Return credit</dt><dd>₹{{ current.balance.creditBalance | number: '1.2-2' }}
+      @if (can('customer_credit.view')) { <a [routerLink]="['/returns/customer-credit', current.balance.customerId]">Ledger</a> }</dd></div>
+    <div><dt>Net balance</dt><dd>₹{{ current.balance.netBalance | number: '1.2-2' }}</dd></div>
+  </dl>
+  @if (current.balance.netBalance < 0) {
+    <p class="ui-muted">A negative net balance means the customer has paid more in advance than they currently owe.</p>
+  }
+
+  <section class="ui-card">
+    <h2>Open invoices</h2>
+    @if (current.openInvoices.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Invoice</th><th>Date</th><th>Due</th><th>Status</th><th class="ui-num">Total</th><th class="ui-num">Paid</th><th class="ui-num">Outstanding</th></tr></thead>
+        <tbody>
+          @for (invoice of current.openInvoices; track invoice.invoiceId) {
+            <tr>
+              <td><a [routerLink]="['/invoices', invoice.invoiceId]">{{ invoice.invoiceNumber }}</a></td>
+              <td data-label="Date">{{ invoice.invoiceDate | date: 'mediumDate' }}</td>
+              <td data-label="Due">{{ invoice.dueDate | date: 'mediumDate' }}</td>
+              <td data-label="Status"><span [class]="statusBadge(invoice.paymentStatus)">{{ statusLabel(invoice.paymentStatus) }}</span></td>
+              <td data-label="Total" class="ui-num">{{ invoice.grandTotal | number: '1.2-2' }}</td>
+              <td data-label="Paid" class="ui-num">{{ invoice.amountPaid | number: '1.2-2' }}</td>
+              <td data-label="Outstanding" class="ui-num"><strong>{{ invoice.outstandingAmount | number: '1.2-2' }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <table class="ui-table" aria-label="Ageing">
+        <thead><tr><th>Ageing</th><th class="ui-num">Invoices</th><th class="ui-num">Outstanding</th></tr></thead>
+        <tbody>
+          @for (bucket of current.ageing; track bucket.bucket) {
+            <tr><td>{{ ageingLabels[bucket.bucket] }}</td><td class="ui-num">{{ bucket.count }}</td><td class="ui-num">{{ bucket.amount | number: '1.2-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="ui-muted">No open invoices.</p>
+    }
+  </section>
+
+  @if (can(permissions.paymentsView)) {
+    @if (current.advancePayments.length) {
+      <section class="ui-card">
+        <h2>Advances not yet applied</h2>
+        <ul>
+          @for (payment of current.advancePayments; track payment.paymentId) {
+            <li><a [routerLink]="['/payments', payment.paymentId]">{{ payment.paymentNumber }}</a> · {{ payment.paymentDate | date: 'mediumDate' }} · ₹{{ payment.unallocatedAmount | number: '1.2-2' }} available</li>
+          }
+        </ul>
+      </section>
+    }
+    <section class="ui-card">
+      <h2>Recent payments</h2>
+      @if (current.recentPayments.length) {
+        <table class="ui-table ui-table-stack">
+          <thead><tr><th>Payment</th><th>Date</th><th>Method</th><th class="ui-num">Amount</th><th class="ui-num">Advance</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (payment of current.recentPayments; track payment.paymentId) {
+              <tr>
+                <td><a [routerLink]="['/payments', payment.paymentId]">{{ payment.paymentNumber }}</a></td>
+                <td data-label="Date">{{ payment.paymentDate | date: 'mediumDate' }}</td>
+                <td data-label="Method">{{ payment.methodName }}</td>
+                <td data-label="Amount" class="ui-num">{{ payment.amount | number: '1.2-2' }}</td>
+                <td data-label="Advance" class="ui-num">{{ payment.unallocatedAmount | number: '1.2-2' }}</td>
+                <td data-label="Status"><span [class]="payment.status === 'reversed' ? 'ui-badge ui-badge-muted' : 'ui-badge'">{{ payment.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="ui-muted">No payments yet.</p>
+      }
+    </section>
+  }
+} @else if (!error()) {
+  <p class="ui-muted" aria-live="polite">Loading account…</p>
+}

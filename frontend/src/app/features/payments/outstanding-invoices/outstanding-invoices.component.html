@@ -1,0 +1,75 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Receivables</p>
+    <h1>Outstanding invoices</h1>
+    <p>Invoices with money still due, oldest due date first.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/payments/customers">By customer</a>
+    @if (can(permissions.paymentsRecord)) { <a class="ui-btn" routerLink="/payments/new">+ Record payment</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <form [formGroup]="form" (ngSubmit)="applyFilters()" class="ui-toolbar">
+    <label class="ui-field">Customer<input formControlName="customer" placeholder="Name, code or mobile" /></label>
+    <label class="ui-check"><input type="checkbox" formControlName="overdueOnly" /> Overdue only</label>
+    <button class="ui-btn ui-btn-secondary" type="submit">Apply filters</button>
+  </form>
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">The report could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></p>
+  } @else if (page(); as result) {
+    <dl class="ui-figures" aria-label="Outstanding totals">
+      <div><dt>Open invoices</dt><dd>{{ result.totals.count }}</dd></div>
+      <div><dt>Invoiced</dt><dd>₹{{ result.totals.grandTotal | number: '1.2-2' }}</dd></div>
+      <div><dt>Paid</dt><dd>₹{{ result.totals.amountPaid | number: '1.2-2' }}</dd></div>
+      <div class="ui-figure-due"><dt>Outstanding</dt><dd>₹{{ result.totals.outstandingAmount | number: '1.2-2' }}</dd></div>
+    </dl>
+    @if (result.ageing.length) {
+      <table class="ui-table" aria-label="Ageing">
+        <thead><tr><th>Ageing</th><th class="ui-num">Invoices</th><th class="ui-num">Outstanding</th></tr></thead>
+        <tbody>
+          @for (bucket of result.ageing; track bucket.bucket) {
+            <tr><td>{{ ageingLabels[bucket.bucket] }}</td><td class="ui-num">{{ bucket.count }}</td><td class="ui-num">{{ bucket.amount | number: '1.2-2' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+    @if (result.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Due</th><th>Status</th><th class="ui-num">Total</th><th class="ui-num">Paid</th><th class="ui-num">Outstanding</th><th></th></tr></thead>
+        <tbody>
+          @for (invoice of result.items; track invoice.invoiceId) {
+            <tr>
+              <td><a [routerLink]="['/invoices', invoice.invoiceId]">{{ invoice.invoiceNumber }}</a></td>
+              <td data-label="Customer"><a [routerLink]="['/payments/customers', invoice.customerId]">{{ invoice.customerName }}</a></td>
+              <td data-label="Date">{{ invoice.invoiceDate | date: 'mediumDate' }}</td>
+              <td data-label="Due">{{ invoice.dueDate | date: 'mediumDate' }} @if (invoice.daysOverdue > 0) { <div class="ui-muted">{{ invoice.daysOverdue }} days overdue</div> }</td>
+              <td data-label="Status"><span [class]="statusBadge(invoice.paymentStatus)">{{ statusLabel(invoice.paymentStatus) }}</span></td>
+              <td data-label="Total" class="ui-num">{{ invoice.grandTotal | number: '1.2-2' }}</td>
+              <td data-label="Paid" class="ui-num">{{ invoice.amountPaid | number: '1.2-2' }}</td>
+              <td data-label="Outstanding" class="ui-num"><strong>{{ invoice.outstandingAmount | number: '1.2-2' }}</strong></td>
+              <td>
+                @if (can(permissions.paymentsRecord)) {
+                  <a class="ui-btn ui-btn-secondary" routerLink="/payments/new" [queryParams]="{ customerId: invoice.customerId, invoiceId: invoice.invoiceId }">Receive</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} open invoice{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="setPage(result.page - 1)">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="setPage(result.page + 1)">Next</button>
+        </div>
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>Nothing outstanding.</strong>All issued invoices are paid.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading report…</p>
+  }
+</section>

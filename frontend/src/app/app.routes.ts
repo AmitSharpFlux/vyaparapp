@@ -74,6 +74,32 @@ export const routes: Routes = [
           import('./features/customers/customers.routes').then((m) => m.customerRoutes),
       },
       {
+        path: 'orders',
+        loadChildren: () =>
+          import('./features/orders/orders.routes').then((m) => m.orderRoutes),
+      },
+      {
+        path: 'invoices',
+        loadChildren: () => import('./features/billing/billing.routes').then((m) => m.billingRoutes),
+      },
+      {
+        path: 'returns',
+        loadChildren: () => import('./features/returns/returns.routes').then((m) => m.returnRoutes),
+      },
+      {
+        path: 'payments',
+        loadChildren: () => import('./features/payments/payments.routes').then((m) => m.paymentRoutes),
+      },
+      {
+        path: 'pricing',
+        loadChildren: () => import('./features/pricing/pricing.routes').then((m) => m.pricingRoutes),
+      },
+      {
+        path: 'customer-pricing',
+        loadChildren: () =>
+          import('./features/customer-pricing/customer-pricing.routes').then((m) => m.customerPricingRoutes),
+      },
+      {
         path: 'shops',
         loadChildren: () => import('./features/shops/shops.routes').then((m) => m.shopRoutes),
       },

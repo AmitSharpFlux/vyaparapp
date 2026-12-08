@@ -79,9 +79,9 @@ Settings live in `shop_settings`, one row per shop. `PUT` replaces all sections 
 | | Time zone | `time_zone` | Any IANA time zone, e.g. `Asia/Kolkata` |
 | | Date format | `date_format` | `dd/MM/yyyy`, `dd-MM-yyyy`, `MM/dd/yyyy`, `yyyy-MM-dd`, `dd MMM yyyy` |
 | | Currency | `currency_code` | `INR`, `USD`, `AED`, `NPR`, `BDT`, `LKR` |
-| Billing | Invoice prefix | `invoice_prefix` | Up to 20 letters, digits, `/`, `_`, `-`; stored upper case |
-| | Next invoice number | `invoice_sequence` | The column holds the **last issued** number; the API shows `nextInvoiceNumber = invoice_sequence + 1` |
-| | Invoice footer text | `invoice_footer_text` | max 500 |
+| Billing | Invoice footer text | `invoice_footer_text` | max 500 |
+| | Terms and conditions | `invoice_terms_text` | max 2000; copied onto each new invoice (an invoice can override it) |
+| | Payment instructions | `invoice_payment_instructions` | max 1000, e.g. UPI ID or bank details; printed on invoices |
 | | Show logo on invoice | `show_logo_on_invoice` | default on |
 | | Default payment terms | `default_payment_terms_days` | 0–365 days; 0 = due on receipt |
 | Tax | GST enabled | `gst_enabled` | Requires a GSTIN when on |
@@ -93,7 +93,7 @@ Settings live in `shop_settings`, one row per shop. `PUT` replaces all sections 
 | Inventory | Inventory management | `inventory_enabled` | default off |
 | | Allow negative stock | `allow_negative_stock` | default off; can only be on while inventory is enabled |
 
-No GST rates are stored or hard-coded here; product tax rates belong to the GST module. Order, billing and inventory modules will read these settings when they are built.
+Invoice numbering (prefix, sequence, financial-year suffix) moved out of shop settings in Prompt 14 to `invoice_number_settings`, managed at `/api/v1/invoice-numbering` with its own permission and audit log; see [invoices-payments.md](invoices-payments.md#invoice-numbering). The former `invoice_prefix`/`invoice_sequence` values were migrated there. No GST rates are stored or hard-coded here; product tax rates belong to the GST module. Order, billing and inventory modules will read these settings when they are built.
 
 **Defaults for new shops** come from configuration (`ShopDefaults` in `appsettings.json`: country, language, time zone, date format, currency, invoice prefix, maximum logo size). Every value can be changed per shop afterwards. The option lists above are served by `GET /api/v1/shops/reference-data`, so the UI never hard-codes them.
 

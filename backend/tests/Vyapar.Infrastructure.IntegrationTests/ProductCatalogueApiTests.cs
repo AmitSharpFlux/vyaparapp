@@ -352,8 +352,8 @@ public sealed class ProductCatalogueApiTests(ApiTestFixture fixture)
         var image = ApiTestFiles.File(ShopTestData.Png, "x.png", "image/png");
 
         using var cashierClient = fixture.Client(fixture.Token(cashier, owner.TenantId, owner.ShopId));
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.GetAsync("/api/v1/products")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.GetAsync("/api/v1/product-categories/tree")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync("/api/v1/products")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync("/api/v1/product-categories/tree")).StatusCode);
 
         using var inventoryClient = fixture.Client(fixture.Token(inventory, owner.TenantId, owner.ShopId));
         Assert.Equal(HttpStatusCode.OK, (await inventoryClient.GetAsync("/api/v1/products")).StatusCode);

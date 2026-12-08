@@ -33,9 +33,20 @@ public sealed partial class LocalFileStorageService(IOptions<FileStorageOptions>
         return Task.CompletedTask;
     }
 
+    public Task<Stream?> OpenReadAsync(string storageKey, CancellationToken cancellationToken)
+    {
+        var path = Resolve(storageKey);
+        Stream? stream = File.Exists(path)
+            ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true)
+            : null;
+        return Task.FromResult(stream);
+    }
+
     public string GetPublicUrl(string storageKey)
     {
         Resolve(storageKey);
+        if (storageKey.StartsWith(IFileStorageService.PrivatePrefix, StringComparison.Ordinal))
+            throw new ArgumentException("Private files have no public URL.", nameof(storageKey));
         return $"{publicBaseUrl}/{storageKey}";
     }
 

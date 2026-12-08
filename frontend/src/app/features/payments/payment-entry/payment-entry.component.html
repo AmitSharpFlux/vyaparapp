@@ -1,0 +1,96 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Billing</p>
+    <h1>Record payment</h1>
+    <p>One receipt can settle several invoices. Money not applied to an invoice is kept only as an explicit advance.</p>
+  </div>
+  <div class="ui-actions"><a class="ui-btn ui-btn-secondary" routerLink="/payments">Back to payments</a></div>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+
+<section class="ui-card">
+  <h2>Customer</h2>
+  @if (customer(); as selected) {
+    <p><strong>{{ selected.customerName }}</strong> @if (selected.customerCode) { <span class="ui-muted">{{ selected.customerCode }}</span> }
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="changeCustomer()">Change</button></p>
+  } @else {
+    <label class="ui-field">Find customer<input [formControl]="customerSearch" placeholder="Name, code or mobile (2+ characters)" autocomplete="off" /></label>
+    @if (customerResults().length) {
+      <ul class="ui-search" role="listbox" aria-label="Matching customers">
+        @for (result of customerResults(); track result.customerId) {
+          <li><button class="ui-btn ui-btn-secondary" type="button" (click)="chooseCustomer(result)">{{ result.customerName }} · {{ result.customerCode }} · {{ result.mobileNumber }}</button></li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+@if (customer()) {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="ui-card">
+      <h2>Payment</h2>
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="form.controls.paymentMethodId.invalid && form.controls.paymentMethodId.touched">
+          Payment method
+          <select formControlName="paymentMethodId">
+            <option value="" disabled>Choose…</option>
+            @for (method of methods(); track method.paymentMethodId) { <option [value]="method.paymentMethodId">{{ method.methodName }}</option> }
+          </select>
+        </label>
+        <label class="ui-field" [class.ui-invalid]="form.controls.amount.invalid && form.controls.amount.touched">
+          Amount received (₹)
+          <input formControlName="amount" type="number" min="0.01" step="0.01" inputmode="decimal" />
+        </label>
+        <label class="ui-field">Payment date<input formControlName="paymentDate" type="date" [max]="today" /></label>
+        <label class="ui-field" [class.ui-invalid]="form.controls.referenceNumber.invalid">
+          Reference {{ selectedMethod()?.requiresReference ? '(required)' : '(optional)' }}
+          <input formControlName="referenceNumber" maxlength="100" placeholder="UTR / cheque no." />
+        </label>
+        <label class="ui-field ui-span-all">Notes<textarea formControlName="notes" maxlength="1000"></textarea></label>
+      </div>
+    </section>
+
+    <section class="ui-card">
+      <h2>Apply to invoices</h2>
+      @if (loadingInvoices()) {
+        <p class="ui-muted">Loading open invoices…</p>
+      } @else if (invoices().length) {
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" (click)="autoAllocate()">Apply oldest first</button>
+          <button class="ui-btn ui-btn-secondary" type="button" (click)="clearAllocations()">Clear</button>
+          <span class="ui-muted">Total outstanding ₹{{ totalOutstanding() | number: '1.2-2' }}</span>
+        </div>
+        <table class="ui-table ui-table-stack" formArrayName="allocations">
+          <thead><tr><th>Invoice</th><th>Due</th><th class="ui-num">Total</th><th class="ui-num">Outstanding</th><th class="ui-num">Apply (₹)</th></tr></thead>
+          <tbody>
+            @for (invoice of invoices(); track invoice.invoiceId; let i = $index) {
+              <tr>
+                <td><a [routerLink]="['/invoices', invoice.invoiceId]">{{ invoice.invoiceNumber }}</a></td>
+                <td data-label="Due">{{ invoice.dueDate | date: 'mediumDate' }} @if (invoice.daysOverdue > 0) { <span class="ui-badge ui-badge-danger">{{ invoice.daysOverdue }}d overdue</span> }</td>
+                <td data-label="Total" class="ui-num">{{ invoice.grandTotal | number: '1.2-2' }}</td>
+                <td data-label="Outstanding" class="ui-num">{{ invoice.outstandingAmount | number: '1.2-2' }}</td>
+                <td data-label="Apply" class="ui-num" [class.ui-invalid]="allocations.at(i).invalid">
+                  <input [formControlName]="i" type="number" min="0" step="0.01" [max]="invoice.outstandingAmount" [attr.aria-label]="'Amount for ' + invoice.invoiceNumber" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="ui-muted">No open invoices for this customer. The payment can be kept as an advance.</p>
+      }
+
+      <dl class="ui-figures" aria-label="Allocation summary">
+        <div><dt>Received</dt><dd>₹{{ totals().amount | number: '1.2-2' }}</dd></div>
+        <div><dt>Applied to invoices</dt><dd>₹{{ totals().allocated | number: '1.2-2' }}</dd></div>
+        <div [class.ui-figure-due]="totals().unallocated !== 0"><dt>Not applied</dt><dd>₹{{ totals().unallocated | number: '1.2-2' }}</dd></div>
+      </dl>
+      <label class="ui-check"><input type="checkbox" formControlName="allowAdvance" /> Keep the rest as an advance on the customer's account</label>
+    </section>
+
+    <div class="ui-actions">
+      <button class="ui-btn" type="submit" [disabled]="busy()">{{ busy() ? 'Recording…' : 'Record payment' }}</button>
+    </div>
+  </form>
+}

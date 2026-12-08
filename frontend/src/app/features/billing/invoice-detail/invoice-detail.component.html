@@ -1,0 +1,238 @@
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }} @if (!invoice()) { <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button> }</p> }
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+@if (loading() && !invoice()) { <p class="ui-muted" aria-live="polite">Loading invoice…</p> }
+
+@if (invoice(); as current) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ current.invoiceType === 'fulfillment' ? 'Fulfillment invoice' : 'Tax invoice' }} · FY {{ current.financialYear }}</p>
+      <h1>{{ current.invoiceNumber }}</h1>
+      <p>
+        <span [class]="statusBadge(current.paymentStatus)">{{ statusLabel(current.paymentStatus) }}</span>
+        · {{ current.customerName }} · order <a [routerLink]="['/orders', current.orderId]">{{ current.orderNumber }}</a>
+        @if (current.daysOverdue > 0) { · <strong>{{ current.daysOverdue }} day{{ current.daysOverdue === 1 ? '' : 's' }} overdue</strong> }
+      </p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/invoices">Back to invoices</a>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/invoices', current.invoiceId, 'pdf']">Preview PDF</a>
+      <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="download()">Download PDF</button>
+      @if (can(permissions.paymentsView)) {
+        <a class="ui-btn ui-btn-secondary" [routerLink]="['/payments/customers', current.customerId]">Customer account</a>
+      }
+      @if (canReturn()) {
+        <a class="ui-btn ui-btn-secondary" routerLink="/returns/new" [queryParams]="{ invoiceId: current.invoiceId }">Return goods</a>
+      }
+      @if (canTakePayment()) { <button class="ui-btn" type="button" (click)="showPayment.set(true)">Record payment</button> }
+    </div>
+  </header>
+
+  @if (isCancelled()) {
+    <p class="ui-alert" role="status">
+      Cancelled {{ current.cancelledAt | date: 'medium' }} — {{ current.cancellationReason }}.
+      The number {{ current.invoiceNumber }} stays used; the order can be invoiced again.
+    </p>
+  }
+
+  <dl class="ui-figures" aria-label="Invoice balance">
+    <div><dt>Invoice total</dt><dd>₹{{ current.grandTotal | number: '1.2-2' }}</dd></div>
+    <div><dt>Paid</dt><dd>₹{{ current.amountPaid | number: '1.2-2' }}</dd></div>
+    <div class="ui-figure-due"><dt>Outstanding</dt><dd>₹{{ current.outstandingAmount | number: '1.2-2' }}</dd></div>
+    <div><dt>Due date</dt><dd>{{ current.dueDate | date: 'mediumDate' }}</dd></div>
+  </dl>
+
+  @if (showPayment()) {
+    <section class="ui-card" aria-labelledby="payment-heading">
+      <h2 id="payment-heading">Record payment</h2>
+      <app-invoice-payment-form [invoiceId]="current.invoiceId" [outstanding]="current.outstandingAmount"
+        (recorded)="paymentRecorded()" (cancelled)="showPayment.set(false)" />
+    </section>
+  }
+
+  <section class="ui-card">
+    <h2>Parties</h2>
+    <div class="ui-form-grid">
+      <div>
+        <p class="ui-eyebrow">Seller</p>
+        <strong>{{ current.seller['name'] }}</strong>
+        @for (line of lines(current.seller, ['legalName', 'address']); track $index) { <div>{{ line }}</div> }
+        <div>{{ place(current.seller, 'pincode') }}</div>
+        @if (current.seller['gstin']) { <div>GSTIN {{ current.seller['gstin'] }}</div> }
+        @for (line of lines(current.seller, ['phone', 'email']); track $index) { <div class="ui-muted">{{ line }}</div> }
+      </div>
+      <div>
+        <p class="ui-eyebrow">Bill to</p>
+        <strong>{{ current.customer['name'] }}</strong>
+        @for (line of lines(current.customer, ['companyName', 'addressLine1', 'addressLine2']); track $index) { <div>{{ line }}</div> }
+        <div>{{ place(current.customer, 'pinCode') }}</div>
+        @if (current.customer['gstin']) { <div>GSTIN {{ current.customer['gstin'] }}</div> }
+        @for (line of lines(current.customer, ['mobile', 'email']); track $index) { <div class="ui-muted">{{ line }}</div> }
+      </div>
+      <div>
+        <p class="ui-eyebrow">Invoice</p>
+        <div>Date: {{ current.invoiceDate | date: 'mediumDate' }}</div>
+        <div>Terms: {{ current.paymentTerms || (current.paymentTermsDays + ' days') }}</div>
+        @if (current.placeOfSupplyState) { <div>Place of supply: {{ current.placeOfSupplyState }}</div> }
+        @if (current.deliveryAddress) {
+          <div>Ship to: {{ lines(current.deliveryAddress, ['contactName', 'addressLine1', 'addressLine2', 'city', 'state', 'pinCode']).join(', ') }}</div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <h2>Items</h2>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table-stack">
+        <thead>
+          <tr><th>#</th><th>Item</th><th>HSN/SAC</th><th class="ui-num">Qty</th><th class="ui-num">Rate</th><th class="ui-num">Discount</th><th class="ui-num">Taxable</th><th class="ui-num">GST</th><th class="ui-num">Tax</th><th class="ui-num">Amount</th></tr>
+        </thead>
+        <tbody>
+          @for (item of current.items; track item.invoiceItemId) {
+            <tr>
+              <td>{{ item.lineNumber }}</td>
+              <td>{{ item.productName }}<div class="ui-muted">{{ item.skuCode }}@if (item.variant) { · {{ item.variant }} }@if (item.packaging) { · {{ item.packaging }} }</div></td>
+              <td data-label="HSN/SAC">{{ item.hsnSacCode || '—' }}</td>
+              <td data-label="Qty" class="ui-num">{{ item.quantity }} {{ item.unit }}</td>
+              <td data-label="Rate" class="ui-num">{{ item.unitPrice | number: '1.2-2' }}</td>
+              <td data-label="Discount" class="ui-num">{{ item.discountAmount | number: '1.2-2' }}</td>
+              <td data-label="Taxable" class="ui-num">{{ item.taxableAmount | number: '1.2-2' }}</td>
+              <td data-label="GST" class="ui-num">{{ item.isTaxExempt ? 'Exempt' : (item.gstRate + '%') }}</td>
+              <td data-label="Tax" class="ui-num">{{ item.taxAmount | number: '1.2-2' }}</td>
+              <td data-label="Amount" class="ui-num">{{ item.finalLineAmount | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ui-form-grid">
+      @if (current.gstBreakdown.length) {
+        <div>
+          <h3>GST summary</h3>
+          <table class="ui-table">
+            <thead>
+              <tr><th>HSN/SAC</th><th class="ui-num">Rate</th><th class="ui-num">Taxable</th>
+                @if (intraState()) { <th class="ui-num">CGST</th><th class="ui-num">SGST</th> } @else { <th class="ui-num">IGST</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of current.gstBreakdown; track $index) {
+                <tr>
+                  <td>{{ row.hsnSacCode || '—' }}</td>
+                  <td class="ui-num">{{ row.gstRate }}%</td>
+                  <td class="ui-num">{{ row.taxableAmount | number: '1.2-2' }}</td>
+                  @if (intraState()) {
+                    <td class="ui-num">{{ row.cgstAmount | number: '1.2-2' }}</td><td class="ui-num">{{ row.sgstAmount | number: '1.2-2' }}</td>
+                  } @else { <td class="ui-num">{{ row.igstAmount | number: '1.2-2' }}</td> }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <dl class="ui-dl">
+        <div><dt>Subtotal</dt><dd>{{ current.subtotal | number: '1.2-2' }}</dd></div>
+        <div><dt>Discounts</dt><dd>−{{ current.discountAmount | number: '1.2-2' }}</dd></div>
+        <div><dt>Taxable amount</dt><dd>{{ current.taxableAmount | number: '1.2-2' }}</dd></div>
+        @if (intraState()) {
+          <div><dt>CGST</dt><dd>{{ current.cgstAmount | number: '1.2-2' }}</dd></div>
+          <div><dt>SGST</dt><dd>{{ current.sgstAmount | number: '1.2-2' }}</dd></div>
+        } @else {
+          <div><dt>IGST</dt><dd>{{ current.igstAmount | number: '1.2-2' }}</dd></div>
+        }
+        @for (adjustment of current.adjustments; track adjustment.invoiceAdjustmentId) {
+          <div><dt>{{ adjustment.description }}</dt><dd>{{ adjustment.amount | number: '1.2-2' }}</dd></div>
+        }
+        <div><dt>Grand total</dt><dd><strong>₹{{ current.grandTotal | number: '1.2-2' }}</strong></dd></div>
+      </dl>
+    </div>
+    <p class="ui-muted">{{ current.amountInWords }}</p>
+  </section>
+
+  <section class="ui-card">
+    <h2>Payments</h2>
+    @if (current.payments.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Payment</th><th>Date</th><th>Method</th><th>Reference</th><th class="ui-num">Amount</th><th>State</th><th></th></tr></thead>
+        <tbody>
+          @for (line of current.payments; track line.paymentAllocationId) {
+            <tr>
+              <td>@if (can(permissions.paymentsView)) { <a [routerLink]="['/payments', line.paymentId]">{{ line.paymentNumber }}</a> } @else { {{ line.paymentNumber }} }</td>
+              <td data-label="Date">{{ line.paymentDate | date: 'mediumDate' }}</td>
+              <td data-label="Method">{{ line.paymentMethod }}</td>
+              <td data-label="Reference">{{ line.referenceNumber || '—' }}</td>
+              <td data-label="Amount" class="ui-num">{{ line.amount | number: '1.2-2' }}</td>
+              <td data-label="State">
+                @if (line.isReversal) { <span class="ui-badge ui-badge-muted">Reversal</span> <span class="ui-muted">{{ line.reason }}</span> }
+                @else if (line.isReversed) { <span class="ui-badge ui-badge-muted">Reversed</span> }
+                @else { <span class="ui-badge">Applied</span> }
+              </td>
+              <td>
+                @if (!line.isReversal && !line.isReversed && can(permissions.paymentsReverse)) {
+                  <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="startReverse(line)">Reverse</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="ui-muted">Reversals are recorded as separate entries; nothing is deleted.</p>
+    } @else {
+      <p class="ui-muted">No payments recorded yet.</p>
+    }
+  </section>
+
+  @if (cancelling() || reversing()) {
+    <section class="ui-card" aria-labelledby="reason-heading">
+      <h2 id="reason-heading">{{ reversing() ? 'Reverse payment allocation' : 'Cancel invoice' }}</h2>
+      <p>
+        @if (reversing(); as line) {
+          ₹{{ line.amount | number: '1.2-2' }} from {{ line.paymentNumber }} will be taken off this invoice and kept on the payment as an unallocated advance.
+        } @else {
+          The invoice stays on record with its number and is marked cancelled. Reverse any payments first.
+        }
+      </p>
+      <label class="ui-field">Reason (required)<textarea [formControl]="reason" maxlength="1000"></textarea></label>
+      <div class="ui-actions">
+        <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="confirmReasonAction()">{{ reversing() ? 'Reverse allocation' : 'Cancel invoice' }}</button>
+        <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="closeReasonPrompt()">Keep</button>
+      </div>
+    </section>
+  }
+
+  @if (current.notes || current.termsAndConditions || current.paymentInstructions || current.footerText) {
+    <section class="ui-card">
+      <h2>Notes and terms</h2>
+      @if (current.paymentInstructions) { <p><strong>Payment details:</strong> {{ current.paymentInstructions }}</p> }
+      @if (current.notes) { <p><strong>Notes:</strong> {{ current.notes }}</p> }
+      @if (current.termsAndConditions) { <p><strong>Terms:</strong> {{ current.termsAndConditions }}</p> }
+      @if (current.footerText) { <p class="ui-muted">{{ current.footerText }}</p> }
+    </section>
+  }
+
+  <section class="ui-card">
+    <h2>History</h2>
+    <table class="ui-table ui-table-stack">
+      <thead><tr><th>When</th><th>Status</th><th class="ui-num">Paid</th><th class="ui-num">Outstanding</th><th>By</th><th>Remark</th></tr></thead>
+      <tbody>
+        @for (entry of current.history; track entry.invoiceStatusHistoryId) {
+          <tr>
+            <td>{{ entry.changedAt | date: 'medium' }}</td>
+            <td data-label="Status">{{ statusLabel(entry.newPaymentStatus) }}</td>
+            <td data-label="Paid" class="ui-num">{{ entry.amountPaid | number: '1.2-2' }}</td>
+            <td data-label="Outstanding" class="ui-num">{{ entry.outstandingAmount | number: '1.2-2' }}</td>
+            <td data-label="By">{{ entry.changedByName || '—' }}</td>
+            <td data-label="Remark">{{ entry.remark || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (!isCancelled() && can(permissions.invoicesCancel)) {
+      <div class="ui-actions">
+        <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy() || current.amountPaid > 0" (click)="startCancel()">Cancel invoice</button>
+        @if (current.amountPaid > 0) { <span class="ui-muted">Reverse the payments before cancelling.</span> }
+      </div>
+    }
+  </section>
+}

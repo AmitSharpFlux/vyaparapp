@@ -62,9 +62,9 @@ export interface ShopSettings {
     currencyCode: string;
   };
   billing: {
-    invoicePrefix: string | null;
-    nextInvoiceNumber: number;
     invoiceFooterText: string | null;
+    invoiceTermsText: string | null;
+    invoicePaymentInstructions: string | null;
     showLogoOnInvoice: boolean;
     defaultPaymentTermsDays: number;
   };
@@ -75,6 +75,7 @@ export interface ShopSettings {
   };
   orders: {
     priceLockMode: string;
+    orderNumberPrefix: string;
     requireOwnerConfirmation: boolean;
     allowPartialFulfillment: boolean;
   };

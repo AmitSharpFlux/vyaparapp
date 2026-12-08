@@ -241,8 +241,6 @@ public sealed partial class ShopService(
         TimeZone = business?.Timezone ?? shopDefaults.TimeZone,
         DateFormat = shopDefaults.DateFormat,
         CurrencyCode = business?.CurrencyCode ?? shopDefaults.CurrencyCode,
-        InvoicePrefix = shopDefaults.InvoicePrefix,
-        InvoiceSequence = 0,
         ShowLogoOnInvoice = true,
         DefaultPaymentTermsDays = 0,
         GstEnabled = shop.GstNumber is not null,

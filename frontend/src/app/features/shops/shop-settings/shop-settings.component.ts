@@ -53,9 +53,9 @@ export class ShopSettingsComponent {
       currencyCode: ['', Validators.required],
     }),
     billing: this.fb.group({
-      invoicePrefix: ['', [Validators.maxLength(20), Validators.pattern(/^[A-Za-z0-9/_-]*$/)]],
-      nextInvoiceNumber: [1, [Validators.required, Validators.min(1), Validators.max(999_999_999_999)]],
       invoiceFooterText: ['', Validators.maxLength(500)],
+      invoiceTermsText: ['', Validators.maxLength(2000)],
+      invoicePaymentInstructions: ['', Validators.maxLength(1000)],
       showLogoOnInvoice: [true],
       defaultPaymentTermsDays: [0, [Validators.required, Validators.min(0), Validators.max(365)]],
     }),
@@ -66,6 +66,7 @@ export class ShopSettingsComponent {
     }),
     orders: this.fb.group({
       priceLockMode: ['', Validators.required],
+      orderNumberPrefix: ['ORD-', [Validators.required, Validators.maxLength(20), Validators.pattern(/^[A-Za-z0-9/_-]+$/)]],
       requireOwnerConfirmation: [true],
       allowPartialFulfillment: [true],
     }),
@@ -118,7 +119,12 @@ export class ShopSettingsComponent {
       .update(shop.shopId, {
         ...value,
         general: { ...value.general, displayName: optional(value.general.displayName) },
-        billing: { ...value.billing, invoicePrefix: optional(value.billing.invoicePrefix), invoiceFooterText: optional(value.billing.invoiceFooterText) },
+        billing: {
+          ...value.billing,
+          invoiceFooterText: optional(value.billing.invoiceFooterText),
+          invoiceTermsText: optional(value.billing.invoiceTermsText),
+          invoicePaymentInstructions: optional(value.billing.invoicePaymentInstructions),
+        },
         tax: { ...value.tax, businessGstin: optional(value.tax.businessGstin)?.toUpperCase() ?? null },
       })
       .subscribe({
@@ -146,8 +152,9 @@ export class ShopSettingsComponent {
       general: { ...settings.general, displayName: settings.general.displayName ?? '' },
       billing: {
         ...settings.billing,
-        invoicePrefix: settings.billing.invoicePrefix ?? '',
         invoiceFooterText: settings.billing.invoiceFooterText ?? '',
+        invoiceTermsText: settings.billing.invoiceTermsText ?? '',
+        invoicePaymentInstructions: settings.billing.invoicePaymentInstructions ?? '',
       },
       tax: { ...settings.tax, businessGstin: settings.tax.businessGstin ?? '' },
       orders: settings.orders,

@@ -17,13 +17,14 @@ public sealed class ShopSetting : ITenantOwnedEntity
     public string? DateFormat { get; set; }
     public string? CurrencyCode { get; set; }
 
-    // Billing
-    public string? InvoicePrefix { get; set; }
-
-    /// <summary>Last issued invoice number (0 = none issued). The next invoice number is <c>InvoiceSequence + 1</c>.</summary>
-    public long InvoiceSequence { get; set; }
-
+    // Billing (invoice numbering lives in invoice_number_settings)
     public string? InvoiceFooterText { get; set; }
+
+    /// <summary>Terms and conditions printed on invoices.</summary>
+    public string? InvoiceTermsText { get; set; }
+
+    /// <summary>How customers can pay (bank account, IFSC, UPI ID), printed on invoices.</summary>
+    public string? InvoicePaymentInstructions { get; set; }
     public bool ShowLogoOnInvoice { get; set; } = true;
     public int DefaultPaymentTermsDays { get; set; }
 
@@ -35,6 +36,7 @@ public sealed class ShopSetting : ITenantOwnedEntity
 
     // Orders
     public string OrderPriceLockMode { get; set; } = ShopReferenceData.PriceLockAtConfirmation;
+    public string OrderNumberPrefix { get; set; } = "ORD-";
     public bool RequireOrderConfirmation { get; set; } = true;
     public bool AllowPartialFulfillment { get; set; } = true;
 

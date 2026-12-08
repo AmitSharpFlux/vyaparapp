@@ -1,0 +1,230 @@
+@if (error(); as message) {
+  <p class="ui-alert" role="alert">{{ message }} <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></p>
+}
+@if (loading()) { <p class="ui-muted" aria-live="polite">Loading bulk order…</p> }
+@if (bulk(); as current) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ current.order.orderNumber }} · {{ current.order.customerName }}</p>
+      <h1>Bulk order details</h1>
+      <p><span class="ui-badge">{{ statusLabel(current.order.status) }}</span> · {{ current.order.fulfillmentType }} · Created {{ current.order.createdAt | date: 'medium' }}</p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/orders/bulk">Back to bulk orders</a>
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders', current.order.orderId]">Normal order workflow</a>
+      @if (current.order.status === 'draft' && can(permissions.update)) {
+        <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders/bulk', current.order.orderId, 'edit']">Edit draft</a>
+      }
+    </div>
+  </header>
+
+  <section class="ui-card">
+    <h2>Fulfillment progress</h2>
+    <p>{{ current.fulfillmentProgressPercent | number: '1.0-2' }}% fulfilled</p>
+    <progress max="100" [value]="current.fulfillmentProgressPercent" aria-label="Bulk order fulfillment progress"></progress>
+    @if (current.order.expectedFulfillmentDate) {
+      <p>Expected fulfillment: {{ current.order.expectedFulfillmentDate | date: 'mediumDate' }}</p>
+    }
+    @if (current.remainingClosed) { <p class="ui-alert">Remaining quantities were closed.</p> }
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Exact SKU</th><th>Ordered</th><th>Fulfilled</th><th>Reserved</th><th>Remaining</th></tr></thead>
+        <tbody>
+          @for (line of remaining(); track line.orderItemId) {
+            <tr>
+              <td>{{ line.productName }} · {{ line.skuCode }} <span class="ui-muted">({{ line.unit }})</span></td>
+              <td data-label="Ordered">{{ line.orderedQuantity }}</td>
+              <td data-label="Fulfilled">{{ line.fulfilledQuantity }}</td>
+              <td data-label="Reserved">{{ line.reservedQuantity }}</td>
+              <td data-label="Remaining">{{ line.remainingQuantity }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <h2>Schedule a fulfillment</h2>
+    @if (current.order.status === 'confirmed' || current.order.status === 'processing' || current.order.status === 'ready_for_collection') {
+      @if (!current.remainingClosed && can(permissions.update)) {
+        <form [formGroup]="scheduleForm" (ngSubmit)="schedule()">
+          <div class="ui-form-grid">
+            <label class="ui-field">Scheduled date<input formControlName="scheduledDate" type="date" /></label>
+            <label class="ui-field">Fulfillment type
+              <select formControlName="fulfillmentType">
+                <option value="collection">Customer collection</option>
+                <option value="delivery">Delivery</option>
+              </select>
+            </label>
+            <label class="ui-field ui-span-all">Notes<textarea formControlName="notes" maxlength="2000"></textarea></label>
+          </div>
+          <div formArrayName="items" class="ui-table-wrap">
+            <table class="ui-table ui-table-stack">
+              <thead><tr><th>SKU</th><th>Available to schedule</th><th>Planned quantity</th></tr></thead>
+              <tbody>
+                @for (line of scheduleItems.controls; track $index; let i = $index) {
+                  <tr [formGroupName]="i">
+                    <td>{{ line.get('productName')?.value }} · {{ line.get('skuCode')?.value }}</td>
+                    <td data-label="Available">{{ line.get('available')?.value }} {{ line.get('unit')?.value }}</td>
+                    <td data-label="Planned">
+                      <input formControlName="quantity" type="number" min="0" [max]="line.get('available')?.value" step="0.0001" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <button class="ui-btn" type="submit" [disabled]="busy()">Schedule fulfillment</button>
+        </form>
+      } @else if (current.remainingClosed) {
+        <p class="ui-muted">The remainder is closed; no additional fulfillment can be scheduled.</p>
+      }
+    } @else {
+      <p class="ui-muted">Confirm the order through the normal order workflow before scheduling fulfillments.</p>
+    }
+  </section>
+
+  <app-order-invoices-panel [orderId]="current.order.orderId" [version]="fulfillments()" />
+
+  <section class="ui-card">
+    <h2>Fulfillment history</h2>
+    @if (fulfillments().length) {
+      @for (fulfillment of fulfillments(); track fulfillment.orderFulfillmentId) {
+        <article class="ui-card">
+          <h3>Fulfillment #{{ fulfillment.fulfillmentNumber }} · <span class="ui-badge">{{ statusLabel(fulfillment.status) }}</span></h3>
+          <p>{{ fulfillment.fulfillmentType }} · Scheduled {{ fulfillment.scheduledDate ? (fulfillment.scheduledDate | date: 'mediumDate') : 'date not set' }}
+            @if (fulfillment.fulfilledDate) { · Fulfilled {{ fulfillment.fulfilledDate | date: 'mediumDate' }} }
+          </p>
+          @if (fulfillment.notes) { <p>{{ fulfillment.notes }}</p> }
+          @if (fulfillment.cancellationReason) { <p>Cancellation reason: {{ fulfillment.cancellationReason }}</p> }
+          <div class="ui-table-wrap">
+            <table class="ui-table ui-table-stack">
+              <thead><tr><th>SKU</th><th>Planned</th><th>Recorded fulfilled</th></tr></thead>
+              <tbody>
+                @for (line of fulfillment.items; track line.orderFulfillmentItemId) {
+                  <tr><td>{{ line.productName }} · {{ line.skuCode }}</td><td>{{ line.plannedQuantity }} {{ line.unit }}</td><td>{{ line.fulfilledQuantity }} {{ line.unit }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="ui-actions">
+            @if ((fulfillment.status === 'pending' || fulfillment.status === 'scheduled') && can(permissions.update)) {
+              <button class="ui-btn" type="button" [disabled]="busy()" (click)="start(fulfillment)">Start fulfillment</button>
+            }
+            @if (fulfillment.status === 'in_progress' && can(permissions.update)) {
+              <button class="ui-btn" type="button" [disabled]="busy()" (click)="selectFulfillment(fulfillment)">Record fulfillment</button>
+            }
+            @if (fulfillment.status !== 'completed' && fulfillment.status !== 'cancelled' && can(permissions.cancel)) {
+              <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="cancelFulfillment(fulfillment)">Cancel fulfillment</button>
+            }
+          </div>
+        </article>
+      }
+    } @else {
+      <div class="ui-empty">No fulfillments have been scheduled.</div>
+    }
+    @if (selectedFulfillment(); as selected) {
+      <form class="ui-card" [formGroup]="recordForm" (ngSubmit)="record()">
+        <h3>Record fulfillment #{{ selected.fulfillmentNumber }}</h3>
+        <div class="ui-form-grid">
+          <label class="ui-field">Fulfilled date<input formControlName="fulfilledDate" type="date" required /></label>
+          <label class="ui-field ui-span-all">Notes<textarea formControlName="notes" maxlength="2000"></textarea></label>
+        </div>
+        <div formArrayName="items" class="ui-table-wrap">
+          <table class="ui-table ui-table-stack">
+            <thead><tr><th>SKU</th><th>Planned</th><th>Total fulfilled</th></tr></thead>
+            <tbody>
+              @for (line of recordItems.controls; track $index; let i = $index) {
+                <tr [formGroupName]="i">
+                  <td>{{ line.get('productName')?.value }} · {{ line.get('skuCode')?.value }}</td>
+                  <td>{{ line.get('plannedQuantity')?.value }} {{ line.get('unit')?.value }}</td>
+                  <td><input formControlName="fulfilledQuantity" type="number" min="0" [max]="line.get('plannedQuantity')?.value" step="0.0001" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="ui-actions">
+          <button class="ui-btn" type="submit" [disabled]="busy()">Save fulfillment record</button>
+          <button class="ui-btn ui-btn-secondary" type="button" (click)="closeRecordForm()">Close</button>
+        </div>
+      </form>
+    }
+    <label class="ui-field">Cancellation reason<input [formControl]="cancellationReason" maxlength="1000" /></label>
+  </section>
+
+  @if (!current.remainingClosed && canCloseRemainder() && can(permissions.confirm) && hasRemaining() && !hasActiveFulfillment()) {
+    <section class="ui-card">
+      <h2>Close remaining quantities</h2>
+      <p>Use this when the customer will not receive the unfulfilled remainder. This action records a reason and closes the remaining balance.</p>
+      <label class="ui-field">Reason<input [formControl]="closeReason" maxlength="1000" required /></label>
+      <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="closeRemaining()">Close remainder</button>
+    </section>
+  }
+
+  @if ((current.order.status === 'confirmed' || current.order.status === 'processing' || current.order.status === 'ready_for_collection')
+      && !current.remainingClosed && !hasActiveFulfillment() && !hasRequestedAmendment() && can(permissions.update)) {
+    <section class="ui-card">
+      <h2>Request an amendment</h2>
+      <p>Requested changes are pending until an authorized reviewer approves them.</p>
+      <form [formGroup]="amendmentForm" (ngSubmit)="requestAmendment()">
+        <label class="ui-field">Reason<textarea formControlName="reason" maxlength="1000" required></textarea></label>
+        <div formArrayName="items" class="ui-table-wrap">
+          <table class="ui-table ui-table-stack">
+            <thead><tr><th>Exact SKU</th><th>Current quantity</th><th>Requested quantity</th><th>Current unit price</th><th>Requested unit price</th></tr></thead>
+            <tbody>
+              @for (line of amendmentItems.controls; track $index; let i = $index) {
+                <tr [formGroupName]="i">
+                  <td>{{ orderItemLabel(line.get('orderItemId')?.value) }}</td>
+                  <td>{{ line.get('currentQuantity')?.value }}</td>
+                  <td><input formControlName="requestedQuantity" type="number" min="0.0001" step="0.0001" /></td>
+                  <td>{{ line.get('currentUnitPrice')?.value | number: '1.2-2' }}</td>
+                  <td><input formControlName="requestedUnitPrice" type="number" min="0" step="0.01" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <button class="ui-btn" type="submit" [disabled]="busy()">Submit amendment request</button>
+      </form>
+    </section>
+  }
+
+  <section class="ui-card">
+    <h2>Amendment history</h2>
+    @if (amendments().length) {
+      <label class="ui-field">Review remark<input [formControl]="reviewRemark" maxlength="1000" /></label>
+      <label class="ui-field">Rejection reason<input [formControl]="rejectReason" maxlength="1000" /></label>
+      @for (amendment of amendments(); track amendment.bulkOrderAmendmentId) {
+        <article class="ui-card">
+          <h3><span class="ui-badge">{{ statusLabel(amendment.status) }}</span> · Requested {{ amendment.requestedAt | date: 'medium' }}</h3>
+          <p>{{ amendment.reason }}</p>
+          @if (amendment.reviewRemark) { <p>Review: {{ amendment.reviewRemark }}</p> }
+          <div class="ui-table-wrap">
+            <table class="ui-table ui-table-stack">
+              <thead><tr><th>SKU</th><th>Previous quantity / price</th><th>Requested quantity / price</th></tr></thead>
+              <tbody>
+                @for (change of amendment.items; track change.bulkOrderAmendmentItemId) {
+                  <tr>
+                    <td>{{ orderItemLabel(change.orderItemId) }}</td>
+                    <td>{{ change.previousQuantity }} / {{ change.previousUnitPrice | number: '1.2-2' }}</td>
+                    <td>{{ change.requestedQuantity ?? '—' }} / {{ change.requestedUnitPrice === null ? '—' : (change.requestedUnitPrice | number: '1.2-2') }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (amendment.status === 'requested' && can(permissions.confirm)) {
+            <div class="ui-actions">
+              <button class="ui-btn" type="button" [disabled]="busy()" (click)="approve(amendment)">Approve amendment</button>
+              <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="reject(amendment)">Reject amendment</button>
+            </div>
+          }
+        </article>
+      }
+    } @else {
+      <div class="ui-empty">No amendments have been requested.</div>
+    }
+  </section>
+}

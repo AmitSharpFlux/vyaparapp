@@ -168,7 +168,7 @@ Detailed fiscal behavior must be validated by an Indian tax professional before 
 
 ## 8. Order and Fulfillment Workflows
 
-Recommended states: `draft`, `pending_confirmation`, `confirmed`, `partially_fulfilled`, `fulfilled`, and `cancelled`. Later options include `on_hold`, `expired`, and `closed_with_shortfall`. Only users with `orders.confirm` can create a sales commitment.
+Order states are `draft`, `pending_confirmation`, `confirmed`, `processing`, `ready_for_collection`, `completed`, and `cancelled`. Bulk fulfillments separately use `pending`, `scheduled`, `in_progress`, `partially_completed`, `completed`, and `cancelled`. Only users with `orders.confirm` can confirm an order or close its remaining quantity.
 
 ```mermaid
 flowchart TD
@@ -186,26 +186,169 @@ flowchart TD
     K --> L{Price already locked?}
     L -- No --> M[Resolve collection-time price]
     L -- Yes --> N[Use locked price]
-    M --> O[Finalize fulfillment and invoice]
-    N --> O
-    O --> P[Allocate payment now or later]
+    M --> P[Record fulfillment]
+    N --> P
 ```
 
 ```mermaid
 flowchart TD
-    A[Create bulk order with original quantity] --> B[Agree fixed price and tax basis]
-    B --> C[Owner confirms and locks price]
-    C --> D[Collected = 0; remaining = original]
-    D --> E[Create partial fulfillment]
-    E --> F[Validate collected quantity <= remaining]
-    F --> G[Create fulfillment items and invoice]
-    G --> H[Update collected and remaining summaries]
-    H --> I{Remaining quantity?}
-    I -- Yes --> E
-    I -- No --> J[Mark order fulfilled]
+    A[Create bulk draft] --> B[Select exact customer and SKU lines]
+    B --> C[Price and GST calculation]
+    C --> D[Submit for confirmation]
+    D --> E{Shop requires confirmation?}
+    E -- Yes --> F[Authorized user confirms]
+    E -- No --> F
+    F --> G[Lock order price and tax snapshots]
+    G --> H[Confirmed bulk order]
+    H --> I[Schedule collection or delivery]
+    I --> J[Lock order row and validate remaining quantities]
+    J --> K[Record partial fulfillment]
+    K --> L{All quantities fulfilled?}
+    L -- Yes --> M[Complete order]
+    L -- No --> N{Close remainder with reason?}
+    N -- No --> I
+    N -- Yes --> O[Authorized close; retain shortfall reason]
 ```
 
-Fulfillment items are the source of truth. Collected/remaining counters are transactionally maintained summaries. Locks and constraints prevent concurrent over-fulfillment.
+Fulfillment and amendment history is stored in `order_fulfillments`, `order_fulfillment_items`, `bulk_order_amendments`, and `bulk_order_amendment_items`. Scheduling reserves quantities; cancelled fulfillments remain in history but no longer reserve or count as fulfilled. Parent-order row locks serialize scheduling, recording, cancellation, remainder closure, and amendments so concurrent requests cannot over-fulfill.
+
+Confirmed order-item price and GST snapshots are copied to fulfillment items. Product or tax configuration changes do not recalculate a confirmed order. A requested price/quantity amendment stores each line's previous snapshot; approval requires an authorized reviewer and recalculates GST using the original tax rate/mode, then stores the approved snapshot. Rejections and cancellations remain auditable.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingConfirmation: submit when shop requires confirmation
+    Draft --> Confirmed: submit when confirmation is not required
+    PendingConfirmation --> Confirmed: authorized confirmation
+    PendingConfirmation --> Cancelled: reject or cancel
+    Confirmed --> Processing: fulfillment recorded or authorized update
+    Processing --> ReadyForCollection: authorized status update
+    ReadyForCollection --> Processing: partial bulk fulfillment resumes
+    Processing --> Completed: normal order completes
+    Processing --> Completed: all bulk quantities fulfilled
+    Confirmed --> Completed: all quantities fulfilled or remainder closed
+    ReadyForCollection --> Completed: all quantities fulfilled or remainder closed
+    Draft --> Cancelled: authorized cancellation
+    PendingConfirmation --> Cancelled: authorized cancellation
+    Confirmed --> Cancelled: authorized cancellation
+    Processing --> Cancelled: authorized cancellation
+    ReadyForCollection --> Cancelled: authorized cancellation
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: unscheduled fulfillment
+    [*] --> Scheduled
+    Pending --> InProgress
+    Scheduled --> InProgress
+    Pending --> Cancelled
+    Scheduled --> Cancelled
+    InProgress --> Cancelled
+    InProgress --> PartiallyCompleted: some planned quantity recorded
+    InProgress --> Completed: all planned quantity recorded
+    PartiallyCompleted --> Cancelled
+    Completed --> Cancelled: authorized, reopens order quantities
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Requested
+    Requested --> Approved: authorized reviewer
+    Requested --> Rejected: authorized reviewer with reason
+```
+
+Bulk-order API routes:
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET`, `POST` | `/api/v1/bulk-orders` | Filtered list, create draft |
+| `GET`, `PUT` | `/api/v1/bulk-orders/{orderId}` | Details, update draft |
+| `GET` | `/api/v1/bulk-orders/{orderId}/remaining` | Ordered, reserved, fulfilled, remaining quantities |
+| `POST` | `/api/v1/bulk-orders/{orderId}/close-remaining` | Authorized short-close with reason |
+| `GET`, `POST` | `/api/v1/bulk-orders/{orderId}/fulfillments` | History, schedule a fulfillment |
+| `PUT` | `/api/v1/bulk-orders/{orderId}/fulfillments/{fulfillmentId}` | Update pending schedule |
+| `POST` | `/api/v1/bulk-orders/{orderId}/fulfillments/{fulfillmentId}/start` | Start fulfillment |
+| `POST` | `/api/v1/bulk-orders/{orderId}/fulfillments/{fulfillmentId}/record` | Record collection/delivery quantities |
+| `POST` | `/api/v1/bulk-orders/{orderId}/fulfillments/{fulfillmentId}/cancel` | Cancel and release reservations |
+| `GET`, `POST` | `/api/v1/bulk-orders/{orderId}/amendments` | Amendment history, request |
+| `POST` | `/api/v1/bulk-orders/{orderId}/amendments/{amendmentId}/approve` | Approve requested change |
+| `POST` | `/api/v1/bulk-orders/{orderId}/amendments/{amendmentId}/reject` | Reject with reason |
+
+Submission and confirmation reuse `/api/v1/orders/{orderId}/submit` and `/confirm`.
+
+Example schedule request (the `orderItemId` must come from the order; select an exact SKU when creating it):
+
+```json
+{
+  "scheduledDate": "2026-12-08",
+  "fulfillmentType": "collection",
+  "notes": "Customer will collect in the morning",
+  "items": [
+    { "orderItemId": "00000000-0000-0000-0000-000000000001", "plannedQuantity": 20 }
+  ]
+}
+```
+
+An amendment request uses the same order-item identifier and requires a reason. Its response includes previous values and a `previousSnapshot`; approval adds an `approvedSnapshot` containing the recalculated price/tax line. Schedule, record, and amendment endpoints use the existing consistent validation/error response format and require authenticated, shop-authorized users.
+
+```mermaid
+erDiagram
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    ORDERS ||--o{ ORDER_FULFILLMENTS : fulfills
+    ORDER_FULFILLMENTS ||--|{ ORDER_FULFILLMENT_ITEMS : contains
+    ORDER_ITEMS ||--o{ ORDER_FULFILLMENT_ITEMS : fulfills
+    ORDERS ||--o{ BULK_ORDER_AMENDMENTS : amended_by
+    BULK_ORDER_AMENDMENTS ||--|{ BULK_ORDER_AMENDMENT_ITEMS : contains
+    ORDER_ITEMS ||--o{ BULK_ORDER_AMENDMENT_ITEMS : changes
+
+    ORDERS {
+        uuid order_id PK
+        uuid tenant_id FK
+        uuid shop_id FK
+        bool is_bulk_order
+        string status
+    }
+    ORDER_ITEMS {
+        uuid order_item_id PK
+        uuid order_id FK
+        decimal quantity
+        decimal unit_price
+        jsonb price_snapshot_json
+        jsonb tax_snapshot_json
+    }
+    ORDER_FULFILLMENTS {
+        uuid order_fulfillment_id PK
+        uuid order_id FK
+        int fulfillment_number
+        string status
+        date scheduled_date
+    }
+    ORDER_FULFILLMENT_ITEMS {
+        uuid order_fulfillment_item_id PK
+        uuid order_fulfillment_id FK
+        uuid order_item_id FK
+        decimal planned_quantity
+        decimal fulfilled_quantity
+        decimal unit_price
+        jsonb price_snapshot_json
+        jsonb tax_snapshot_json
+    }
+    BULK_ORDER_AMENDMENTS {
+        uuid bulk_order_amendment_id PK
+        uuid order_id FK
+        string status
+        string reason
+    }
+    BULK_ORDER_AMENDMENT_ITEMS {
+        uuid bulk_order_amendment_item_id PK
+        uuid bulk_order_amendment_id FK
+        uuid order_item_id FK
+        jsonb previous_snapshot_json
+        jsonb approved_snapshot_json
+    }
+```
+
+Inventory availability checks and stock movements are intentionally absent while inventory is disabled or not implemented. Fulfillment remains operational without inventory; inventory-enabled integration is a later dependency.
 
 Future WhatsApp, voice, image, phone, and walk-in adapters create a normalized order draft containing trusted tenant/branch context, source type/reference, customer candidate, parsed item candidates, confidence metadata, attachment references, and an idempotency key. Automated extraction never bypasses human confirmation.
 
@@ -300,7 +443,7 @@ Recommended schemas and tables:
 | `catalogue` | `product_categories`, `product_category_translations`, `products`, `product_translations`, `product_variants`, `product_variant_translations`, `product_skus`, `product_sku_translations`, `measurement_units`, `tax_categories`, `product_tax_assignments` |
 | `customers` | `customer_types`, `customers`, `customer_contacts`, `customer_addresses`, `customer_tax_registrations`, `customer_credit_settings` |
 | `pricing` | `price_lists`, `price_list_versions`, `price_list_items`, `customer_type_price_assignments`, `customer_price_rules`, `discount_rules`, `price_change_audits` |
-| `sales` | `orders`, `order_items`, `order_item_price_snapshots`, `order_status_history`, `fulfillments`, `fulfillment_items`, `fulfillment_status_history` |
+| `sales` | `orders`, `order_items`, `order_status_history`, `order_fulfillments`, `order_fulfillment_items`, `bulk_order_amendments`, `bulk_order_amendment_items`, `order_notes`, `order_price_adjustments`, `order_number_sequences` |
 | `billing` | `invoices`, `invoice_items`, `invoice_tax_components`, `credit_notes`, `credit_note_items`, `credit_note_tax_components`, `payments`, `payment_allocations`, `payment_refunds`, `customer_account_entries` |
 | `returns` | `sales_returns`, `sales_return_items`, `sales_return_approvals`, `replacement_order_links` |
 | `inventory` | `inventory_locations`, `stock_movements`, `stock_movement_items`, `stock_balances`, `stock_reservations`, `inventory_adjustments`, `inventory_transfers` |
@@ -314,6 +457,9 @@ Important constraints:
 - SKU and barcode uniqueness is tenant-scoped.
 - Published price versions are immutable and effective periods cannot overlap.
 - Fulfilled quantity cannot exceed confirmed quantity.
+- One fulfillment cannot contain duplicate order-item lines; fulfillment and amendment item links are unique within their parent.
+- Only one requested amendment may be pending per order.
+- All fulfillment and amendment tables use forced tenant row-level security in addition to tenant/shop-scoped foreign keys and application authorization.
 - Returned quantity cannot exceed invoice quantity minus approved returns.
 - Allocations cannot exceed payment amount or permitted invoice balance.
 - Final document numbers are unique within sequence scope.

@@ -1,0 +1,82 @@
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }} <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></p> }
+@if (loading()) { <p class="ui-muted" aria-live="polite">Loading order…</p> }
+@if (order(); as current) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ current.orderNumber }} · {{ current.customerName }}</p>
+      <h1>Order details</h1>
+      <p><span class="ui-badge">{{ statusLabel(current.status) }}</span> · {{ current.fulfillmentType }} · {{ current.createdAt | date: 'medium' }}</p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/orders">Back to orders</a>
+      @if (current.isBulkOrder) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders/bulk', current.orderId]">Bulk fulfillment</a> }
+      <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders', current.orderId, 'history']">Status history</a>
+      @if (!current.isBulkOrder && current.status === 'draft' && current.pricesLockedAt === null && can(permissions.update)) {
+        <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders', current.orderId, 'edit']">Edit draft</a>
+      }
+    </div>
+  </header>
+
+  <section class="ui-card">
+    <h2>Items and tax snapshot</h2>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>SKU / variant / packaging</th><th>Qty</th><th>Unit price</th><th>Discount</th><th>Taxable</th><th>GST</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Line total</th></tr></thead>
+        <tbody>
+          @for (item of current.items; track item.orderItemId) {
+            <tr>
+              <td>{{ item.productName }} · {{ item.variant || 'Standard' }} · {{ item.packaging || item.skuCode }}<div class="ui-muted">{{ item.skuCode }} · {{ item.pricingSource }}</div></td>
+              <td data-label="Qty">{{ item.quantity }} {{ item.unit }}</td>
+              <td data-label="Unit price">{{ item.unitPrice | number: '1.2-2' }}</td>
+              <td data-label="Discount">{{ item.discountAmount | number: '1.2-2' }} @if (item.manualDiscountPercent) { ({{ item.manualDiscountPercent }}%) }</td>
+              <td data-label="Taxable">{{ item.taxableAmount | number: '1.2-2' }}</td>
+              <td data-label="GST">{{ item.gstRate }}%</td>
+              <td data-label="CGST">{{ item.cgstAmount | number: '1.2-2' }}</td>
+              <td data-label="SGST">{{ item.sgstAmount | number: '1.2-2' }}</td>
+              <td data-label="IGST">{{ item.igstAmount | number: '1.2-2' }}</td>
+              <td data-label="Line total">{{ item.finalLineAmount | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <dl class="ui-dl">
+      <div><dt>Subtotal</dt><dd>{{ current.subtotal | number: '1.2-2' }}</dd></div>
+      <div><dt>Discounts</dt><dd>{{ current.discountAmount | number: '1.2-2' }}</dd></div>
+      <div><dt>Taxable amount</dt><dd>{{ current.taxableAmount | number: '1.2-2' }}</dd></div>
+      <div><dt>CGST / SGST / IGST</dt><dd>{{ current.cgstAmount | number: '1.2-2' }} / {{ current.sgstAmount | number: '1.2-2' }} / {{ current.igstAmount | number: '1.2-2' }}</dd></div>
+      <div><dt>Total tax</dt><dd>{{ current.taxAmount | number: '1.2-2' }}</dd></div>
+      <div><dt>Grand total</dt><dd><strong>{{ current.grandTotal | number: '1.2-2' }}</strong></dd></div>
+      <div><dt>Payment status</dt><dd>{{ statusLabel(current.paymentStatus) }}</dd></div>
+      <div><dt>Price lock</dt><dd>{{ current.pricesLockedAt ? (current.pricesLockedAt | date: 'medium') : 'Not locked yet' }}</dd></div>
+    </dl>
+  </section>
+
+  <app-order-invoices-panel [orderId]="current.orderId" [version]="current" />
+
+  @if (current.deliveryAddress) {
+    <section class="ui-card"><h2>Delivery</h2>
+      <p>{{ current.deliveryAddress.addressLine1 }} {{ current.deliveryAddress.addressLine2 }} · {{ current.deliveryAddress.city }}, {{ current.deliveryAddress.state }} {{ current.deliveryAddress.pinCode }}</p>
+    </section>
+  }
+  @if (current.notes.length) {
+    <section class="ui-card"><h2>Notes</h2>@for (entry of current.notes; track entry.orderNoteId) { <p>{{ entry.note }} <span class="ui-muted">· {{ entry.createdAt | date: 'short' }}</span></p> }</section>
+  }
+
+  <section class="ui-card">
+    <h2>Order actions</h2>
+    <label class="ui-field">Remark / cancellation reason<textarea [formControl]="note"></textarea></label>
+    <div class="ui-actions">
+      @if (current.status === 'draft' && can(permissions.update)) { <button class="ui-btn" type="button" [disabled]="busy()" (click)="submit()">Submit for confirmation</button> }
+      @if (current.status === 'pending_confirmation' && can(permissions.confirm)) {
+        <button class="ui-btn" type="button" [disabled]="busy()" (click)="confirm()">Confirm order</button>
+        <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="reject()">Reject order</button>
+      }
+      @if (!current.isBulkOrder && current.status === 'confirmed' && can(permissions.update)) { <button class="ui-btn" type="button" [disabled]="busy()" (click)="changeStatus('processing')">Start processing</button> }
+      @if (!current.isBulkOrder && current.status === 'processing' && current.fulfillmentType === 'collection' && can(permissions.update)) { <button class="ui-btn" type="button" [disabled]="busy()" (click)="changeStatus('ready_for_collection')">Ready for collection</button> }
+      @if (!current.isBulkOrder && current.status === 'processing' && current.fulfillmentType === 'delivery' && can(permissions.update)) { <button class="ui-btn" type="button" [disabled]="busy()" (click)="changeStatus('completed')">Complete order</button> }
+      @if (!current.isBulkOrder && current.status === 'ready_for_collection' && can(permissions.update)) { <button class="ui-btn" type="button" [disabled]="busy()" (click)="changeStatus('completed')">Complete collection</button> }
+      @if (cancellable() && can(permissions.cancel)) { <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="cancel()">Cancel order</button> }
+    </div>
+  </section>
+}

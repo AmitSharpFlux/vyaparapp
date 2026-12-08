@@ -221,13 +221,15 @@ public sealed class CustomerManagementApiTests(ApiTestFixture fixture)
         await fixture.AddMemberAsync(owner.TenantId, sales.UserId, "sales_staff");
         await fixture.AddMemberAsync(owner.TenantId, manager.UserId, "shop_manager");
 
-        foreach (var user in new[] { cashier, inventory })
-        {
-            using var c = fixture.Client(fixture.Token(user, owner.TenantId, owner.ShopId));
-            Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync("/api/v1/customers")).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await c.GetAsync($"/api/v1/customers/{id}")).StatusCode);
-            Assert.Equal(HttpStatusCode.Forbidden, (await c.PostAsJsonAsync("/api/v1/customers", Customer("X", "9844444444"))).StatusCode);
-        }
+        using var cashierClient = fixture.Client(fixture.Token(cashier, owner.TenantId, owner.ShopId));
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync("/api/v1/customers")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync($"/api/v1/customers/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.PostAsJsonAsync("/api/v1/customers", Customer("X", "9844444444"))).StatusCode);
+
+        using var inventoryClient = fixture.Client(fixture.Token(inventory, owner.TenantId, owner.ShopId));
+        Assert.Equal(HttpStatusCode.Forbidden, (await inventoryClient.GetAsync("/api/v1/customers")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await inventoryClient.GetAsync($"/api/v1/customers/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await inventoryClient.PostAsJsonAsync("/api/v1/customers", Customer("Y", "9844444445"))).StatusCode);
 
         using var salesClient = fixture.Client(fixture.Token(sales, owner.TenantId, owner.ShopId));
         Assert.Equal(HttpStatusCode.Created, (await salesClient.PostAsJsonAsync("/api/v1/customers", Customer("Sales Made", "9855555555"))).StatusCode);

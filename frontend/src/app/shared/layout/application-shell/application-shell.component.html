@@ -20,6 +20,37 @@
           Customers
         </a>
       }
+      @if (canViewOrders()) {
+        <a routerLink="/orders" routerLinkActive="active" (click)="closeMobileNavigation()">
+          <span class="navigation-icon" aria-hidden="true">▣</span>
+          Orders
+        </a>
+      }
+      @if (canViewInvoices() || canViewPayments() || canViewReturns()) {
+        <p class="navigation-label">Billing</p>
+      }
+      @if (canViewInvoices()) {
+        <a routerLink="/invoices" routerLinkActive="active" (click)="closeMobileNavigation()">
+          <span class="navigation-icon" aria-hidden="true">₹</span>
+          Invoices
+        </a>
+        <a routerLink="/payments/outstanding" routerLinkActive="active" (click)="closeMobileNavigation()">
+          <span class="navigation-icon" aria-hidden="true">⏱</span>
+          Outstanding
+        </a>
+      }
+      @if (canViewPayments()) {
+        <a routerLink="/payments" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileNavigation()">
+          <span class="navigation-icon" aria-hidden="true">✓</span>
+          Payments
+        </a>
+      }
+      @if (canViewReturns()) {
+        <a routerLink="/returns" routerLinkActive="active" (click)="closeMobileNavigation()">
+          <span class="navigation-icon" aria-hidden="true">↩</span>
+          Returns
+        </a>
+      }
       @if (canViewProducts()) {
         <p class="navigation-label">Catalogue</p>
         <a routerLink="/products" routerLinkActive="active" (click)="closeMobileNavigation()">

@@ -62,19 +62,10 @@
 
     <section class="ui-card" formGroupName="billing">
       <h2>Billing</h2>
-      <p>Invoice numbering and printed details.</p>
+      <p>Printed invoice details and default payment terms.
+        Invoice numbers (prefix, sequence, financial-year suffix) are configured in
+        <a routerLink="/invoices/numbering">invoice numbering</a>.</p>
       <div class="ui-form-grid">
-        <label class="ui-field" [class.ui-invalid]="error$('billing.invoicePrefix', 'Invoice prefix')">
-          Invoice prefix
-          <input formControlName="invoicePrefix" maxlength="20" placeholder="INV-" style="text-transform: uppercase" />
-          @if (error$('billing.invoicePrefix', 'Invoice prefix'); as message) { <small class="ui-error">{{ message }}</small> }
-        </label>
-        <label class="ui-field" [class.ui-invalid]="error$('billing.nextInvoiceNumber', 'Next invoice number')">
-          Next invoice number
-          <input formControlName="nextInvoiceNumber" type="number" min="1" />
-          @if (error$('billing.nextInvoiceNumber', 'Next invoice number'); as message) { <small class="ui-error">{{ message }}</small> }
-          @else { <small>Preview: {{ form.controls.billing.controls.invoicePrefix.value.toUpperCase() }}{{ form.controls.billing.controls.nextInvoiceNumber.value }}</small> }
-        </label>
         <label class="ui-field" [class.ui-invalid]="error$('billing.defaultPaymentTermsDays', 'Payment terms')">
           Default payment terms (days)
           <input formControlName="defaultPaymentTermsDays" type="number" min="0" max="365" />
@@ -85,6 +76,17 @@
           Invoice footer text
           <textarea formControlName="invoiceFooterText" maxlength="500" placeholder="Thank you for shopping with us!"></textarea>
           @if (error$('billing.invoiceFooterText', 'Footer text'); as message) { <small class="ui-error">{{ message }}</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error$('billing.invoiceTermsText', 'Terms and conditions')">
+          Terms and conditions
+          <textarea formControlName="invoiceTermsText" maxlength="2000" placeholder="Goods once sold will not be taken back."></textarea>
+          @if (error$('billing.invoiceTermsText', 'Terms and conditions'); as message) { <small class="ui-error">{{ message }}</small> }
+          @else { <small>Printed on every new invoice. Issued invoices keep the text they were issued with.</small> }
+        </label>
+        <label class="ui-field ui-span-all" [class.ui-invalid]="error$('billing.invoicePaymentInstructions', 'Payment instructions')">
+          Payment instructions
+          <textarea formControlName="invoicePaymentInstructions" maxlength="1000" placeholder="UPI: shop@upi · Bank: … A/c … IFSC …"></textarea>
+          @if (error$('billing.invoicePaymentInstructions', 'Payment instructions'); as message) { <small class="ui-error">{{ message }}</small> }
         </label>
         <label class="ui-check ui-span-all"><input type="checkbox" formControlName="showLogoOnInvoice" /> Show shop logo on invoices</label>
       </div>
@@ -122,6 +124,11 @@
           <select formControlName="priceLockMode">
             @for (option of reference.priceLockModes; track option.code) { <option [value]="option.code">{{ option.label }}</option> }
           </select>
+        </label>
+        <label class="ui-field">
+          Order number prefix
+          <input formControlName="orderNumberPrefix" maxlength="20" placeholder="ORD-" style="text-transform: uppercase" />
+          <small>Sequential numbers are generated safely per shop.</small>
         </label>
         <div class="checks">
           <label class="ui-check"><input type="checkbox" formControlName="requireOwnerConfirmation" /> Require owner confirmation before an order is confirmed</label>

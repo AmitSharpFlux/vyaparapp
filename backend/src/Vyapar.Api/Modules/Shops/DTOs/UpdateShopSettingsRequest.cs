@@ -24,11 +24,10 @@ public sealed class GeneralSettingsDto
 
 public sealed class BillingSettingsDto
 {
-    [MaxLength(20), RegularExpression("^[A-Za-z0-9/_-]*$", ErrorMessage = "Invoice prefix may contain letters, digits, '/', '_' and '-' only.")]
-    public string? InvoicePrefix { get; init; }
-
-    [Range(1, 999_999_999_999)] public long NextInvoiceNumber { get; init; } = 1;
+    // Invoice numbering (prefix, sequence, financial-year suffix) is managed by /api/v1/invoice-numbering.
     [MaxLength(500)] public string? InvoiceFooterText { get; init; }
+    [MaxLength(2000)] public string? InvoiceTermsText { get; init; }
+    [MaxLength(1000)] public string? InvoicePaymentInstructions { get; init; }
     public bool ShowLogoOnInvoice { get; init; } = true;
 
     /// <summary>Days until payment is due. 0 means due on receipt.</summary>
@@ -47,6 +46,8 @@ public sealed class TaxSettingsDto
 public sealed class OrderSettingsDto
 {
     [Required, MaxLength(30)] public string PriceLockMode { get; init; } = string.Empty;
+    [Required, MaxLength(20), RegularExpression("^[A-Za-z0-9/_-]+$")]
+    public string OrderNumberPrefix { get; init; } = "ORD-";
     public bool RequireOwnerConfirmation { get; init; } = true;
     public bool AllowPartialFulfillment { get; init; } = true;
 }

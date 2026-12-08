@@ -1,0 +1,111 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Billing settings</p>
+    <h1>Invoice numbering</h1>
+    <p>Prefix, running number and financial-year suffix, for example INV-1000-26. Numbers are never reused.</p>
+  </div>
+  <div class="ui-actions"><a class="ui-btn ui-btn-secondary" routerLink="/invoices">Back to invoices</a></div>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+
+@if (numbering(); as current) {
+  <dl class="ui-figures" aria-label="Current numbering">
+    <div><dt>Next invoice number</dt><dd>{{ current.nextInvoiceNumber }}</dd></div>
+    <div><dt>Financial year</dt><dd>{{ current.currentFinancialYear }}</dd></div>
+    <div><dt>Last issued in period</dt><dd>{{ current.lastIssuedNumber ?? '—' }}</dd></div>
+  </dl>
+
+  <form class="ui-card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>Format</h2>
+    <div class="ui-form-grid">
+      <label class="ui-field" [class.ui-invalid]="form.controls.prefix.invalid">
+        Prefix
+        <input formControlName="prefix" maxlength="20" placeholder="INV-" style="text-transform: uppercase" />
+        <small>Letters, digits, '/', '_' and '-'.</small>
+      </label>
+      <label class="ui-field" [class.ui-invalid]="form.controls.minimumDigits.invalid">
+        Minimum digits
+        <input formControlName="minimumDigits" type="number" min="0" max="10" />
+        <small>0 = no padding; 5 gives 00042.</small>
+      </label>
+      <label class="ui-field">Suffix
+        <select formControlName="suffixMode">
+          <option value="fy_start_yy">Financial-year start (26)</option>
+          <option value="fy_end_yy">Financial-year end (27)</option>
+          <option value="fy_full">Full financial year (2026-27)</option>
+          <option value="custom">Custom text</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+      @if (form.controls.suffixMode.value === 'custom') {
+        <label class="ui-field" [class.ui-invalid]="form.controls.customSuffix.invalid">Custom suffix<input formControlName="customSuffix" maxlength="20" style="text-transform: uppercase" /></label>
+      }
+      <label class="ui-field">Separator before suffix
+        <select formControlName="suffixSeparator">
+          <option value="-">-</option><option value="/">/</option><option value="_">_</option><option value="">(none)</option>
+        </select>
+      </label>
+      <label class="ui-field">Financial year starts in
+        <select formControlName="financialYearStartMonth">
+          @for (month of months; track month; let i = $index) { <option [value]="i + 1">{{ month }}</option> }
+        </select>
+      </label>
+      <label class="ui-field" [class.ui-invalid]="form.controls.startingNumber.invalid">
+        First number of a new sequence
+        <input formControlName="startingNumber" type="number" min="1" />
+      </label>
+      <label class="ui-check ui-span-all"><input type="checkbox" formControlName="resetEveryFinancialYear" /> Restart numbering every financial year</label>
+      @if (yearlyResetWithoutYear()) {
+        <p class="ui-alert ui-span-all" role="status">Numbers that restart every year need a financial-year suffix, otherwise the same number would repeat.</p>
+      }
+      <label class="ui-field ui-span-all" [class.ui-invalid]="form.controls.reason.invalid && form.controls.reason.touched">
+        Reason for the change (required)
+        <input formControlName="reason" maxlength="500" placeholder="New financial year format agreed with accountant" />
+      </label>
+    </div>
+    <p>Preview of the next number: <strong>{{ preview() }}</strong></p>
+    @if (canManage()) {
+      <div class="ui-actions"><button class="ui-btn" type="submit" [disabled]="busy() || yearlyResetWithoutYear()">Save format</button></div>
+    } @else {
+      <p class="ui-muted">You can view the numbering but not change it.</p>
+    }
+  </form>
+
+  @if (canManage()) {
+    <form class="ui-card" [formGroup]="resetForm" (ngSubmit)="reset()" novalidate>
+      <h2>Move the sequence</h2>
+      <p>Continue from a paper billing book or another system. The next number must be higher than every number already issued in {{ current.currentPeriodKey === 'all' ? 'the sequence' : current.currentFinancialYear }}.</p>
+      <div class="ui-form-grid">
+        <label class="ui-field" [class.ui-invalid]="resetForm.controls.nextNumber.invalid">Next number<input formControlName="nextNumber" type="number" min="1" /></label>
+        <label class="ui-field" [class.ui-invalid]="resetForm.controls.reason.invalid && resetForm.controls.reason.touched">Reason (required)<input formControlName="reason" maxlength="500" /></label>
+      </div>
+      <div class="ui-actions"><button class="ui-btn ui-btn-secondary" type="submit" [disabled]="busy()">Set next number</button></div>
+    </form>
+  }
+
+  <section class="ui-card">
+    <h2>Change log</h2>
+    @if (current.audit.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>When</th><th>Change</th><th>Period</th><th>By</th><th>Reason</th></tr></thead>
+        <tbody>
+          @for (entry of current.audit; track entry.invoiceNumberingAuditId) {
+            <tr>
+              <td>{{ entry.changedAt | date: 'medium' }}</td>
+              <td data-label="Change">{{ actionLabel(entry.action) }}</td>
+              <td data-label="Period">{{ entry.periodKey || '—' }}</td>
+              <td data-label="By">{{ entry.changedByName || '—' }}</td>
+              <td data-label="Reason">{{ entry.reason }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="ui-muted">No changes yet.</p>
+    }
+  </section>
+} @else if (!error()) {
+  <p class="ui-muted" aria-live="polite">Loading numbering…</p>
+}

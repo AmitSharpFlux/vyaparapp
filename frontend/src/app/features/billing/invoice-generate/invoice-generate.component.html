@@ -1,0 +1,135 @@
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+@if (loading()) { <p class="ui-muted" aria-live="polite">Loading order…</p> }
+
+@if (preview(); as order) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">{{ order.orderNumber }} · {{ order.customerName }}</p>
+      <h1>Generate invoice</h1>
+      <p>{{ order.isBulkOrder ? 'Bulk orders are invoiced for recorded fulfilled quantities. Each quantity is billed once.' : 'The whole order is invoiced at its confirmed prices and GST.' }}</p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" [routerLink]="order.isBulkOrder ? ['/orders/bulk', order.orderId] : ['/orders', order.orderId]">Back to order</a>
+    </div>
+  </header>
+
+  @if (order.invoices.length) {
+    <section class="ui-card">
+      <h2>Existing invoices</h2>
+      <ul>
+        @for (invoice of order.invoices; track invoice.invoiceId) {
+          <li><a [routerLink]="['/invoices', invoice.invoiceId]">{{ invoice.invoiceNumber }}</a> · {{ invoice.invoiceDate | date: 'mediumDate' }} · ₹{{ invoice.grandTotal | number: '1.2-2' }} · {{ statusLabel(invoice.paymentStatus) }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (!order.canInvoice) {
+    <p class="ui-alert" role="status">{{ order.blockedReason || 'This order cannot be invoiced right now.' }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="ui-card">
+        <h2>{{ order.isBulkOrder ? 'Fulfilled quantities to bill' : 'Items' }}</h2>
+        @if (order.isBulkOrder) {
+          @for (group of groups(); track group.fulfillmentId) {
+            <fieldset class="ui-card">
+              <legend>
+                <label class="ui-check">
+                  <input type="checkbox" [checked]="selected().has(group.fulfillmentId)" (change)="toggle(group.fulfillmentId, $any($event.target).checked)" />
+                  Fulfillment {{ group.fulfillmentNumber ?? '' }} @if (group.fulfilledDate) { · {{ group.fulfilledDate | date: 'mediumDate' }} } · ₹{{ group.total | number: '1.2-2' }}
+                </label>
+              </legend>
+              <table class="ui-table ui-table-stack">
+                <thead><tr><th>Item</th><th class="ui-num">Ordered</th><th class="ui-num">Already invoiced</th><th class="ui-num">To bill</th><th class="ui-num">Rate</th><th class="ui-num">GST</th><th class="ui-num">Amount</th></tr></thead>
+                <tbody>
+                  @for (line of group.lines; track line.orderItemId) {
+                    <tr>
+                      <td>{{ line.productName }}<div class="ui-muted">{{ line.skuCode }}</div></td>
+                      <td data-label="Ordered" class="ui-num">{{ line.orderedQuantity }} {{ line.unit }}</td>
+                      <td data-label="Already invoiced" class="ui-num">{{ line.invoicedQuantity }}</td>
+                      <td data-label="To bill" class="ui-num"><strong>{{ line.quantity }}</strong></td>
+                      <td data-label="Rate" class="ui-num">{{ line.unitPrice | number: '1.2-2' }}</td>
+                      <td data-label="GST" class="ui-num">{{ line.gstRate }}%</td>
+                      <td data-label="Amount" class="ui-num">{{ line.finalLineAmount | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </fieldset>
+          }
+        } @else {
+          <table class="ui-table ui-table-stack">
+            <thead><tr><th>Item</th><th class="ui-num">Qty</th><th class="ui-num">Rate</th><th class="ui-num">Discount</th><th class="ui-num">Taxable</th><th class="ui-num">GST</th><th class="ui-num">Amount</th></tr></thead>
+            <tbody>
+              @for (line of order.lines; track line.orderItemId) {
+                <tr>
+                  <td>{{ line.productName }}<div class="ui-muted">{{ line.skuCode }}</div></td>
+                  <td data-label="Qty" class="ui-num">{{ line.quantity }} {{ line.unit }}</td>
+                  <td data-label="Rate" class="ui-num">{{ line.unitPrice | number: '1.2-2' }}</td>
+                  <td data-label="Discount" class="ui-num">{{ line.discountAmount | number: '1.2-2' }}</td>
+                  <td data-label="Taxable" class="ui-num">{{ line.taxableAmount | number: '1.2-2' }}</td>
+                  <td data-label="GST" class="ui-num">{{ line.gstRate }}%</td>
+                  <td data-label="Amount" class="ui-num">{{ line.finalLineAmount | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        <p class="ui-muted">Prices, discounts and GST are copied from the confirmed order and cannot be changed on the invoice.</p>
+      </section>
+
+      <section class="ui-card">
+        <h2>Invoice details</h2>
+        <div class="ui-form-grid">
+          <label class="ui-field">Invoice date<input formControlName="invoiceDate" type="date" [max]="today" /></label>
+          <label class="ui-field" [class.ui-invalid]="form.controls.paymentTermsDays.invalid">
+            Payment terms (days)
+            <input formControlName="paymentTermsDays" type="number" min="0" max="365" />
+            <small>0 means due on receipt. Defaults to the customer's credit terms or the shop default.</small>
+          </label>
+          <label class="ui-field">Terms label (optional)<input formControlName="paymentTerms" maxlength="200" placeholder="Net 15 days" /></label>
+          <label class="ui-field ui-span-all">Notes<textarea formControlName="notes" maxlength="2000"></textarea></label>
+          <label class="ui-field ui-span-all">Terms and conditions<textarea formControlName="termsAndConditions" maxlength="2000"></textarea></label>
+        </div>
+      </section>
+
+      <section class="ui-card">
+        <h2>Adjustments</h2>
+        <p class="ui-muted">Added after tax, for example a delivery charge. Each is printed as its own line.</p>
+        <div formArrayName="adjustments">
+          @for (group of adjustments.controls; track group; let i = $index) {
+            <div class="ui-toolbar" [formGroupName]="i">
+              <label class="ui-field">Type
+                <select formControlName="adjustmentType">
+                  <option value="charge">Charge (+)</option>
+                  @if (canDiscount()) { <option value="discount">Discount (−)</option> }
+                </select>
+              </label>
+              <label class="ui-field" [class.ui-invalid]="group.controls.description.invalid && group.controls.description.touched">Description<input formControlName="description" maxlength="200" /></label>
+              <label class="ui-field" [class.ui-invalid]="group.controls.amount.invalid && group.controls.amount.touched">Amount (₹)<input formControlName="amount" type="number" min="0.01" step="0.01" /></label>
+              <button class="ui-btn ui-btn-secondary" type="button" (click)="removeAdjustment(i)">Remove</button>
+            </div>
+          }
+        </div>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="adjustments.length >= 10" (click)="addAdjustment('charge')">+ Charge</button>
+          @if (canDiscount()) { <button class="ui-btn ui-btn-secondary" type="button" [disabled]="adjustments.length >= 10" (click)="addAdjustment('discount')">+ Discount</button> }
+        </div>
+        <label class="ui-check"><input type="checkbox" formControlName="roundOff" /> Round the total to the nearest rupee</label>
+      </section>
+
+      <section class="ui-card">
+        <dl class="ui-figures" aria-label="Invoice estimate">
+          <div><dt>Taxable</dt><dd>₹{{ estimate().taxable | number: '1.2-2' }}</dd></div>
+          <div><dt>GST</dt><dd>₹{{ estimate().tax | number: '1.2-2' }}</dd></div>
+          @if (estimate().roundOff !== 0) { <div><dt>Round off</dt><dd>{{ estimate().roundOff | number: '1.2-2' }}</dd></div> }
+          <div><dt>Invoice total</dt><dd>₹{{ estimate().total | number: '1.2-2' }}</dd></div>
+        </dl>
+        <div class="ui-actions">
+          <button class="ui-btn" type="submit" [disabled]="busy() || !billedLines().length">{{ busy() ? 'Issuing…' : 'Issue invoice' }}</button>
+        </div>
+        <p class="ui-muted">Issuing assigns the next invoice number. Issued invoices cannot be edited; cancel and re-issue to correct one.</p>
+      </section>
+    </form>
+  }
+}

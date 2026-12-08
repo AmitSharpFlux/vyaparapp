@@ -14,6 +14,8 @@ using Vyapar.Api.Modules.Customers;
 using Vyapar.Api.Modules.Products;
 using Vyapar.Api.Modules.Pricing;
 using Vyapar.Api.Modules.Gst;
+using Vyapar.Api.Modules.Orders;
+using Vyapar.Api.Modules.Billing;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Vyapar.Infrastructure.Configuration;
@@ -41,6 +43,25 @@ builder.Services.AddScoped<PermissionGuard>();builder.Services.AddScoped<ShopSer
 builder.Services.AddScoped<CustomerService>();builder.Services.AddScoped<CustomerDuplicateDetector>();builder.Services.AddScoped<CustomerAddressService>();builder.Services.AddScoped<CustomerCreditService>();builder.Services.AddScoped<CustomerImportService>();
 builder.Services.AddScoped<ProductCategoryService>();builder.Services.AddScoped<ProductAttributeService>();builder.Services.AddScoped<ProductService>();builder.Services.AddScoped<ProductImageService>();builder.Services.AddScoped<UnitConversionService>();builder.Services.AddScoped<UnitService>();builder.Services.AddScoped<ProductVariantService>();builder.Services.AddScoped<ProductPackagingService>();builder.Services.AddScoped<ProductSkuService>();builder.Services.AddScoped<ProductSelectionService>();builder.Services.AddSingleton(TimeProvider.System);builder.Services.AddScoped<PricingContext>();builder.Services.AddScoped<PriceListService>();builder.Services.AddScoped<PriceListItemService>();builder.Services.AddScoped<PriceHistoryService>();builder.Services.AddScoped<BulkPriceUpdateService>();builder.Services.AddScoped<PriceImportService>();builder.Services.AddScoped<PricingEngineService>();builder.Services.AddScoped<CustomerPricingSupport>();builder.Services.AddScoped<CustomerPricingService>();builder.Services.AddScoped<CustomerTypePricingService>();builder.Services.AddScoped<CustomerPriceListAssignmentService>();builder.Services.AddScoped<CustomerPricingHistoryService>();
 builder.Services.AddScoped<GstCalculationService>();
+builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<BulkOrderService>();
+builder.Services.AddScoped<OrderFulfillmentService>();
+builder.Services.AddScoped<BulkOrderAmendmentService>();
+builder.Services.AddScoped<BillingSupport>();
+builder.Services.AddScoped<InvoiceNumberingService>();
+builder.Services.AddScoped<InvoiceService>();
+builder.Services.AddScoped<InvoicePdfService>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.CustomerCreditLedger>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.ReturnSupport>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.SalesReturnService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.SalesReturnApprovalService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.SalesReturnResolutionService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.CreditNoteService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.CustomerCreditService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Returns.RefundService>();
+builder.Services.AddScoped<PaymentMethodService>();
+builder.Services.AddScoped<ReceivablesService>();
 builder.Services.AddOptions<ProductCatalogueOptions>().Bind(builder.Configuration.GetSection(ProductCatalogueOptions.SectionName)).Validate(x=>x.ProductCodeDigits is >= 4 and <= 12 && x.MaxCategoryDepth is >= 1 and <= 10 && x.MaxImageBytes is > 0 and <= 3*1024*1024 && x.MaxValuesPerAttribute is > 0 and <= 1000 && x.MaxSkusPerBulkRequest is > 0 and <= 500 && x.MaxSkuMatches is > 0 and <= 200 && !string.IsNullOrWhiteSpace(x.ProductCodePrefix),"Invalid ProductCatalogue options").ValidateOnStart();
 builder.Services.AddOptions<CustomerOptions>().Bind(builder.Configuration.GetSection(CustomerOptions.SectionName)).Validate(x=>x.CodeDigits is >= 4 and <= 12 && x.MaxImportRows is > 0 and <= 20000 && x.MaxImportFileBytes is > 0 and <= 5*1024*1024,"Invalid Customers options").ValidateOnStart();
 builder.Services.AddOptions<ShopDefaultsOptions>().Bind(builder.Configuration.GetSection(ShopDefaultsOptions.SectionName)).Validate(x=>x.MaxLogoBytes is > 0 and <= 2*1024*1024,"ShopDefaults:MaxLogoBytes must be between 1 byte and 2 MB").ValidateOnStart();
@@ -90,6 +111,17 @@ if(fileStorage.Provider=="Local")
 {
     Directory.CreateDirectory(fileStorage.LocalRootPath);
     var publicPath=new Uri(new Uri("http://placeholder"),fileStorage.PublicBaseUrl).AbsolutePath.TrimEnd('/');
+    // Confidential documents (invoice PDFs) live under the private prefix and are only served by authorized API endpoints.
+    var privatePath=publicPath+"/"+Vyapar.Application.Storage.IFileStorageService.PrivatePrefix.TrimEnd('/');
+    app.Use(async (context,next)=>
+    {
+        if(context.Request.Path.StartsWithSegments(privatePath,StringComparison.OrdinalIgnoreCase))
+        {
+            context.Response.StatusCode=StatusCodes.Status404NotFound;
+            return;
+        }
+        await next();
+    });
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider=new PhysicalFileProvider(fileStorage.LocalRootPath),

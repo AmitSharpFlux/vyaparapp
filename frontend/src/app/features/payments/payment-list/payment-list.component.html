@@ -1,0 +1,69 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Billing</p>
+    <h1>Payment history</h1>
+    <p>Every receipt, how it was applied to invoices, and any amount kept as a customer advance.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/payments/outstanding">Outstanding report</a>
+    <a class="ui-btn ui-btn-secondary" routerLink="/payments/customers">Customer balances</a>
+    @if (can(permissions.paymentMethodsManage)) { <a class="ui-btn ui-btn-secondary" routerLink="/payments/methods">Payment methods</a> }
+    @if (can(permissions.paymentsRecord)) { <a class="ui-btn" routerLink="/payments/new">+ Record payment</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <form [formGroup]="form" (ngSubmit)="applyFilters()" class="ui-toolbar">
+    <label class="ui-field">Customer<input formControlName="customer" placeholder="Name, code or mobile" /></label>
+    <label class="ui-field">Method
+      <select formControlName="paymentMethodId">
+        <option value="">All methods</option>
+        @for (method of methods(); track method.paymentMethodId) { <option [value]="method.paymentMethodId">{{ method.methodName }}</option> }
+      </select>
+    </label>
+    <label class="ui-field">Status
+      <select formControlName="status"><option value="">All</option><option value="recorded">Recorded</option><option value="reversed">Reversed</option></select>
+    </label>
+    <label class="ui-field">From<input formControlName="fromDate" type="date" /></label>
+    <label class="ui-field">To<input formControlName="toDate" type="date" /></label>
+    <label class="ui-check"><input type="checkbox" formControlName="hasUnallocated" /> With unallocated advance</label>
+    <button class="ui-btn ui-btn-secondary" type="submit">Apply filters</button>
+  </form>
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">Payments could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></p>
+  } @else if (page(); as result) {
+    @if (result.items.length) {
+      <p>Total received (recorded payments in this view): <strong>₹{{ result.totalAmount | number: '1.2-2' }}</strong></p>
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead><tr><th>Payment</th><th>Date</th><th>Customer</th><th>Method</th><th>Reference</th><th class="ui-num">Amount</th><th class="ui-num">Applied</th><th class="ui-num">Advance</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (payment of result.items; track payment.paymentId) {
+            <tr>
+              <td><a [routerLink]="['/payments', payment.paymentId]">{{ payment.paymentNumber }}</a></td>
+              <td data-label="Date">{{ payment.paymentDate | date: 'mediumDate' }}</td>
+              <td data-label="Customer"><a [routerLink]="['/payments/customers', payment.customerId]">{{ payment.customerName }}</a></td>
+              <td data-label="Method">{{ payment.methodName }}</td>
+              <td data-label="Reference">{{ payment.referenceNumber || '—' }}</td>
+              <td data-label="Amount" class="ui-num">{{ payment.amount | number: '1.2-2' }}</td>
+              <td data-label="Applied" class="ui-num">{{ payment.allocatedAmount | number: '1.2-2' }}</td>
+              <td data-label="Advance" class="ui-num">{{ payment.unallocatedAmount | number: '1.2-2' }}</td>
+              <td data-label="Status"><span [class]="payment.status === 'reversed' ? 'ui-badge ui-badge-muted' : 'ui-badge'">{{ payment.status }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} payment{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="setPage(result.page - 1)">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="setPage(result.page + 1)">Next</button>
+        </div>
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>No payments found.</strong>Record a payment from an invoice or from here.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading payments…</p>
+  }
+</section>

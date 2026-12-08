@@ -58,6 +58,45 @@ public static class PermissionCodes
 
     /// <summary>Apply a one-time price override to a single transaction (never to stored prices).</summary>
     public const string PricingOverride = "pricing.override";
+
+    public const string OrdersView = "orders.view";
+    public const string OrdersCreate = "orders.create";
+    public const string OrdersUpdate = "orders.update";
+    public const string OrdersConfirm = "orders.confirm";
+    public const string OrdersCancel = "orders.cancel";
+
+    public const string InvoicesView = "invoices.view";
+    public const string InvoicesCreate = "invoices.create";
+
+    /// <summary>Cancel an issued invoice (with a reason). Payments must be reversed first.</summary>
+    public const string InvoicesCancel = "invoices.cancel";
+
+    /// <summary>Change invoice numbering (prefix, suffix, financial year) and manually reset the sequence.</summary>
+    public const string InvoiceNumberingManage = "invoices.numbering.manage";
+
+    public const string PaymentsView = "payments.view";
+    public const string PaymentsRecord = "payments.record";
+
+    /// <summary>Reverse a payment or one of its allocations (with a reason).</summary>
+    public const string PaymentsReverse = "payments.reverse";
+
+    public const string PaymentMethodsManage = "payment_methods.manage";
+
+    public const string ReturnsView = "returns.view";
+
+    /// <summary>Create, edit, submit and cancel sales returns, upload attachments and record stock disposition.</summary>
+    public const string ReturnsCreate = "returns.create";
+
+    /// <summary>Approve or reject a submitted return and set its GST treatment.</summary>
+    public const string ReturnsApprove = "returns.approve";
+
+    /// <summary>Settle an approved return: credit note, refund, customer credit, replacement and completion.</summary>
+    public const string ReturnsResolve = "returns.resolve";
+
+    public const string CustomerCreditView = "customer_credit.view";
+
+    /// <summary>Use a customer's credit balance to pay an invoice.</summary>
+    public const string CustomerCreditApply = "customer_credit.apply";
 }
 
 /// <summary>Fixed identifiers of seeded system roles.</summary>

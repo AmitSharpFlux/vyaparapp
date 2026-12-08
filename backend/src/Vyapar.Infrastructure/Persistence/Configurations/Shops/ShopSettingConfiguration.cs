@@ -24,11 +24,13 @@ public sealed class ShopSettingConfiguration : IEntityTypeConfiguration<ShopSett
         builder.Property(x => x.DateFormat).HasMaxLength(30);
         builder.Property(x => x.CurrencyCode).HasMaxLength(10);
         builder.Property(x => x.DefaultTaxMode).HasMaxLength(20);
-        builder.Property(x => x.InvoicePrefix).HasMaxLength(30);
+        builder.Property(x => x.InvoiceTermsText).HasMaxLength(2000);
+        builder.Property(x => x.InvoicePaymentInstructions).HasMaxLength(1000);
         builder.Property(x => x.InvoiceFooterText).HasMaxLength(500);
         builder.Property(x => x.ShowLogoOnInvoice).HasDefaultValue(true);
         builder.Property(x => x.DefaultPaymentTermsDays).HasDefaultValue(0);
         builder.Property(x => x.OrderPriceLockMode).HasMaxLength(30).IsRequired().HasDefaultValue(ShopReferenceData.PriceLockAtConfirmation);
+        builder.Property(x => x.OrderNumberPrefix).HasMaxLength(20).IsRequired().HasDefaultValue("ORD-");
         builder.Property(x => x.RequireOrderConfirmation).HasDefaultValue(true);
         builder.Property(x => x.AllowPartialFulfillment).HasDefaultValue(true);
         builder.Property(x => x.AllowNegativeStock).HasDefaultValue(false);

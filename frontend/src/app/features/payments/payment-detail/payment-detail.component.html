@@ -1,0 +1,116 @@
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+@if (notice(); as message) { <p class="ui-alert ui-alert-success" role="status">{{ message }}</p> }
+
+@if (payment(); as current) {
+  <header class="ui-page-heading">
+    <div>
+      <p class="ui-eyebrow">Payment · {{ current.methodName }}</p>
+      <h1>{{ current.paymentNumber }}</h1>
+      <p>
+        <span [class]="current.status === 'reversed' ? 'ui-badge ui-badge-muted' : 'ui-badge'">{{ current.status }}</span>
+        · <a [routerLink]="['/payments/customers', current.customerId]">{{ current.customerName }}</a>
+        · {{ current.paymentDate | date: 'mediumDate' }}
+      </p>
+    </div>
+    <div class="ui-actions">
+      <a class="ui-btn ui-btn-secondary" routerLink="/payments">Back to payments</a>
+      @if (current.status === 'recorded' && can(permissions.paymentsReverse)) {
+        <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="startReverse('payment')">Reverse payment</button>
+      }
+    </div>
+  </header>
+
+  @if (current.status === 'reversed') {
+    <p class="ui-alert" role="status">Reversed {{ current.reversedAt | date: 'medium' }} — {{ current.reversalReason }}</p>
+  }
+
+  <dl class="ui-figures" aria-label="Payment amounts">
+    <div><dt>Received</dt><dd>₹{{ current.amount | number: '1.2-2' }}</dd></div>
+    <div><dt>Applied to invoices</dt><dd>₹{{ current.allocatedAmount | number: '1.2-2' }}</dd></div>
+    <div [class.ui-figure-due]="current.unallocatedAmount > 0"><dt>Unallocated advance</dt><dd>₹{{ current.unallocatedAmount | number: '1.2-2' }}</dd></div>
+  </dl>
+
+  <section class="ui-card">
+    <h2>Details</h2>
+    <dl class="ui-dl">
+      <div><dt>Method</dt><dd>{{ current.methodName }}</dd></div>
+      <div><dt>Reference</dt><dd>{{ current.referenceNumber || '—' }}</dd></div>
+      <div><dt>Received by</dt><dd>{{ current.receivedByName || '—' }}</dd></div>
+      <div><dt>Recorded</dt><dd>{{ current.recordedAt | date: 'medium' }}</dd></div>
+      @if (current.notes) { <div><dt>Notes</dt><dd>{{ current.notes }}</dd></div> }
+    </dl>
+  </section>
+
+  <section class="ui-card">
+    <h2>Allocations</h2>
+    @if (current.allocations.length) {
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Invoice</th><th>When</th><th class="ui-num">Amount</th><th>State</th><th></th></tr></thead>
+        <tbody>
+          @for (allocation of current.allocations; track allocation.paymentAllocationId) {
+            <tr>
+              <td><a [routerLink]="['/invoices', allocation.invoiceId]">{{ allocation.invoiceNumber }}</a></td>
+              <td data-label="When">{{ allocation.createdAt | date: 'medium' }}</td>
+              <td data-label="Amount" class="ui-num">{{ allocation.amount | number: '1.2-2' }}</td>
+              <td data-label="State">
+                @if (allocation.reversesAllocationId) { <span class="ui-badge ui-badge-muted">Reversal</span> <span class="ui-muted">{{ allocation.reason }}</span> }
+                @else if (allocation.isReversed) { <span class="ui-badge ui-badge-muted">Reversed</span> }
+                @else { <span class="ui-badge">Applied</span> }
+              </td>
+              <td>
+                @if (current.status === 'recorded' && !allocation.reversesAllocationId && !allocation.isReversed && can(permissions.paymentsReverse)) {
+                  <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="startReverse(allocation)">Reverse</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="ui-muted">Not applied to any invoice yet.</p>
+    }
+  </section>
+
+  @if (reversing(); as target) {
+    <section class="ui-card" aria-labelledby="reverse-heading">
+      <h2 id="reverse-heading">{{ target === 'payment' ? 'Reverse the whole payment' : 'Reverse allocation to ' + target.invoiceNumber }}</h2>
+      <p>{{ target === 'payment'
+        ? 'Every allocation is reversed and the payment is marked reversed, for example for a bounced cheque. The record is kept.'
+        : 'The amount comes off the invoice and stays on this payment as an advance until applied again.' }}</p>
+      <label class="ui-field" [class.ui-invalid]="reason.invalid && reason.touched">Reason (required)<textarea [formControl]="reason" maxlength="1000"></textarea></label>
+      <div class="ui-actions">
+        <button class="ui-btn ui-btn-danger" type="button" [disabled]="busy()" (click)="confirmReverse()">Reverse</button>
+        <button class="ui-btn ui-btn-secondary" type="button" [disabled]="busy()" (click)="reversing.set(null)">Keep</button>
+      </div>
+    </section>
+  }
+
+  @if (canAllocate()) {
+    <form class="ui-card" [formGroup]="allocateForm" (ngSubmit)="allocate()" novalidate>
+      <h2>Apply advance to an invoice</h2>
+      @if (openInvoices().length) {
+        <div class="ui-form-grid">
+          <label class="ui-field" [class.ui-invalid]="allocateForm.controls.invoiceId.invalid && allocateForm.controls.invoiceId.touched">
+            Invoice
+            <select formControlName="invoiceId" (change)="selectInvoice(allocateForm.controls.invoiceId.value)">
+              <option value="" disabled>Choose an open invoice…</option>
+              @for (invoice of openInvoices(); track invoice.invoiceId) {
+                <option [value]="invoice.invoiceId">{{ invoice.invoiceNumber }} · due {{ invoice.dueDate | date: 'mediumDate' }} · ₹{{ invoice.outstandingAmount | number: '1.2-2' }} outstanding</option>
+              }
+            </select>
+          </label>
+          <label class="ui-field" [class.ui-invalid]="allocateForm.controls.amount.invalid && allocateForm.controls.amount.touched">
+            Amount (₹)
+            <input formControlName="amount" type="number" min="0.01" step="0.01" [max]="current.unallocatedAmount" />
+            <small>Up to ₹{{ current.unallocatedAmount | number: '1.2-2' }} available.</small>
+          </label>
+        </div>
+        <div class="ui-actions"><button class="ui-btn" type="submit" [disabled]="busy()">Apply</button></div>
+      } @else {
+        <p class="ui-muted">This customer has no open invoices. The advance stays on account.</p>
+      }
+    </form>
+  }
+} @else if (!error()) {
+  <p class="ui-muted" aria-live="polite">Loading payment…</p>
+}

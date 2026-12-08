@@ -33,7 +33,7 @@ public sealed class ShopManagementApiTests(ApiTestFixture fixture)
         var settings = await GetAsync(client, "/api/v1/shops/current/settings");
         Assert.True(settings["isPersisted"]!.GetValue<bool>());
         Assert.Equal("INR", settings["general"]!["currencyCode"]!.GetValue<string>());
-        Assert.Equal(1, settings["billing"]!["nextInvoiceNumber"]!.GetValue<long>());
+        Assert.Null(settings["billing"]!["nextInvoiceNumber"]); // invoice numbering moved to /api/v1/invoice-numbering (Prompt 14)
         Assert.Equal("27AAPFU0939F1ZV", settings["tax"]!["businessGstin"]!.GetValue<string>());
 
         var update = ShopTestData.Create(shopName: "Sharma Kirana & Sons", gstin: null, pan: "abcde1234f", mobile: "+91 91234 56789");
@@ -104,8 +104,8 @@ public sealed class ShopManagementApiTests(ApiTestFixture fixture)
 
         var saved = await ReadAsync(await client.PutAsJsonAsync($"/api/v1/shops/{shopId}/settings", Settings()), HttpStatusCode.OK);
         Assert.Equal("Sharma Mart", saved["general"]!["displayName"]!.GetValue<string>());
-        Assert.Equal("SK/", saved["billing"]!["invoicePrefix"]!.GetValue<string>());
-        Assert.Equal(1001, saved["billing"]!["nextInvoiceNumber"]!.GetValue<long>());
+        Assert.Equal("Goods once sold are not taken back.", saved["billing"]!["invoiceTermsText"]!.GetValue<string>());
+        Assert.Equal("UPI: sharmamart@upi", saved["billing"]!["invoicePaymentInstructions"]!.GetValue<string>());
         Assert.Equal("inclusive", saved["tax"]!["gstCalculationMode"]!.GetValue<string>());
         Assert.Equal("at_fulfillment", saved["orders"]!["priceLockMode"]!.GetValue<string>());
         Assert.False(saved["orders"]!["allowPartialFulfillment"]!.GetValue<bool>());
@@ -124,7 +124,7 @@ public sealed class ShopManagementApiTests(ApiTestFixture fixture)
         await AssertInvalid(Settings(priceLockMode: "whenever"), "Orders.PriceLockMode");
         await AssertInvalid(Settings(inventoryEnabled: false), "Inventory.AllowNegativeStock");
         await AssertInvalid(Settings(gstin: "27ABCDE1234F1Z5"), "Tax.BusinessGstin");
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/v1/shops/{shopId}/settings", Settings(nextInvoiceNumber: 0))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/v1/shops/{shopId}/settings", Settings(termsText: new string('x', 2001)))).StatusCode);
 
         async Task AssertInvalid(object request, string field)
         {
@@ -238,10 +238,10 @@ public sealed class ShopManagementApiTests(ApiTestFixture fixture)
         string timeZone = "Asia/Kolkata",
         string priceLockMode = "at_fulfillment",
         bool inventoryEnabled = true,
-        long nextInvoiceNumber = 1001) => new
+        string termsText = "Goods once sold are not taken back.") => new
     {
         general = new { displayName = "Sharma Mart", defaultLanguage = "hi", timeZone, dateFormat = "dd-MM-yyyy", currencyCode = "INR" },
-        billing = new { invoicePrefix = "sk/", nextInvoiceNumber, invoiceFooterText = "Thank you!", showLogoOnInvoice = false, defaultPaymentTermsDays = 15 },
+        billing = new { invoiceFooterText = "Thank you!", invoiceTermsText = termsText, invoicePaymentInstructions = "UPI: sharmamart@upi", showLogoOnInvoice = false, defaultPaymentTermsDays = 15 },
         tax = new { gstEnabled, gstCalculationMode = "inclusive", businessGstin = gstin },
         orders = new { priceLockMode, requireOwnerConfirmation = true, allowPartialFulfillment = false },
         inventory = new { inventoryEnabled, allowNegativeStock = true },

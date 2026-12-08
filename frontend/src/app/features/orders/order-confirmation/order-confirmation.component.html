@@ -1,0 +1,36 @@
+<header class="ui-page-heading">
+  <div><p class="ui-eyebrow">Orders</p><h1>Order confirmation</h1><p>Verify prices, quantities and tax before confirming.</p></div>
+  <a class="ui-btn ui-btn-secondary" routerLink="/orders">Back to orders</a>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+<section class="ui-card">
+  @if (loading()) { <p class="ui-muted" aria-live="polite">Loading pending orders…</p> }
+  @else if (page(); as result) {
+    @if (result.items.length) {
+      <label class="ui-field">Rejection reason<input [formControl]="reason" maxlength="1000" /></label>
+      <table class="ui-table ui-table-stack">
+        <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Fulfillment</th><th>Total</th><th>Action</th></tr></thead>
+        <tbody>
+          @for (order of result.items; track order.orderId) {
+            <tr>
+              <td><a [routerLink]="['/orders', order.orderId]">{{ order.orderNumber }}</a></td>
+              <td data-label="Customer">{{ order.customerName }}</td>
+              <td data-label="Date">{{ order.createdAt | date: 'medium' }}</td>
+              <td data-label="Fulfillment">{{ order.fulfillmentType }}</td>
+              <td data-label="Total">{{ order.grandTotal | number: '1.2-2' }}</td>
+              <td>
+                <div class="ui-actions">
+                  <button class="ui-btn" type="button" [disabled]="busyOrderId() !== null" (click)="confirm(order)">Confirm</button>
+                  <button class="ui-btn ui-btn-danger" type="button" [disabled]="busyOrderId() !== null" (click)="reject(order)">Reject</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="ui-empty"><strong>No orders need confirmation.</strong>Submitted orders will appear here.</div>
+    }
+  }
+</section>

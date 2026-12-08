@@ -1,0 +1,83 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Billing</p>
+    <h1>Invoices</h1>
+    <p>Issued invoices with what has been paid and what is still due. Invoices are created from confirmed orders.</p>
+  </div>
+  <div class="ui-actions">
+    @if (can(permissions.paymentsView)) {
+      <a class="ui-btn ui-btn-secondary" routerLink="/payments/outstanding">Outstanding report</a>
+      <a class="ui-btn ui-btn-secondary" routerLink="/payments">Payment history</a>
+    }
+    @if (can(permissions.numberingManage)) { <a class="ui-btn ui-btn-secondary" routerLink="/invoices/numbering">Numbering</a> }
+    @if (can(permissions.paymentsRecord)) { <a class="ui-btn" routerLink="/payments/new">+ Record payment</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <form [formGroup]="form" (ngSubmit)="applyFilters()" class="ui-toolbar">
+    <label class="ui-field">Invoice number<input formControlName="invoiceNumber" placeholder="INV-1000-26" /></label>
+    <label class="ui-field">Customer<input formControlName="customer" placeholder="Name, code or mobile" /></label>
+    <label class="ui-field">Payment status
+      <select formControlName="paymentStatus">
+        <option value="">All</option>
+        @for (status of statuses; track status.value) { <option [value]="status.value">{{ status.label }}</option> }
+      </select>
+    </label>
+    <label class="ui-field">Invoice from<input formControlName="fromDate" type="date" /></label>
+    <label class="ui-field">Invoice to<input formControlName="toDate" type="date" /></label>
+    <label class="ui-field">Due from<input formControlName="dueFrom" type="date" /></label>
+    <label class="ui-field">Due to<input formControlName="dueTo" type="date" /></label>
+    <div class="ui-actions">
+      <button class="ui-btn ui-btn-secondary" type="submit">Apply filters</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="clearFilters()">Clear</button>
+    </div>
+  </form>
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">Invoices could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></p>
+  } @else if (page(); as result) {
+    <dl class="ui-figures" aria-label="Totals for the filtered invoices">
+      <div><dt>Invoices</dt><dd>{{ result.totals.count }}</dd></div>
+      <div><dt>Invoiced</dt><dd>₹{{ result.totals.grandTotal | number: '1.2-2' }}</dd></div>
+      <div><dt>Paid</dt><dd>₹{{ result.totals.amountPaid | number: '1.2-2' }}</dd></div>
+      <div class="ui-figure-due"><dt>Outstanding</dt><dd>₹{{ result.totals.outstandingAmount | number: '1.2-2' }}</dd></div>
+    </dl>
+    @if (result.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead>
+          <tr><th>Invoice</th><th>Customer</th><th>Order</th><th>Date</th><th>Due</th><th>Status</th><th class="ui-num">Total</th><th class="ui-num">Paid</th><th class="ui-num">Outstanding</th></tr>
+        </thead>
+        <tbody>
+          @for (invoice of result.items; track invoice.invoiceId) {
+            <tr>
+              <td><a [routerLink]="['/invoices', invoice.invoiceId]">{{ invoice.invoiceNumber }}</a></td>
+              <td data-label="Customer">{{ invoice.customerName }}</td>
+              <td data-label="Order"><a [routerLink]="['/orders', invoice.orderId]">{{ invoice.orderNumber }}</a></td>
+              <td data-label="Date">{{ invoice.invoiceDate | date: 'mediumDate' }}</td>
+              <td data-label="Due">
+                {{ invoice.dueDate | date: 'mediumDate' }}
+                @if (invoice.daysOverdue > 0) { <div class="ui-muted">{{ invoice.daysOverdue }} day{{ invoice.daysOverdue === 1 ? '' : 's' }} overdue</div> }
+              </td>
+              <td data-label="Status"><span [class]="statusBadge(invoice.paymentStatus)">{{ statusLabel(invoice.paymentStatus) }}</span></td>
+              <td data-label="Total" class="ui-num">{{ invoice.grandTotal | number: '1.2-2' }}</td>
+              <td data-label="Paid" class="ui-num">{{ invoice.amountPaid | number: '1.2-2' }}</td>
+              <td data-label="Outstanding" class="ui-num"><strong>{{ invoice.outstandingAmount | number: '1.2-2' }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} invoice{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="setPage(result.page - 1)">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="setPage(result.page + 1)">Next</button>
+        </div>
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>No invoices found.</strong>Generate an invoice from a confirmed order, or change the filters.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading invoices…</p>
+  }
+</section>

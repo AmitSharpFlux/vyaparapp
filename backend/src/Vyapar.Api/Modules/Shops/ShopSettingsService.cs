@@ -48,9 +48,9 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
         settings.DateFormat = request.General.DateFormat;
         settings.CurrencyCode = request.General.CurrencyCode;
 
-        settings.InvoicePrefix = Clean(request.Billing.InvoicePrefix)?.ToUpperInvariant();
-        settings.InvoiceSequence = request.Billing.NextInvoiceNumber - 1;
         settings.InvoiceFooterText = Clean(request.Billing.InvoiceFooterText);
+        settings.InvoiceTermsText = Clean(request.Billing.InvoiceTermsText);
+        settings.InvoicePaymentInstructions = Clean(request.Billing.InvoicePaymentInstructions);
         settings.ShowLogoOnInvoice = request.Billing.ShowLogoOnInvoice;
         settings.DefaultPaymentTermsDays = request.Billing.DefaultPaymentTermsDays;
 
@@ -63,6 +63,7 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
         }
 
         settings.OrderPriceLockMode = request.Orders.PriceLockMode;
+        settings.OrderNumberPrefix = request.Orders.OrderNumberPrefix.Trim().ToUpperInvariant();
         settings.RequireOrderConfirmation = request.Orders.RequireOwnerConfirmation;
         settings.AllowPartialFulfillment = request.Orders.AllowPartialFulfillment;
 
@@ -112,6 +113,14 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
             errors["Orders.PriceLockMode"] = ["Select a valid price-locking method."];
         }
 
+        if (string.IsNullOrWhiteSpace(request.Orders.OrderNumberPrefix)
+            || request.Orders.OrderNumberPrefix.Length > 20
+            || request.Orders.OrderNumberPrefix.Any(character =>
+                !char.IsAsciiLetterOrDigit(character) && character is not '/' and not '_' and not '-'))
+        {
+            errors["Orders.OrderNumberPrefix"] = ["Use 1-20 letters, digits, '/', '_' or '-'."];
+        }
+
         if (request.Inventory.AllowNegativeStock && !request.Inventory.InventoryEnabled)
         {
             errors["Inventory.AllowNegativeStock"] = ["Negative stock applies only when inventory management is enabled."];
@@ -147,9 +156,9 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
         },
         new BillingSettingsDto
         {
-            InvoicePrefix = settings.InvoicePrefix,
-            NextInvoiceNumber = settings.InvoiceSequence + 1,
             InvoiceFooterText = settings.InvoiceFooterText,
+            InvoiceTermsText = settings.InvoiceTermsText,
+            InvoicePaymentInstructions = settings.InvoicePaymentInstructions,
             ShowLogoOnInvoice = settings.ShowLogoOnInvoice,
             DefaultPaymentTermsDays = settings.DefaultPaymentTermsDays,
         },
@@ -162,6 +171,7 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
         new OrderSettingsDto
         {
             PriceLockMode = settings.OrderPriceLockMode,
+            OrderNumberPrefix = settings.OrderNumberPrefix,
             RequireOwnerConfirmation = settings.RequireOrderConfirmation,
             AllowPartialFulfillment = settings.AllowPartialFulfillment,
         },

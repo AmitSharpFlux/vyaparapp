@@ -1,0 +1,71 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Sales</p>
+    <h1>Orders</h1>
+    <p>Drafts, confirmations and current fulfillment status.</p>
+  </div>
+  <div class="ui-actions">
+    @if (can(permissions.confirm)) { <a class="ui-btn ui-btn-secondary" routerLink="/orders/confirm">Needs confirmation</a> }
+    @if (can(permissions.view)) { <a class="ui-btn ui-btn-secondary" routerLink="/orders/bulk">Bulk orders</a> }
+    @if (can(permissions.create)) { <a class="ui-btn" routerLink="/orders/new">+ Create order</a> }
+  </div>
+</header>
+
+<section class="ui-card">
+  <form [formGroup]="form" (ngSubmit)="applyFilters()" class="ui-toolbar">
+    <label class="ui-field">Order number<input formControlName="orderNumber" placeholder="ORD-000123" /></label>
+    <label class="ui-field">Customer<input formControlName="customer" placeholder="Customer name" /></label>
+    <label class="ui-field">Status
+      <select formControlName="status">
+        <option value="">All statuses</option>
+        <option value="draft">Draft</option><option value="pending_confirmation">Pending confirmation</option>
+        <option value="confirmed">Confirmed</option><option value="processing">Processing</option>
+        <option value="ready_for_collection">Ready for collection</option><option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </label>
+    <label class="ui-field">Payment
+      <select formControlName="paymentStatus">
+        <option value="">All payment states</option><option value="unpaid">Unpaid</option>
+        <option value="partially_paid">Partially paid</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
+      </select>
+    </label>
+    <label class="ui-field">From<input formControlName="fromDate" type="date" /></label>
+    <label class="ui-field">To<input formControlName="toDate" type="date" /></label>
+    <button class="ui-btn ui-btn-secondary" type="submit">Apply filters</button>
+  </form>
+
+  @if (failed()) {
+    <p class="ui-alert" role="alert">Orders could not be loaded. <button class="ui-btn ui-btn-secondary" type="button" (click)="retry()">Retry</button></p>
+  } @else if (page(); as result) {
+    @if (result.items.length) {
+      <table class="ui-table ui-table-stack" [attr.aria-busy]="loading()">
+        <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Fulfillment</th><th>Status</th><th>Payment</th><th>Grand total</th></tr></thead>
+        <tbody>
+          @for (order of result.items; track order.orderId) {
+            <tr>
+              <td><a [routerLink]="['/orders', order.orderId]">{{ order.orderNumber }}</a></td>
+              <td data-label="Customer">{{ order.customerName }}</td>
+              <td data-label="Date">{{ order.createdAt | date: 'medium' }}</td>
+              <td data-label="Fulfillment">{{ order.fulfillmentType }}</td>
+              <td><span class="ui-badge">{{ statusLabel(order.status) }}</span></td>
+              <td data-label="Payment">{{ statusLabel(order.paymentStatus) }}</td>
+              <td data-label="Grand total">{{ order.grandTotal | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="ui-pager">
+        <span>{{ result.totalCount }} order{{ result.totalCount === 1 ? '' : 's' }} · page {{ result.page }} of {{ result.totalPages }}</span>
+        <div class="ui-actions">
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page <= 1 || loading()" (click)="setPage(result.page - 1)">Previous</button>
+          <button class="ui-btn ui-btn-secondary" type="button" [disabled]="result.page >= result.totalPages || loading()" (click)="setPage(result.page + 1)">Next</button>
+        </div>
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>No orders found.</strong>Try changing the filters or create a new order.</div>
+    }
+  } @else {
+    <p class="ui-muted" aria-live="polite">Loading orders…</p>
+  }
+</section>

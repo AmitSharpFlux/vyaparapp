@@ -121,3 +121,47 @@ Migration `AddGstConfiguration`:
 - adds indexes, rate/date and HSN/SAC checks, tenant/shop/product/SKU/rate foreign keys, forced RLS, a PostgreSQL exclusion constraint preventing overlapping effective ranges for the same shop and rate code, and a trigger preventing deletion or rewriting of started/historical rate terms.
 
 Shop GST enablement, calculation mode and GSTIN reuse existing `shop_settings` and `shops` fields. The module does not add a `shop_tax_settings` table. Product tax configuration references a rate version as the rate-code anchor; at calculation time, the code resolves to the version effective on that date. Started and historical rate terms are immutable through the API. See [gst-tax.md](gst-tax.md) for workflow, endpoints, examples and the ER diagram.
+
+## Normal Order Management (Prompt 12)
+
+Migrations `20261207121815_AddOrderManagement` and `20261207123058_AddOrderWorkflowConstraints`:
+- add `shop_settings.order_number_prefix` and create `order_number_sequences`, one atomic sequence per tenant/shop;
+- create `orders`, `order_items`, `order_notes`, `order_status_history`, and `order_price_adjustments`;
+- use composite tenant/shop/order foreign keys, composite customer-shop and product-SKU relationships, per-shop unique order numbers, indexes for shop/status/date and customer/date queries, nonnegative amount and known-status checks, and forced tenant RLS;
+- store price and GST calculation snapshots as JSONB on order items, with explicit numeric amounts for taxable value, tax components, discounts and final totals;
+- seed the order permissions and add the cashier SKU lookup permission needed by order entry.
+
+Order prefix, price lock mode, confirmation requirement, and inventory settings are fields on the existing `shop_settings` row. No order/invoice or payment tables are shared or duplicated. See [orders.md](orders.md) for the API, workflow, transition diagram, snapshot semantics, and ER diagram. Stock availability is not validated because this repository does not yet include an inventory query/service.
+
+## Invoices and Payments (Prompt 14)
+
+Migration `20261207161620_AddInvoicesAndPayments`:
+- creates `invoices`, `invoice_items`, `invoice_adjustments`, `invoice_status_history`, `invoice_number_settings`, `document_number_sequences`, `invoice_numbering_audit`, `payment_methods`, `payments` and `payment_allocations`, all with tenant/shop composite foreign keys, EF tenant + shop filters and forced RLS;
+- moves `shop_settings.invoice_prefix`/`invoice_sequence` into `invoice_number_settings` and the current financial year's invoice sequence, then drops those columns; adds `shop_settings.invoice_terms_text` and `invoice_payment_instructions`;
+- numbers invoices and payments with an atomic upsert on `document_number_sequences` (never `MAX()+1`); unique indexes on `(tenant_id, shop_id, invoice_number)` and `(tenant_id, shop_id, payment_number)`, and a partial unique index allowing one issued full-order invoice per order;
+- adds append-only, no-delete and no-truncate triggers, frozen-value triggers for issued invoices and recorded payments, an invoice-line quantity trigger against ordered/fulfilled quantities, and amount/status check constraints (`outstanding = grand_total - amount_paid`, 0 when cancelled);
+- grants SELECT/INSERT-only RLS policies on append-only tables;
+- seeds `invoices.cancel`, `invoices.numbering.manage`, `payments.view`, `payments.reverse`, `payment_methods.manage` with role mappings (cashier also receives `payments.view`).
+
+Money is `numeric(18,2)`; invoice lines keep the order's JSONB price and GST snapshots. See [invoices-payments.md](invoices-payments.md) for workflows, numbering, ER diagram, API and the PDF process.
+
+## Sales Returns and Credit Notes (Prompt 15)
+
+Migration `20261208045048_AddSalesReturns`:
+- creates `sales_returns`, `sales_return_items`, `sales_return_approvals`, `sales_return_attachments`, `sales_return_stock_dispositions`, `credit_notes`, `credit_note_items`, `refund_transactions`, `customer_credit_transactions` and `replacement_orders`;
+- gives every table tenant and shop composite foreign keys, EF filters and forced RLS;
+- adds unique indexes:
+  - return, credit note and refund numbers per shop;
+  - one credit note per return;
+  - each invoice line at most once per return;
+  - one replacement record per order;
+  - one ledger entry number per customer;
+- adds append-only, no-delete and no-truncate triggers (reusing `billing_reject_change()`), plus:
+  - `sales_returns_protect()`: locked terminal statuses, valid transitions, frozen amounts, monotonic resolved amount;
+  - `sales_return_items_guard()`: draft-only changes, and a returnable-quantity check under an invoice row lock;
+  - `credit_notes_protect()`: only PDF fields are mutable;
+  - `customer_credit_transactions_continuity()`: running balance;
+- extends `document_number_sequences` types with `sales_return`, `credit_note` and `refund`;
+- seeds `returns.view`, `returns.create`, `returns.resolve`, `customer_credit.view` and `customer_credit.apply` with role mappings.
+
+See [sales-returns.md](sales-returns.md) for the ER diagram and workflow.

@@ -9,6 +9,10 @@ using Vyapar.Application.Customers;
 using Vyapar.Application.Products;
 using Vyapar.Application.Pricing;
 using Vyapar.Application.Gst;
+using Vyapar.Application.Orders;
+using Vyapar.Application.Billing;
+using Vyapar.Infrastructure.Pdf;
+using Vyapar.Infrastructure.Persistence.Repositories.Billing;
 using Vyapar.Infrastructure.Persistence.Repositories.Pricing;
 using Vyapar.Infrastructure.Persistence.Repositories.Products;
 using Vyapar.Application.Shops;
@@ -22,6 +26,7 @@ using Vyapar.Infrastructure.Persistence;
 using Vyapar.Infrastructure.Persistence.Repositories.Customers;
 using Vyapar.Infrastructure.Persistence.Repositories.Shops;
 using Vyapar.Infrastructure.Persistence.Repositories.Gst;
+using Vyapar.Infrastructure.Persistence.Repositories.Orders;
 using Vyapar.Infrastructure.Spreadsheets;
 using Vyapar.Infrastructure.Storage;
 
@@ -48,6 +53,7 @@ public static class DependencyInjection
 
         services.AddScoped<IShopRepository, ShopRepository>();
         services.AddScoped<IGstRepository, GstRepository>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
@@ -58,6 +64,11 @@ public static class DependencyInjection
         services.AddScoped<IProductSkuRepository, ProductSkuRepository>();
         services.AddScoped<IPricingRepository, PricingRepository>();
         services.AddScoped<ICustomerPricingRepository, CustomerPricingRepository>();
+        services.AddScoped<IBillingRepository, BillingRepository>();
+        services.AddScoped<Vyapar.Application.Returns.ISalesReturnRepository, Persistence.Repositories.Returns.SalesReturnRepository>();
+        services.AddScoped<Vyapar.Application.Returns.IReturnInventoryGateway, Persistence.Repositories.Returns.DeferredReturnInventoryGateway>();
+        services.AddOptions<InvoicePdfOptions>().Bind(configuration.GetSection(InvoicePdfOptions.SectionName));
+        services.AddSingleton<IInvoicePdfRenderer, QuestInvoicePdfRenderer>();
         services.AddSingleton<ITabularFileService, TabularFileService>();
 
         services.AddOptions<FileStorageOptions>()

@@ -305,7 +305,7 @@ public sealed class PricingApiTests(ApiTestFixture fixture)
         Assert.Equal(HttpStatusCode.Forbidden, (await salesClient.GetAsync($"/api/v1/pricing/history?productSkuId={catalogue.Rice1}")).StatusCode);
 
         using var cashierClient = fixture.Client(fixture.Token(cashier, owner.TenantId, owner.ShopId));
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.GetAsync("/api/v1/price-lists")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync("/api/v1/price-lists")).StatusCode);
 
         using var managerClient = fixture.Client(fixture.Token(manager, owner.TenantId, owner.ShopId));
         Assert.Equal(HttpStatusCode.OK, (await managerClient.PostAsJsonAsync($"/api/v1/price-lists/{Id(retail)}/bulk-updates/preview", bulk)).StatusCode);

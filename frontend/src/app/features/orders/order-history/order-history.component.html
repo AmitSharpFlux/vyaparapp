@@ -1,0 +1,20 @@
+<header class="ui-page-heading">
+  <div><p class="ui-eyebrow">{{ order()?.orderNumber ?? 'Order' }}</p><h1>Status history</h1><p>Every workflow change is recorded with its actor and time.</p></div>
+  @if (order(); as current) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders', current.orderId]">Back to order</a> }
+</header>
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+@if (loading()) { <p class="ui-muted" aria-live="polite">Loading status history…</p> }
+@if (order(); as current) {
+  <section class="ui-card">
+    <ol class="order-history">
+      @for (entry of current.statusHistory; track entry.orderStatusHistoryId) {
+        <li>
+          <strong>{{ statusLabel(entry.previousStatus) }} → {{ statusLabel(entry.newStatus) }}</strong>
+          <time>{{ entry.changedAt | date: 'medium' }}</time>
+          @if (entry.remark) { <p>{{ entry.remark }}</p> }
+          <small>User {{ entry.changedByUserId }}</small>
+        </li>
+      }
+    </ol>
+  </section>
+}

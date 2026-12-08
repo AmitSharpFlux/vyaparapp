@@ -1,0 +1,154 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow">Orders</p>
+    <h1>{{ bulkMode() ? (orderId() ? 'Edit bulk order' : 'Create bulk order') : (orderId() ? 'Edit draft order' : 'Create order') }}</h1>
+    <p>Choose the exact customer and SKU. The server resolves customer pricing and GST before saving.</p>
+  </div>
+  <div class="ui-actions">
+    <a class="ui-btn ui-btn-secondary" routerLink="/orders">Back to orders</a>
+    @if (order(); as current) { <a class="ui-btn ui-btn-secondary" [routerLink]="['/orders', current.orderId]">Order details</a> }
+  </div>
+</header>
+
+@if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
+@if (loading()) { <p class="ui-muted" aria-live="polite">Loading order…</p> }
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <section class="ui-card">
+    <h2>Customer</h2>
+    @if (orderId()) {
+      <p class="ui-badge">{{ selectedCustomerLabel() }}</p>
+    } @else if (newCustomerMode()) {
+      <div class="ui-form-grid">
+        <label class="ui-field">Customer name<input formControlName="newCustomerName" autocomplete="name" required /></label>
+        <label class="ui-field">Mobile number<input formControlName="newCustomerMobile" autocomplete="tel" placeholder="+919876543210" required /></label>
+        <label class="ui-field">Customer type
+          <select formControlName="customerTypeId" required>
+            <option value="">Select type</option>
+            @for (type of customerTypes(); track type.customerTypeId) { <option [value]="type.customerTypeId">{{ type.typeName }}</option> }
+          </select>
+        </label>
+        <label class="ui-field">Billing address<input formControlName="billingAddressLine1" required /></label>
+        <label class="ui-field">City<input formControlName="billingCity" required /></label>
+        <label class="ui-field">State<input formControlName="billingState" required /></label>
+        <label class="ui-field">Country<input formControlName="billingCountry" required /></label>
+        <label class="ui-field">PIN code<input formControlName="billingPinCode" required /></label>
+      </div>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="chooseExistingCustomer()">Choose an existing customer</button>
+    } @else {
+      <label class="ui-field">
+        Search customer
+        <input [formControl]="customerSearch" placeholder="Search by name, phone or customer code" autocomplete="off" />
+      </label>
+      @if (selectedCustomerLabel()) { <p class="ui-alert ui-alert-success">Selected: {{ selectedCustomerLabel() }}</p> }
+      @if (customers().length) {
+        <div class="ui-actions" aria-label="Customer search results">
+          @for (customer of customers(); track customer.customerId) {
+            <button class="ui-btn ui-btn-secondary" type="button" (click)="selectCustomer(customer)">
+              {{ customer.customerName }} · {{ customer.customerCode }} · {{ customer.mobileNumber }}
+            </button>
+          }
+        </div>
+      }
+      @if (can(permissions.create)) {
+        <button class="ui-btn ui-btn-secondary" type="button" (click)="chooseNewCustomer()">Create a new customer</button>
+      }
+    }
+  </section>
+
+  <section class="ui-card">
+    <h2>Order details</h2>
+    <div class="ui-form-grid">
+      <label class="ui-field">Fulfillment
+        <select formControlName="fulfillmentType">
+          <option value="collection">Customer collection</option>
+          <option value="delivery">Delivery</option>
+        </select>
+      </label>
+      @if (bulkMode()) {
+        <label class="ui-field">Expected fulfillment date
+          <input formControlName="expectedFulfillmentDate" type="date" />
+        </label>
+      }
+      <label class="ui-field">Place of supply state
+        <input formControlName="placeOfSupplyState" placeholder="Defaults to customer billing state" maxlength="100" />
+      </label>
+      <label class="ui-field ui-span-all">Order note<textarea formControlName="note" maxlength="2000"></textarea></label>
+    </div>
+    @if (form.controls.fulfillmentType.value === 'delivery') {
+      <h3>Delivery address</h3>
+      <div class="ui-form-grid">
+        <label class="ui-field">Address line 1<input formControlName="addressLine1" required /></label>
+        <label class="ui-field">Address line 2<input formControlName="addressLine2" /></label>
+        <label class="ui-field">City<input formControlName="city" required /></label>
+        <label class="ui-field">State<input formControlName="state" required /></label>
+        <label class="ui-field">PIN code<input formControlName="pinCode" required /></label>
+        <label class="ui-field">Contact name<input formControlName="contactName" /></label>
+        <label class="ui-field">Contact phone<input formControlName="contactPhone" /></label>
+      </div>
+    }
+  </section>
+
+  <section class="ui-card">
+    <h2>Items</h2>
+    <p>Search products, then select an exact SKU/variant/packaging. No item is added automatically.</p>
+    <label class="ui-field">
+      Find exact SKU
+      <input [formControl]="skuSearch" placeholder="Product, variant, packaging or SKU code" autocomplete="off" />
+    </label>
+    @if (skuError(); as message) { <p class="ui-muted">{{ message }}</p> }
+    @if (skuCandidates().length) {
+      <div class="ui-table-wrap">
+        <table class="ui-table ui-table-stack">
+          <thead><tr><th>Exact product / variant / packaging</th><th>SKU</th><th>Action</th></tr></thead>
+          <tbody>
+            @for (sku of skuCandidates(); track sku.productSkuId) {
+              <tr>
+                <td>{{ sku.displayName }}</td>
+                <td>{{ sku.skuCode }}</td>
+                <td><button class="ui-btn ui-btn-secondary" type="button" [disabled]="!sku.isSellable" (click)="selectSku(sku)">Select this SKU</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (items.length) {
+      <div formArrayName="items" class="order-lines">
+        @for (line of items.controls; track $index; let i = $index) {
+          <div class="ui-card order-line" [formGroupName]="i">
+            <div class="order-line-heading">
+              <strong>{{ labelFor(line.get('productSkuId')?.value) }}</strong>
+              <button class="ui-btn ui-btn-danger" type="button" (click)="removeLine(i)">Remove</button>
+            </div>
+            <input type="hidden" formControlName="productSkuId" />
+            <label class="ui-field">Quantity
+              <input formControlName="quantity" type="number" min="0.0001" step="0.0001" />
+            </label>
+            @if (can(permissions.priceAdjustment)) {
+              <div class="ui-form-grid">
+                <label class="ui-field">Manual discount (%)
+                  <input formControlName="discountPercent" type="number" min="0" max="100" step="0.01" />
+                </label>
+                <label class="ui-field">One-time unit price override
+                  <input formControlName="overrideUnitPrice" type="number" min="0" step="0.01" />
+                </label>
+                <label class="ui-field ui-span-all">Adjustment reason<input formControlName="adjustmentReason" maxlength="500" /></label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="ui-empty"><strong>No order items selected.</strong>Search and select an exact SKU to add it.</div>
+    }
+  </section>
+
+  <div class="ui-actions save-bar">
+    <button class="ui-btn" type="submit" [disabled]="saving() || loading() || !items.length">
+      {{ saving() ? 'Saving…' : orderId() ? 'Save draft changes' : bulkMode() ? 'Save bulk order draft' : 'Save as draft' }}
+    </button>
+    <a class="ui-btn ui-btn-secondary" routerLink="/orders">Cancel</a>
+  </div>
+</form>

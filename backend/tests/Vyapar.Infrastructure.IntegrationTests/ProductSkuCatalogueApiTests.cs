@@ -363,8 +363,8 @@ public sealed class ProductSkuCatalogueApiTests(ApiTestFixture fixture)
         }
 
         using var cashierClient = fixture.Client(fixture.Token(cashier, owner.TenantId, owner.ShopId));
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.GetAsync($"/api/v1/products/{rice.ProductId}/skus")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await cashierClient.GetAsync("/api/v1/product-skus/match?query=rice")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync($"/api/v1/products/{rice.ProductId}/skus")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await cashierClient.GetAsync("/api/v1/product-skus/match?query=rice")).StatusCode);
 
         using var managerClient = fixture.Client(fixture.Token(manager, owner.TenantId, owner.ShopId));
         Assert.Equal(HttpStatusCode.Created, (await managerClient.PostAsJsonAsync($"/api/v1/products/{rice.ProductId}/variants", new { variantName = "Kolam", attributes = new[] { new { productAttributeId = rice.Variety, productAttributeValueId = (Guid?)rice.Values["Kolam"] } } })).StatusCode);
