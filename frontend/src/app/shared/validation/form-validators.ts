@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { translate } from '../../core/i18n/translation.service';
 
 const GSTIN_CHARACTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -64,7 +65,7 @@ export const panMatchesGstinValidator: ValidatorFn = (group: AbstractControl): V
 
 /** Applies ASP.NET validation-problem field errors (e.g. "Gstin", "Tax.BusinessGstin") to matching controls. */
 export function applyServerErrors(form: FormGroup, error: unknown): string {
-  if (!(error instanceof HttpErrorResponse)) return 'Something went wrong. Please try again.';
+  if (!(error instanceof HttpErrorResponse)) return translate('common.somethingWrong');
   const problem = error.error as { detail?: string; title?: string; errors?: Record<string, string[]> } | null;
   for (const [key, messages] of Object.entries(problem?.errors ?? {})) {
     const path = key.split('.').map((part) => part.charAt(0).toLowerCase() + part.slice(1)).join('.');
@@ -74,9 +75,9 @@ export function applyServerErrors(form: FormGroup, error: unknown): string {
       control.markAsTouched();
     }
   }
-  if (error.status === 0) return 'The server could not be reached.';
-  if (error.status === 403) return problem?.detail ?? 'You do not have permission to do this.';
-  return problem?.errors ? 'Please correct the highlighted fields.' : (problem?.detail ?? 'The request could not be completed.');
+  if (error.status === 0) return translate('validation.serverUnreachable');
+  if (error.status === 403) return problem?.detail ?? translate('validation.noPermission');
+  return problem?.errors ? translate('validation.fixFields') : (problem?.detail ?? translate('validation.notCompleted'));
 }
 
 /** Human-readable message for the first error on a control. */
@@ -84,24 +85,24 @@ export function errorMessage(control: AbstractControl | null, label: string): st
   if (!control || !control.errors || !(control.touched || control.dirty)) return null;
   const errors = control.errors;
   if (errors['server']) return errors['server'];
-  if (errors['required']) return `${label} is required.`;
-  if (errors['email']) return 'Enter a valid email address.';
-  if (errors['maxlength']) return `${label} must be at most ${errors['maxlength'].requiredLength} characters.`;
-  if (errors['min'] || errors['max']) return `${label} is out of range.`;
-  if (errors['gstin']) return 'Enter a valid 15-character GSTIN.';
-  if (errors['pan']) return 'Enter a valid PAN (e.g. ABCDE1234F).';
-  if (errors['mobile']) return 'Enter a valid mobile number.';
-  if (errors['pinCode']) return 'Enter a valid PIN code.';
-  if (errors['decimals']) return `${label} can have at most 2 decimal places.`;
-  if (errors['pattern']) return `${label} contains invalid characters.`;
-  return `${label} is invalid.`;
+  if (errors['required']) return translate('validation.required', { label });
+  if (errors['email']) return translate('validation.email');
+  if (errors['maxlength']) return translate('validation.maxlength', { label, max: errors['maxlength'].requiredLength });
+  if (errors['min'] || errors['max']) return translate('validation.range', { label });
+  if (errors['gstin']) return translate('validation.gstin');
+  if (errors['pan']) return translate('validation.pan');
+  if (errors['mobile']) return translate('validation.mobile');
+  if (errors['pinCode']) return translate('validation.pinCode');
+  if (errors['decimals']) return translate('validation.decimals', { label });
+  if (errors['pattern']) return translate('validation.pattern', { label });
+  return translate('validation.invalid', { label });
 }
 
 /** Message for a failed action outside a form (delete, activation…): the API's detail, or a generic fallback. */
-export function problemDetail(error: unknown, fallback = 'The change could not be saved.'): string {
+export function problemDetail(error: unknown, fallback = translate('validation.saveFailed')): string {
   if (!(error instanceof HttpErrorResponse)) return fallback;
-  if (error.status === 0) return 'The server could not be reached.';
-  if (error.status === 403) return 'You do not have permission to do this.';
+  if (error.status === 0) return translate('validation.serverUnreachable');
+  if (error.status === 403) return translate('validation.noPermission');
   const problem = error.error as { detail?: string; errors?: Record<string, string[]> } | null;
   const first = problem?.errors ? Object.values(problem.errors)[0]?.[0] : null;
   return first ?? problem?.detail ?? fallback;

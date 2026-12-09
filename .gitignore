@@ -30,3 +30,7 @@ backend/build.log
 # Local file storage (shop logos in development)
 backend/src/Vyapar.Api/storage/
 .test-artifacts
+
+# Deployment environment files (secrets)
+deploy/env/*.env
+!deploy/env/*.env.example

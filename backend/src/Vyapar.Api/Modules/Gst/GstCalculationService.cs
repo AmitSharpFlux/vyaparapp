@@ -4,6 +4,7 @@ using Vyapar.Application.Common.Exceptions;
 using Vyapar.Application.Gst;
 using Vyapar.Domain.Entities.Gst;
 using Vyapar.Domain.Entities.Shops;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Gst;
 
@@ -11,13 +12,15 @@ namespace Vyapar.Api.Modules.Gst;
 public sealed class GstCalculationService(
     IGstRepository gst,
     PermissionGuard guard,
-    TimeProvider clock)
+    TimeProvider clock,
+    ITenantCache cache)
 {
     public async Task<IReadOnlyList<GstTaxRateResponse>> GetRatesAsync(Guid shopId, CancellationToken ct)
     {
         await RequireAnyAsync(ct, PermissionCodes.ShopsView, PermissionCodes.ShopSettingsManage);
         await RequireShopAsync(shopId, ct);
-        return (await gst.GetRatesAsync(shopId, ct)).Select(GstTaxRateResponse.From).ToList();
+        return await cache.GetOrCreateAsync($"gst-rates:{shopId:N}", [CacheRegion.Settings], perShop: false,
+            async token => (IReadOnlyList<GstTaxRateResponse>)(await gst.GetRatesAsync(shopId, token)).Select(GstTaxRateResponse.From).ToList(), ct);
     }
 
     public async Task<GstTaxRateResponse> GetRateAsync(Guid shopId, Guid rateId, CancellationToken ct)

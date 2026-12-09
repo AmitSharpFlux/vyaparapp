@@ -1,0 +1,35 @@
+# Edge proxy: HTTPS (automatic Let's Encrypt certificates for VYAPAR_DOMAIN), HTTP→HTTPS redirect, HSTS,
+# compression and routing. The API and the web container are never exposed directly.
+{
+	email {$ACME_EMAIL}
+}
+
+{$VYAPAR_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Uploads (logos, product images, imports) are limited by the API itself; this is an outer bound.
+	request_body {
+		max_size 12MB
+	}
+
+	@api path /api/* /health/* /media/*
+	handle @api {
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		reverse_proxy web:8080
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

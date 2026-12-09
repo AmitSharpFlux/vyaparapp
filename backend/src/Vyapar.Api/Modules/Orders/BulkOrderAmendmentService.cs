@@ -14,7 +14,8 @@ public sealed class BulkOrderAmendmentService(
     IOrderRepository orders,
     PermissionGuard guard,
     ITenantContext tenant,
-    TimeProvider clock)
+    TimeProvider clock,
+    Inventory.OrderInventoryService stock)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -120,6 +121,7 @@ public sealed class BulkOrderAmendmentService(
         amendment.ReviewedAt = now;
         amendment.ReviewRemark = Clean(request.Remark);
         order.UpdatedAt = now;
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(amendment);

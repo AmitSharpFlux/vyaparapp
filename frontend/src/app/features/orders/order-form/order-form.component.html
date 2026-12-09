@@ -10,6 +10,7 @@
   </div>
 </header>
 
+@if (offlineDraftMode()) { <p class="ui-alert ui-alert-info" role="status">{{ 'drafts.offlineNotice' | t }}</p> }
 @if (error(); as message) { <p class="ui-alert" role="alert">{{ message }}</p> }
 @if (loading()) { <p class="ui-muted" aria-live="polite">Loading order…</p> }
 
@@ -51,7 +52,7 @@
         </div>
       }
       @if (can(permissions.create)) {
-        <button class="ui-btn ui-btn-secondary" type="button" (click)="chooseNewCustomer()">Create a new customer</button>
+        <button class="ui-btn ui-btn-secondary" type="button" [disabled]="offlineDraftMode()" (click)="chooseNewCustomer()">Create a new customer</button>
       }
     }
   </section>
@@ -147,7 +148,7 @@
 
   <div class="ui-actions save-bar">
     <button class="ui-btn" type="submit" [disabled]="saving() || loading() || !items.length">
-      {{ saving() ? 'Saving…' : orderId() ? 'Save draft changes' : bulkMode() ? 'Save bulk order draft' : 'Save as draft' }}
+      {{ saving() ? 'Saving…' : offlineDraftMode() ? ('drafts.saveOffline' | t) : orderId() ? 'Save draft changes' : bulkMode() ? 'Save bulk order draft' : 'Save as draft' }}
     </button>
     <a class="ui-btn ui-btn-secondary" routerLink="/orders">Cancel</a>
   </div>

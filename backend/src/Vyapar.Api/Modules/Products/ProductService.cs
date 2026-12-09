@@ -11,6 +11,7 @@ using Vyapar.Application.Products;
 using Vyapar.Application.Storage;
 using Vyapar.Domain.Entities.Products;
 using static Vyapar.Api.Modules.Products.ProductCategoryService;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Products;
 
@@ -24,7 +25,8 @@ public sealed partial class ProductService(
     IFileStorageService storage,
     PermissionGuard guard,
     ITenantContext tenant,
-    IOptions<ProductCatalogueOptions> options)
+    IOptions<ProductCatalogueOptions> options,
+    ITenantCache cache)
 {
     private const int MaxCodeAttempts = 50;
 
@@ -62,7 +64,8 @@ public sealed partial class ProductService(
     public async Task<ProductResponse> GetAsync(Guid productId, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.ProductsView, cancellationToken);
-        return await ResponseAsync(await FindAsync(productId, cancellationToken), cancellationToken);
+        return await cache.GetOrCreateAsync($"product:{productId:N}", [CacheRegion.Catalogue], perShop: false,
+            async ct => await ResponseAsync(await FindAsync(productId, ct), ct), cancellationToken);
     }
 
     public async Task<ProductResponse> CreateAsync(CreateProductRequest request, CancellationToken cancellationToken)

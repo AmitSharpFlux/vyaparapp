@@ -1,0 +1,206 @@
+<header class="ui-page-heading">
+  <div>
+    <p class="ui-eyebrow"><a routerLink="/reports">Reports</a> · {{ areaLabel() }}</p>
+    <h1>{{ definition()?.title ?? 'Report' }}</h1>
+    @if (definition(); as d) { <p>{{ d.description }}</p> }
+  </div>
+  @if (definition()?.canExport) {
+    <div class="ui-actions" role="group" aria-label="Export">
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="export('csv')" [disabled]="exporting() !== null">{{ exporting() === 'csv' ? 'Exporting…' : 'CSV' }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="export('xlsx')" [disabled]="exporting() !== null">{{ exporting() === 'xlsx' ? 'Exporting…' : 'Excel' }}</button>
+      <button class="ui-btn ui-btn-secondary" type="button" (click)="export('pdf')" [disabled]="exporting() !== null">{{ exporting() === 'pdf' ? 'Exporting…' : 'PDF' }}</button>
+    </div>
+  }
+</header>
+
+@if (exportMessage()) {
+  <p class="ui-alert report-notice" role="status">{{ exportMessage() }} <a routerLink="/reports/exports">My exports</a></p>
+}
+
+@if (definition(); as d) {
+  <section class="ui-card report-filters" aria-label="Filters">
+    <div class="ui-toolbar">
+      @if (has('dates')) {
+        <app-period-filter [selection]="period()" [allowAll]="true" (changed)="setPeriod($event)" />
+      }
+      @if (has('groupBy')) {
+        <label class="ui-field">
+          <span>Group by</span>
+          <select [ngModel]="params()['groupBy'] ?? 'day'" (ngModelChange)="setFilter('groupBy', $event)" name="groupBy">
+            <option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option>
+          </select>
+        </label>
+      }
+      @if (has('status') && statuses().length) {
+        <label class="ui-field">
+          <span>Status</span>
+          <select [ngModel]="params()['status'] ?? ''" (ngModelChange)="setFilter('status', $event)" name="status">
+            <option value="">All</option>
+            @for (s of statuses(); track s) { <option [value]="s">{{ label(s) }}</option> }
+          </select>
+        </label>
+      }
+      @if (has('segment')) {
+        <label class="ui-field">
+          <span>Customers</span>
+          <select [ngModel]="params()['segment'] ?? 'all'" (ngModelChange)="setFilter('segment', $event === 'all' ? '' : $event)" name="segment">
+            <option value="all">All</option><option value="new">New in period</option><option value="active">Bought in period</option><option value="inactive">No purchase in period</option>
+          </select>
+        </label>
+      }
+      @if (has('categoryId')) {
+        <label class="ui-field">
+          <span>Category</span>
+          <select [ngModel]="params()['categoryId'] ?? ''" (ngModelChange)="setFilter('categoryId', $event)" name="categoryId">
+            <option value="">All categories</option>
+            @for (c of categoryOptions(); track c.productCategoryId) { <option [value]="c.productCategoryId">{{ c.categoryName }}</option> }
+          </select>
+        </label>
+      }
+      @if (has('warehouseId')) {
+        <label class="ui-field">
+          <span>Warehouse</span>
+          <select [ngModel]="params()['warehouseId'] ?? ''" (ngModelChange)="setFilter('warehouseId', $event)" name="warehouseId">
+            <option value="">All warehouses</option>
+            @for (w of warehouseOptions(); track w.warehouseId) { <option [value]="w.warehouseId">{{ w.warehouseName }}</option> }
+          </select>
+        </label>
+      }
+      @if (has('bulkOnly')) {
+        <label class="ui-check bulk-only">
+          <input type="checkbox" [ngModel]="params()['bulkOnly'] === 'true'" (ngModelChange)="setFilter('bulkOnly', $event)" name="bulkOnly" />
+          <span>Bulk orders only</span>
+        </label>
+      }
+    </div>
+
+    @if (has('customerId') || has('productId') || has('productSkuId')) {
+      <div class="ui-toolbar">
+        @if (has('customerId')) {
+          <div class="ui-field picker">
+            <span>Customer</span>
+            @if (params()['customerId']) {
+              <span class="chosen">{{ params()['customerName'] ?? 'Selected customer' }} <button type="button" class="link" (click)="clear('customerId', 'customerName')">Clear</button></span>
+            } @else {
+              <input type="search" [(ngModel)]="customerSearch" (ngModelChange)="searchCustomers($event)" name="customerSearch"
+                     placeholder="Name, code or mobile" autocomplete="off" aria-label="Search customers" />
+              @if (customerMatches().length) {
+                <ul class="matches" role="listbox" aria-label="Matching customers">
+                  @for (c of customerMatches(); track c.customerId) {
+                    <li><button type="button" role="option" (click)="chooseCustomer(c)">{{ c.customerName }} <small>{{ c.customerCode }} · {{ c.mobileNumber }}</small></button></li>
+                  }
+                </ul>
+              }
+            }
+          </div>
+        }
+        @if (has('productId') || has('productSkuId')) {
+          <div class="ui-field picker">
+            <span>{{ has('productSkuId') ? 'Product SKU' : 'Product' }}</span>
+            @if (params()['productId'] || params()['productSkuId']) {
+              <span class="chosen">{{ params()['productLabel'] ?? 'Selected product' }} <button type="button" class="link" (click)="clear('productId', 'productSkuId', 'productLabel')">Clear</button></span>
+            } @else if (pickingProduct()) {
+              <app-sku-picker (selected)="chooseProduct($event)" />
+            } @else {
+              <button type="button" class="ui-btn ui-btn-secondary" (click)="pickingProduct.set(true)">Choose…</button>
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (d.key === 'customers.purchase_history' && !params()['customerId']) {
+      <p class="ui-muted">Choose a customer to see their purchase history.</p>
+    }
+  </section>
+
+  @if (error()) {
+    <p class="ui-alert" role="alert">{{ error() }} <button class="ui-btn ui-btn-secondary" type="button" (click)="run()">Retry</button></p>
+  } @else if (table(); as t) {
+    @if (chart(); as c) {
+      <section class="ui-card">
+        <h2>{{ c.label }}</h2>
+        <p>{{ periodText() }}{{ t.totalPages > 1 ? ' · rows on this page' : '' }}</p>
+        @if (c.kind === 'line') {
+          <app-line-chart [points]="c.points" [valueType]="c.type" [label]="c.label" />
+        } @else {
+          <app-bar-chart [points]="c.points" [valueType]="c.type" [label]="c.label" />
+        }
+      </section>
+    }
+
+    <section class="ui-card" [attr.aria-busy]="loading()">
+      <div class="table-heading">
+        <div>
+          <h2>{{ t.totalCount }} row{{ t.totalCount === 1 ? '' : 's' }}</h2>
+          <p class="ui-muted">{{ periodText() }}</p>
+        </div>
+        <label class="ui-field page-size">
+          <span>Rows per page</span>
+          <select [ngModel]="'' + t.pageSize" (ngModelChange)="setPageSize($event)" name="pageSize">
+            <option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="250">250</option>
+          </select>
+        </label>
+      </div>
+      @if (t.note) { <p class="ui-muted report-note">{{ t.note }}</p> }
+
+      @if (t.rows.length) {
+        <div class="table-scroll">
+          <table class="ui-table report-table">
+            <thead>
+              <tr>
+                @for (col of t.columns; track col.key) {
+                  <th scope="col" [class.ui-num]="numeric(col)" [attr.aria-sort]="ariaSort(col)">
+                    @if (col.sortable) {
+                      <button type="button" class="sort" (click)="sortBy(col)">
+                        {{ col.label }}
+                        <span aria-hidden="true">{{ t.sort === col.key ? (t.descending ? '▼' : '▲') : '' }}</span>
+                      </button>
+                    } @else { {{ col.label }} }
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of t.rows; track $index) {
+                <tr>
+                  @for (col of t.columns; track col.key) {
+                    <td [class.ui-num]="numeric(col)">{{ cell(col, row[col.key]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+            @if (hasTotals()) {
+              <tfoot>
+                <tr>
+                  @for (col of t.columns; track col.key; let first = $first) {
+                    <td [class.ui-num]="numeric(col)">
+                      @if (t.totals[col.key] !== undefined) { {{ cell(col, t.totals[col.key]) }} } @else if (first) { Total }
+                    </td>
+                  }
+                </tr>
+              </tfoot>
+            }
+          </table>
+        </div>
+        @if (t.totalPages > 1) {
+          <nav class="ui-pager" aria-label="Pages">
+            <span>Page {{ t.page }} of {{ t.totalPages }}</span>
+            <span class="ui-actions">
+              <button class="ui-btn ui-btn-secondary" type="button" (click)="goTo(t.page - 1)" [disabled]="t.page <= 1">Previous</button>
+              <button class="ui-btn ui-btn-secondary" type="button" (click)="goTo(t.page + 1)" [disabled]="t.page >= t.totalPages">Next</button>
+            </span>
+          </nav>
+        }
+        @if (hasTotals() && t.totalPages > 1) { <p class="ui-muted">Totals cover all {{ t.totalCount }} rows, not just this page.</p> }
+      } @else {
+        <div class="ui-empty"><strong>Nothing to report.</strong>No records match these filters.</div>
+      }
+    </section>
+  } @else {
+    <p class="ui-muted" aria-live="polite">Running report…</p>
+  }
+} @else if (error()) {
+  <p class="ui-alert" role="alert">{{ error() }} <a routerLink="/reports">Back to reports</a></p>
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading…</p>
+}

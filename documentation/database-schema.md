@@ -165,3 +165,76 @@ Migration `20261208045048_AddSalesReturns`:
 - seeds `returns.view`, `returns.create`, `returns.resolve`, `customer_credit.view` and `customer_credit.apply` with role mappings.
 
 See [sales-returns.md](sales-returns.md) for the ER diagram and workflow.
+
+## Inventory Management (Prompt 16)
+
+Migration `20261208100756_AddInventoryManagement`:
+- **Tables:** creates `warehouses`, `inventory_stock`, `inventory_transactions`, `inventory_adjustments`, `warehouse_transfers`, `warehouse_transfer_items` and `outbox_messages`. All have `tenant_id`; all except the outbox also have `shop_id`.
+- **Row-level security:** forced RLS on every table except `outbox_messages`, which has RLS enabled but not forced and is reached by the worker only through the SECURITY DEFINER functions `outbox_claim`, `outbox_complete` and `outbox_fail`.
+- **`shop_settings` columns:** adds `low_stock_alerts_enabled`, `reserve_stock_on_confirmation`, `require_adjustment_approval`, `stock_valuation_method` and `default_warehouse_id`. The last has a composite FK to `warehouses` on (tenant, shop, warehouse).
+- **Backfill:** shops that already had inventory enabled get a `MAIN` default warehouse.
+- **Keys and unique indexes:**
+  - unique: warehouse code per shop; one stock row per (tenant, shop, SKU, warehouse); adjustment and transfer numbers per shop; each SKU once per transfer;
+  - SKU and warehouse FKs are composite with the tenant (and shop).
+- **Check constraints:** transaction types and buckets; `quantity <> 0`; `updated_quantity = previous_quantity + quantity`; reservation rows only on the reserved bucket; adjustment quantity rules; transfer status and distinct warehouses.
+- **Protective triggers and functions:**
+  - append-only, no-delete and no-truncate triggers on `inventory_transactions` (reusing `billing_reject_change()`);
+  - no deletes on `inventory_stock`, `warehouses`, adjustments and transfers;
+  - `inventory_stock_guard()`: immutable identity, and negative stock only when the shop allows it;
+  - `inventory_stock_matches_ledger()`: deferred constraint triggers that check, at commit, that stock equals the sum of its transactions;
+  - `inventory_documents_protect()`: decided adjustments and transfers are immutable.
+- **Document sequences:** extends `document_number_sequences` types with `inventory_adjustment` and `warehouse_transfer`.
+- **Permissions:** seeds `inventory.stock_in`, `inventory.adjust`, `inventory.adjustments.approve`, `inventory.transfer` and `inventory.valuation.view` with role mappings.
+
+See [inventory.md](inventory.md) for the ER diagram, workflow and API.
+
+## Reporting (Prompt 17)
+
+Migration `20261208110341_AddReportingModule`:
+- **Table:** creates `report_exports`, which tracks queued report exports. It holds tenant, shop and requester, report key, format, status, the resolved query as JSON, row count, file name, storage path, size, error and timestamps.
+  - Check constraints on `format` (`csv`, `xlsx`, `pdf`) and `status` (`queued`, `processing`, `completed`, `failed`).
+  - FKs to tenant, shop and user; index `ix_report_exports_requester` on (tenant, shop, requester, created).
+  - Forced RLS with the policy `report_exports_isolation` on `current_tenant_id()`.
+- **Reporting indexes** (all leading with `tenant_id, shop_id`):
+  - `invoice_items` by `product_sku_id` and by `product_id`;
+  - `orders` by `created_at`; `order_fulfillments` by `status`;
+  - `sales_return_items` by `product_sku_id`;
+  - `credit_notes` by `credit_note_date`; `refund_transactions` by `refund_date`; `customer_credit_transactions` by `created_at`;
+  - `customer_shop_mappings` by `created_at`.
+- **Permissions:** seeds `reports.export` for SaaS admin, shop owner, shop manager and inventory manager.
+
+There are no summary tables: reports read the transactional tables. See [reports.md](reports.md).
+
+## Background Processing and Notifications (Prompt 18)
+
+Migration `20261209043557_AddBackgroundProcessing`:
+- **`outbox_messages`:** adds `status` (`pending`, `processing`, `processed`, `failed`, `dead_letter`), `locked_by`, `locked_until`, `last_attempt_at`, `dead_lettered_at`, `duration_ms` and `idempotency_key`.
+  - Indexes: unique `ux_outbox_messages_idempotency` (tenant, key, where set); `ix_outbox_messages_claimable` (status, next attempt; open states only); `ix_outbox_messages_tenant_status`.
+  - Existing processed rows are back-filled to `processed`.
+- **New tables:**
+  - `notifications`: recipient, category, title, body, link, source key, read time. Unique (tenant, recipient, source key); inbox and unread indexes. Forced RLS.
+  - `notification_preferences`: per shop and category, in-app and e-mail flags. Unique (tenant, shop, category). Forced RLS.
+  - `email_messages`: queued and sent e-mails with status, attempts and last error. Unique (tenant, source key, recipient). Forced RLS.
+  - `scheduled_job_runs`: one row per job and period, unique (job, run key), with status, attempts, worker, duration, items and error. Holds no tenant data.
+  - `worker_instances`: worker heartbeats. Holds no tenant data.
+- **Functions (SECURITY DEFINER):**
+  - `outbox_claim(batch, worker, lease, max_attempts)`, `outbox_complete(id, worker, duration)` and `outbox_fail(id, worker, error, max, base, cap)` replace the Prompt 16 versions;
+  - `outbox_stats()` returns counts only;
+  - `worker_active_shops()` returns active shops of active tenants with their time zone;
+  - `cleanup_expired_data(...)` enforces retention.
+- **Constraints:** `report_exports.status` also allows `expired`.
+- **Permissions:** seeds `background_jobs.view`, `background_jobs.manage` and `system.monitor`.
+
+See [background-processing.md](background-processing.md).
+
+## PWA, Push and Languages (Prompt 19)
+
+Migration `20261209052233_AddPwaNotifications`:
+- **`users.preferred_language`:** `en` (default), `hi` or `mr`; check constraint `ck_users_preferred_language`.
+- **`orders.client_draft_id`:** the UUID of an offline draft. Unique index `ux_orders_client_draft` (tenant, client draft id, where set) makes offline sync idempotent.
+- **`notifications`:** adds `pushed_at` and `push_attempts`. Partial index `ix_notifications_push_pending` covers notifications not yet pushed.
+- **`notification_preferences.push_enabled`:** default `true`.
+- **Category constraints:** on notifications, preferences and e-mails, the constraints also allow `payment_received` and `announcement`. Down deletes rows with those categories before restoring the old constraints.
+- **New table `push_subscriptions`:** keyed by FCM token, with user, tenant, language, user agent, created time and last-seen time. Foreign keys go to users and tenants. It has no RLS because a token is looked up across tenants when it moves to another user; every access goes through the signed-in user id.
+
+See [pwa-notifications.md](pwa-notifications.md).

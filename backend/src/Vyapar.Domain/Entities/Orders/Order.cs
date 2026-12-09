@@ -25,6 +25,12 @@ public sealed class Order : ITenantOwnedEntity
     public Guid? ConfirmedByUserId { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>
+    /// Id of the offline draft this order was created from (set by the PWA). Unique per business, so a draft that is
+    /// synchronised twice (for example after a lost response) creates one order, not two.
+    /// </summary>
+    public Guid? ClientDraftId { get; set; }
     public DateTimeOffset? ConfirmedAt { get; set; }
     public DateTimeOffset? PricesLockedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }

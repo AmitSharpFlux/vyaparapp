@@ -43,6 +43,18 @@ public sealed class ShopSetting : ITenantOwnedEntity
     // Inventory
     public bool InventoryEnabled { get; set; }
     public bool AllowNegativeStock { get; set; }
+    public bool LowStockAlertsEnabled { get; set; } = true;
+
+    /// <summary>Reserve stock for confirmed orders (released on fulfillment or cancellation).</summary>
+    public bool ReserveStockOnConfirmation { get; set; } = true;
+
+    /// <summary>Stock decreases and write-offs entered as adjustments wait for approval.</summary>
+    public bool RequireAdjustmentApproval { get; set; } = true;
+
+    /// <summary><c>fifo</c> or <c>weighted_average</c>.</summary>
+    public string StockValuationMethod { get; set; } = "weighted_average";
+
+    public Guid? DefaultWarehouseId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;

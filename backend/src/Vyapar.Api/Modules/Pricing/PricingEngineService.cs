@@ -5,6 +5,7 @@ using Vyapar.Application.Pricing;
 using Vyapar.Domain.Entities.Customers;
 using Vyapar.Domain.Entities.Pricing;
 using Vyapar.Domain.Entities.Products;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Pricing;
 
@@ -30,8 +31,12 @@ public sealed class PricingEngineService(
     ICustomerPricingRepository customerPricing,
     PricingContext context,
     PermissionGuard guard,
-    TimeProvider clock)
+    TimeProvider clock,
+    ITenantCache cache)
 {
+    /// <summary>Pricing depends on prices and rules, the SKU catalogue and shop settings (currency, time zone).</summary>
+    private static readonly CacheRegion[] PricingRegions = [CacheRegion.Pricing, CacheRegion.Catalogue, CacheRegion.Settings];
+
     public const int MaxLines = 200;
 
     /// <summary>Final prices for a customer (optional) and quantities: the full priority chain.</summary>
@@ -67,7 +72,16 @@ public sealed class PricingEngineService(
             over = new PricingOverrideInput(o.Price, reason, context.UserId, clock.GetUtcNow());
         }
 
-        return await ResolveAsync(new PricingQuery(request.CustomerId, request.Lines.Select(l => (l.ProductSkuId, (decimal?)(l.Quantity ?? 1m))).ToList(), request.PricingDate, request.PriceListId, over), cancellationToken);
+        var query = new PricingQuery(request.CustomerId, request.Lines.Select(l => (l.ProductSkuId, (decimal?)(l.Quantity ?? 1m))).ToList(), request.PricingDate, request.PriceListId, over);
+        if (over is not null) return await ResolveAsync(query, cancellationToken);
+
+        // Read-only lookups are cached per shop; the key carries the pricing date so a new day never sees yesterday's prices.
+        var date = request.PricingDate ?? await context.TodayAsync(cancellationToken);
+        var key = $"price:customer:{request.CustomerId:N}:{request.PriceListId:N}:{date:yyyyMMdd}:"
+            + string.Join(',', query.Lines.Select(l => $"{l.SkuId:N}x{l.Quantity?.ToString(System.Globalization.CultureInfo.InvariantCulture)}"));
+        var now = clock.GetUtcNow();
+        var cached = await cache.GetOrCreateAsync(key, PricingRegions, perShop: true, ct => ResolveAsync(query, ct), cancellationToken);
+        return cached.Select(r => r with { ResolvedAt = now }).ToList();
     }
 
     /// <summary>Price-list resolution without a customer (Prompt 09 contract), through the same engine.</summary>
@@ -89,7 +103,12 @@ public sealed class PricingEngineService(
         }
 
         // No quantity: list minimums are reported (MinSellingQuantity), not enforced, as before.
-        var results = await ResolveAsync(new PricingQuery(null, ids.Select(id => (id, (decimal?)null)).ToList(), request.AsOfDate, request.PriceListId, null), cancellationToken);
+        var date = request.AsOfDate ?? await context.TodayAsync(cancellationToken);
+        var key = $"price:list:{request.PriceListId:N}:{date:yyyyMMdd}:" + string.Join(',', ids.Select(id => id.ToString("N")));
+        var now = clock.GetUtcNow();
+        var results = (await cache.GetOrCreateAsync(key, PricingRegions, perShop: true,
+                ct => ResolveAsync(new PricingQuery(null, ids.Select(id => (id, (decimal?)null)).ToList(), request.AsOfDate, request.PriceListId, null), ct), cancellationToken))
+            .Select(r => r with { ResolvedAt = now }).ToList();
         return results.Select(r => new SkuPriceResolution(
             r.Status, r.ProductSkuId, r.SkuCode, r.PriceListId, r.PriceListCode, r.PriceListItemId, r.SellingPrice, r.CurrencyCode, r.ListMinQuantity, r.ListEffectiveFrom, r.ListEffectiveTo,
             r.PricingDate, r.PricingSource switch

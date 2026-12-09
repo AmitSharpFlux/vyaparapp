@@ -339,3 +339,9 @@ npx ng build
 - database-level FK, unique, check and RLS enforcement.
 
 `ProductSkuRuleTests` covers the conversion graph, the quantity rules and selection tokens without a database.
+
+## SKU search
+
+`GET /api/v1/product-skus?search=` splits the text into words. Every word must appear (case-insensitive) in one of these: the SKU code, the product name, the brand, the variant name or the packaging name. For example, `president apple` and `kitchen king 30kg` both work.
+
+A single-word search also matches an exact barcode. The order form, the SKU pickers and the pricing screens all use this search.

@@ -1,0 +1,191 @@
+// Single-series charts. One categorical hue (validated reference slot 1); text uses the app's text inks, never the
+// series colour; grid and axes stay recessive.
+:host {
+  --chart-series: #257de0;
+  --chart-area: rgb(37 125 224 / 12%);
+  --chart-track: #f1f4f1;
+  --chart-grid: #e8ede7;
+  --chart-text: #203229;
+  --chart-muted: #6c7a71;
+  display: block;
+}
+
+.chart {
+  position: relative;
+  margin: 0;
+}
+
+.chart-empty,
+.chart-note {
+  margin: 8px 0 0;
+  color: var(--chart-muted);
+  font-size: 0.8rem;
+}
+
+// ---------- bars ----------
+.bars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 4px;
+  border-radius: 8px;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    background: #f7faf6;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px #9dc8f7;
+  }
+}
+
+.bar-label {
+  overflow: hidden;
+  color: var(--chart-text);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-track {
+  position: relative;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-track);
+}
+
+.bar {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-series);
+}
+
+.bar-value {
+  min-width: 5.5rem;
+  color: var(--chart-text);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// ---------- line ----------
+.line-wrap {
+  position: relative;
+  outline: none;
+
+  &:focus-visible {
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px #9dc8f7;
+  }
+}
+
+.line-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.axis {
+  fill: var(--chart-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.area {
+  fill: var(--chart-area);
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.crosshair {
+  stroke: var(--chart-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.marker {
+  fill: var(--chart-series);
+  stroke: #fff;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+// ---------- tooltip and table ----------
+.chart-tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  left: 0;
+  padding: 6px 9px;
+  border: 1px solid #dfe6de;
+  border-radius: 8px;
+  color: var(--chart-text);
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(32 64 45 / 12%);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+
+  strong {
+    display: block;
+  }
+}
+
+.line-tooltip {
+  top: 0;
+  bottom: auto;
+  transform: translateX(-50%);
+}
+
+.chart-table {
+  margin-top: 8px;
+  font-size: 0.82rem;
+
+  summary {
+    color: var(--chart-muted);
+    cursor: pointer;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar,
+  .marker {
+    background: CanvasText;
+    fill: CanvasText;
+  }
+
+  .line {
+    stroke: CanvasText;
+  }
+}

@@ -37,9 +37,9 @@ builder.Services.AddOptions<JwtOptions>().Bind(builder.Configuration.GetSection(
 var jwt=builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o=>o.TokenValidationParameters=new TokenValidationParameters{ValidateIssuer=true,ValidIssuer=jwt.Issuer,ValidateAudience=true,ValidAudience=jwt.Audience,ValidateIssuerSigningKey=true,IssuerSigningKey=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey)),ValidateLifetime=true,ClockSkew=TimeSpan.FromSeconds(30)});
 builder.Services.AddAuthorization();
-builder.Services.AddRateLimiter(o=>o.AddFixedWindowLimiter("login",x=>{x.PermitLimit=5;x.Window=TimeSpan.FromMinutes(1);x.QueueLimit=0;}));
-builder.Services.AddScoped<PasswordService>();builder.Services.AddScoped<JwtTokenService>();builder.Services.AddScoped<AuthenticationService>();builder.Services.AddScoped<PasswordRecoveryService>();builder.Services.AddScoped<IDevelopmentEmailService,DevelopmentEmailService>();builder.Services.AddScoped<PermissionService>();builder.Services.AddScoped<UserAccessService>();
-builder.Services.AddScoped<PermissionGuard>();builder.Services.AddScoped<ShopService>();builder.Services.AddScoped<ShopSettingsService>();
+builder.Services.AddVyaparSecurity(builder.Configuration);
+builder.Services.AddScoped<PasswordService>();builder.Services.AddScoped<JwtTokenService>();builder.Services.AddScoped<AuthenticationService>();builder.Services.AddScoped<PasswordRecoveryService>();builder.Services.AddOptions<AppOptions>().Bind(builder.Configuration.GetSection(AppOptions.SectionName));builder.Services.AddScoped<IDevelopmentEmailService,AccountEmailService>();builder.Services.AddScoped<PermissionService>();builder.Services.AddScoped<UserAccessService>();
+builder.Services.AddScoped<PermissionGuard>();builder.Services.AddScoped<ShopService>();builder.Services.AddScoped<Vyapar.Api.Modules.Staff.StaffService>();builder.Services.AddScoped<Vyapar.Api.Modules.Notifications.NotificationsService>();builder.Services.AddScoped<Vyapar.Api.Modules.Background.BackgroundMonitorService>();builder.Services.AddHealthChecks().AddCheck<Vyapar.Infrastructure.HealthChecks.WorkerHeartbeatHealthCheck>("worker", tags: ["background"]);builder.Services.AddScoped<ShopSettingsService>();
 builder.Services.AddScoped<CustomerService>();builder.Services.AddScoped<CustomerDuplicateDetector>();builder.Services.AddScoped<CustomerAddressService>();builder.Services.AddScoped<CustomerCreditService>();builder.Services.AddScoped<CustomerImportService>();
 builder.Services.AddScoped<ProductCategoryService>();builder.Services.AddScoped<ProductAttributeService>();builder.Services.AddScoped<ProductService>();builder.Services.AddScoped<ProductImageService>();builder.Services.AddScoped<UnitConversionService>();builder.Services.AddScoped<UnitService>();builder.Services.AddScoped<ProductVariantService>();builder.Services.AddScoped<ProductPackagingService>();builder.Services.AddScoped<ProductSkuService>();builder.Services.AddScoped<ProductSelectionService>();builder.Services.AddSingleton(TimeProvider.System);builder.Services.AddScoped<PricingContext>();builder.Services.AddScoped<PriceListService>();builder.Services.AddScoped<PriceListItemService>();builder.Services.AddScoped<PriceHistoryService>();builder.Services.AddScoped<BulkPriceUpdateService>();builder.Services.AddScoped<PriceImportService>();builder.Services.AddScoped<PricingEngineService>();builder.Services.AddScoped<CustomerPricingSupport>();builder.Services.AddScoped<CustomerPricingService>();builder.Services.AddScoped<CustomerTypePricingService>();builder.Services.AddScoped<CustomerPriceListAssignmentService>();builder.Services.AddScoped<CustomerPricingHistoryService>();
 builder.Services.AddScoped<GstCalculationService>();
@@ -60,6 +60,19 @@ builder.Services.AddScoped<Vyapar.Api.Modules.Returns.SalesReturnResolutionServi
 builder.Services.AddScoped<Vyapar.Api.Modules.Returns.CreditNoteService>();
 builder.Services.AddScoped<Vyapar.Api.Modules.Returns.CustomerCreditService>();
 builder.Services.AddScoped<Vyapar.Api.Modules.Returns.RefundService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.InventoryContext>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.InventoryLedger>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.InventorySupport>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Reports.ReportService>();
+builder.Services.AddOptions<Vyapar.Api.Modules.Reports.ReportOptions>().Bind(builder.Configuration.GetSection(Vyapar.Api.Modules.Reports.ReportOptions.SectionName));
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.OrderInventoryService>();
+builder.Services.AddScoped<Vyapar.Application.Returns.IReturnInventoryGateway, Vyapar.Api.Modules.Inventory.InventoryReturnGateway>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.WarehouseService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.InventoryStockService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.InventoryTransactionService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.StockAdjustmentService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.WarehouseTransferService>();
+builder.Services.AddScoped<Vyapar.Api.Modules.Inventory.StockValuationService>();
 builder.Services.AddScoped<PaymentMethodService>();
 builder.Services.AddScoped<ReceivablesService>();
 builder.Services.AddOptions<ProductCatalogueOptions>().Bind(builder.Configuration.GetSection(ProductCatalogueOptions.SectionName)).Validate(x=>x.ProductCodeDigits is >= 4 and <= 12 && x.MaxCategoryDepth is >= 1 and <= 10 && x.MaxImageBytes is > 0 and <= 3*1024*1024 && x.MaxValuesPerAttribute is > 0 and <= 1000 && x.MaxSkusPerBulkRequest is > 0 and <= 500 && x.MaxSkuMatches is > 0 and <= 200 && !string.IsNullOrWhiteSpace(x.ProductCodePrefix),"Invalid ProductCatalogue options").ValidateOnStart();
@@ -90,10 +103,20 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+if (!app.Environment.IsDevelopment())
+{
+    var problems = SecurityHardening.ProductionConfigurationProblems(app.Configuration);
+    if (problems.Count > 0)
+        throw new InvalidOperationException("Unsafe configuration for " + app.Environment.EnvironmentName + ": " + string.Join(" ", problems));
+    await Vyapar.Infrastructure.Persistence.DatabaseRoleGuard.EnsureRowLevelSecurityAppliesAsync(app.Configuration, CancellationToken.None);
+}
+
+app.UseVyaparSecurityHeaders();
 app.UseExceptionHandler();
 app.UseCors("AngularDevelopment");
-app.UseRateLimiter();
 app.UseAuthentication();
+// After authentication so the general API limit is counted per signed-in user rather than per IP.
+app.UseRateLimiter();
 // Must be explicit and after UseAuthentication: otherwise ASP.NET Core auto-inserts authorization at the start
 // of the pipeline, before the bearer token is read, and every [Authorize] endpoint answers 401.
 app.UseAuthorization();
@@ -107,10 +130,26 @@ if (app.Environment.IsDevelopment())
 
 // Local development storage: serve stored files (shop logos) read-only under the configured public path.
 var fileStorage=app.Services.GetRequiredService<IOptions<FileStorageOptions>>().Value;
-if(fileStorage.Provider=="Local")
+var publicPath=new Uri(new Uri("http://placeholder"),fileStorage.PublicBaseUrl).AbsolutePath.TrimEnd('/');
+if(fileStorage.IsS3)
+{
+    // S3: the bucket stays private. Public images are streamed from it here; private keys are never served.
+    app.MapGet(publicPath+"/{**key}",async (string key,Vyapar.Application.Storage.IFileStorageService files,HttpContext context,CancellationToken ct)=>
+    {
+        if(key.StartsWith(Vyapar.Application.Storage.IFileStorageService.PrivatePrefix,StringComparison.OrdinalIgnoreCase)||!PublicMedia.TryGetContentType(key,out var contentType))
+            return Results.NotFound();
+        Stream? stream;
+        try{stream=await files.OpenReadAsync(key,ct);}catch(ArgumentException){return Results.NotFound();}
+        if(stream is null)return Results.NotFound();
+        context.Response.Headers.XContentTypeOptions="nosniff";
+        context.Response.Headers.ContentSecurityPolicy="default-src 'none'";
+        context.Response.Headers.CacheControl="public,max-age=86400";
+        return Results.Stream(stream,contentType);
+    }).AllowAnonymous();
+}
+else
 {
     Directory.CreateDirectory(fileStorage.LocalRootPath);
-    var publicPath=new Uri(new Uri("http://placeholder"),fileStorage.PublicBaseUrl).AbsolutePath.TrimEnd('/');
     // Confidential documents (invoice PDFs) live under the private prefix and are only served by authorized API endpoints.
     var privatePath=publicPath+"/"+Vyapar.Application.Storage.IFileStorageService.PrivatePrefix.TrimEnd('/');
     app.Use(async (context,next)=>
@@ -142,6 +181,11 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
     Predicate = _ => false,
     ResponseWriter = HealthCheckResponseWriter.WriteAsync
 });
+app.MapHealthChecks("/health/background", new HealthCheckOptions
+{
+    Predicate = registration => registration.Tags.Contains("background"),
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync
+});
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = registration => registration.Tags.Contains("ready"),
@@ -157,3 +201,11 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 app.Run();
 
 public partial class Program;
+
+/// <summary>Only image types are served from public storage, so an uploaded file can never be delivered as a page or script.</summary>
+internal static class PublicMedia
+{
+    private static readonly Dictionary<string,string> Types=new(StringComparer.OrdinalIgnoreCase){[".png"]="image/png",[".jpg"]="image/jpeg",[".jpeg"]="image/jpeg",[".webp"]="image/webp"};
+
+    public static bool TryGetContentType(string key,out string contentType)=>Types.TryGetValue(Path.GetExtension(key),out contentType!);
+}

@@ -49,6 +49,7 @@ public interface IOrderRepository
     Task<OrderSkuData?> GetSkuAsync(Guid skuId, CancellationToken cancellationToken);
     Task<List<OrderSkuData>> GetSkusAsync(IReadOnlyCollection<Guid> skuIds, CancellationToken cancellationToken);
     Task<Order?> GetAsync(Guid orderId, CancellationToken cancellationToken);
+    Task<Order?> FindByClientDraftIdAsync(Guid clientDraftId, CancellationToken cancellationToken);
     Task<Order?> GetBulkOrderAsync(Guid orderId, CancellationToken cancellationToken);
     Task LockOrderForUpdateAsync(Guid tenantId, Guid shopId, Guid orderId, CancellationToken cancellationToken);
     Task<(List<OrderListData> Items, int TotalCount)> SearchAsync(OrderSearchCriteria criteria, CancellationToken cancellationToken);

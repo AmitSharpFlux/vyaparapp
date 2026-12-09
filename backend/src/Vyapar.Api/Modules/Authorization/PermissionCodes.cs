@@ -97,6 +97,48 @@ public static class PermissionCodes
 
     /// <summary>Use a customer's credit balance to pay an invoice.</summary>
     public const string CustomerCreditApply = "customer_credit.apply";
+
+    /// <summary>View stock, warehouses, transactions and low-stock items.</summary>
+    public const string InventoryView = "inventory.view";
+
+    /// <summary>Manage warehouses, inventory settings and low-stock thresholds.</summary>
+    public const string InventoryManage = "inventory.manage";
+
+    /// <summary>Record opening stock and stock received.</summary>
+    public const string InventoryStockIn = "inventory.stock_in";
+
+    /// <summary>Request stock adjustments (applied directly when they need no approval).</summary>
+    public const string InventoryAdjust = "inventory.adjust";
+
+    /// <summary>Approve or reject sensitive stock adjustments.</summary>
+    public const string InventoryAdjustmentsApprove = "inventory.adjustments.approve";
+
+    /// <summary>Create, complete and cancel warehouse transfers.</summary>
+    public const string InventoryTransfer = "inventory.transfer";
+
+    /// <summary>View inventory cost and valuation.</summary>
+    public const string InventoryValuationView = "inventory.valuation.view";
+
+    /// <summary>Open the dashboard (sections follow the matching view permissions).</summary>
+    /// <summary>Add staff, change their role, and deactivate or reactivate them.</summary>
+    public const string UsersManage = "users.manage";
+
+    /// <summary>See this business's background events (outbox) and their failures.</summary>
+    public const string BackgroundJobsView = "background_jobs.view";
+
+    /// <summary>Retry failed or dead-lettered background events of this business.</summary>
+    public const string BackgroundJobsManage = "background_jobs.manage";
+
+    /// <summary>Platform monitoring: workers, scheduled jobs and outbox totals across all businesses.</summary>
+    public const string SystemMonitor = "system.monitor";
+
+    public const string DashboardAccess = "dashboard.access";
+
+    /// <summary>Open business reports (each report also needs the view permissions of its data).</summary>
+    public const string ReportsAccess = "reports.access";
+
+    /// <summary>Export reports to CSV, Excel and PDF.</summary>
+    public const string ReportsExport = "reports.export";
 }
 
 /// <summary>Fixed identifiers of seeded system roles.</summary>

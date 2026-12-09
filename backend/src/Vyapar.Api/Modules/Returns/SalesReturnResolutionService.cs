@@ -171,7 +171,7 @@ public sealed class SalesReturnResolutionService(
 
     /// <summary>
     /// Completes a fully settled return. Stock is applied through the inventory gateway: with inventory disabled
-    /// nothing is tracked; with it enabled the recorded dispositions wait for the inventory module.
+    /// nothing is tracked; with it enabled the recorded dispositions are posted to stock in the default warehouse.
     /// </summary>
     public async Task<SalesReturnResponse> CompleteAsync(Guid salesReturnId, SalesReturnRemarkRequest request, CancellationToken ct)
     {

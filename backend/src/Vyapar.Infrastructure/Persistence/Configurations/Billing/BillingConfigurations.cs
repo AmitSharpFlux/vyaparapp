@@ -46,7 +46,7 @@ public sealed class DocumentNumberSequenceConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("document_number_sequences", t =>
         {
-            t.HasCheckConstraint("ck_document_number_sequences_type", "document_type IN ('invoice','payment','sales_return','credit_note','refund')");
+            t.HasCheckConstraint("ck_document_number_sequences_type", "document_type IN ('invoice','payment','sales_return','credit_note','refund','inventory_adjustment','warehouse_transfer')");
             t.HasCheckConstraint("ck_document_number_sequences_last_value", "last_value >= 0");
         });
         builder.HasKey(x => new { x.TenantId, x.ShopId, x.DocumentType, x.PeriodKey });
@@ -209,6 +209,8 @@ public sealed class InvoiceItemConfiguration : IEntityTypeConfiguration<InvoiceI
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.InvoiceId, x.LineNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.OrderId, x.OrderItemId });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.ProductSkuId });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.ProductId });
     }
 }
 

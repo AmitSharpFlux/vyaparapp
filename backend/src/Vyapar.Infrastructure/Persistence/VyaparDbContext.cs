@@ -1,3 +1,6 @@
+using Vyapar.Domain.Entities.Inventory;
+using Vyapar.Domain.Entities.Background;
+using Vyapar.Domain.Entities.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Vyapar.Application.Common.Interfaces;
 using Vyapar.Domain.Entities.Authentication;
@@ -8,6 +11,7 @@ using Vyapar.Domain.Entities.Billing;
 using Vyapar.Domain.Entities.Orders;
 using Vyapar.Domain.Entities.Pricing;
 using Vyapar.Domain.Entities.Products;
+using Vyapar.Domain.Entities.Reports;
 using Vyapar.Domain.Entities.Returns;
 using Vyapar.Domain.Entities.Shops;
 using Vyapar.Domain.Entities.Tenants;
@@ -76,6 +80,13 @@ public sealed class VyaparDbContext(DbContextOptions<VyaparDbContext> options, I
     public DbSet<PaymentMethod> PaymentMethods => Set<PaymentMethod>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<InventoryStock> InventoryStock => Set<InventoryStock>();
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
+    public DbSet<InventoryAdjustment> InventoryAdjustments => Set<InventoryAdjustment>();
+    public DbSet<WarehouseTransfer> WarehouseTransfers => Set<WarehouseTransfer>();
+    public DbSet<WarehouseTransferItem> WarehouseTransferItems => Set<WarehouseTransferItem>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<SalesReturn> SalesReturns => Set<SalesReturn>();
     public DbSet<SalesReturnItem> SalesReturnItems => Set<SalesReturnItem>();
     public DbSet<SalesReturnApproval> SalesReturnApprovals => Set<SalesReturnApproval>();
@@ -87,6 +98,13 @@ public sealed class VyaparDbContext(DbContextOptions<VyaparDbContext> options, I
     public DbSet<CustomerCreditTransaction> CustomerCreditTransactions => Set<CustomerCreditTransaction>();
     public DbSet<RefundTransaction> RefundTransactions => Set<RefundTransaction>();
     public DbSet<ReplacementOrder> ReplacementOrders => Set<ReplacementOrder>();
+    public DbSet<ReportExport> ReportExports => Set<ReportExport>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+    public DbSet<ScheduledJobRun> ScheduledJobRuns => Set<ScheduledJobRun>();
+    public DbSet<WorkerInstance> WorkerInstances => Set<WorkerInstance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -140,6 +158,19 @@ public sealed class VyaparDbContext(DbContextOptions<VyaparDbContext> options, I
             tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
         modelBuilder.Entity<PaymentAllocation>().HasQueryFilter(x =>
             tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<Warehouse>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<InventoryStock>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<InventoryTransaction>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<InventoryAdjustment>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<WarehouseTransfer>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<WarehouseTransferItem>().HasQueryFilter(x =>
+            tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        modelBuilder.Entity<OutboxMessage>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);
         modelBuilder.Entity<SalesReturn>().HasQueryFilter(x =>
             tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
         modelBuilder.Entity<SalesReturnItem>().HasQueryFilter(x =>
@@ -162,6 +193,11 @@ public sealed class VyaparDbContext(DbContextOptions<VyaparDbContext> options, I
             tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
         modelBuilder.Entity<ReplacementOrder>().HasQueryFilter(x =>
             tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId && x.ShopId == tenant.CurrentShopId);
+        // Tenant-wide: a user sees their own exports of every shop they report on.
+        modelBuilder.Entity<ReportExport>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);
+        modelBuilder.Entity<Notification>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);
+        modelBuilder.Entity<NotificationPreference>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);
+        modelBuilder.Entity<EmailMessage>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);
         modelBuilder.Entity<CustomerType>().HasQueryFilter(x =>
             x.TenantId == null || (tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId));
         modelBuilder.Entity<Customer>().HasQueryFilter(x => tenant.IsTenantResolved && x.TenantId == tenant.CurrentTenantId);

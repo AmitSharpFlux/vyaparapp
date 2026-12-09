@@ -23,6 +23,35 @@ Login is limited to five requests per minute per rate-limiter partition. Forgot-
 
 Seeded roles: SaaS Admin, Shop Owner, Shop Manager, Cashier, Sales Staff, and Inventory Manager. Seeded permissions cover dashboard, customer, product, pricing, order, bulk order, invoice, payment, return, inventory, user, shop-settings, shop (`shops.view`, `shops.manage`), and reporting operations. See [shop-management.md](shop-management.md#permissions) for the shop permission matrix and [customer-management.md](customer-management.md#permissions) for the customer matrix (`customers.view/create/update/delete/import/export/credit.manage`), and [product-catalogue.md](product-catalogue.md#permissions) for the catalogue matrix (`products.view/create/update/delete`, `products.categories.manage`, `products.attributes.manage`, `products.images.manage`), and [product-variants-skus.md](product-variants-skus.md#permissions) for variants, SKUs, units and packaging (`products.variants.view/manage`, `products.skus.view/manage`, `products.units.manage`, `products.packaging.manage`), and [pricing.md](pricing.md#permissions) for pricing (`pricing.view`, `pricing.manage`, `pricing.history.view`, `pricing.bulk_update`, `pricing.import`, `pricing.export`), and [customer-pricing.md](customer-pricing.md#permissions) for customer pricing (`customer_pricing.view`, `customer_pricing.manage`, `customer_type_pricing.manage`, `customer_price_list.assign`, `customer_pricing.history.view`, `pricing.override`), and [invoices-payments.md](invoices-payments.md#permissions) for billing (`invoices.view`, `invoices.create`, `invoices.cancel`, `invoices.numbering.manage`, `payments.view`, `payments.record`, `payments.reverse`, `payment_methods.manage`). Cashiers can issue invoices and record payments but cannot cancel invoices, reverse payments, or change numbering and payment methods. See [sales-returns.md](sales-returns.md#permissions) for returns (`returns.view`, `returns.create`, `returns.approve`, `returns.resolve`, `customer_credit.view`, `customer_credit.apply`). Cashiers and sales staff can raise returns, but only owners and managers approve and settle them. Cashiers can also view and apply customer credit.
 
+Inventory codes (`inventory.view`, `inventory.manage`, `inventory.stock_in`, `inventory.adjust`, `inventory.adjustments.approve`, `inventory.transfer`, `inventory.valuation.view`) and their role mapping are listed in [inventory.md](inventory.md#permissions).
+
+Reporting codes (`dashboard.access`, `reports.access`, `reports.export`) are described in [reports.md](reports.md#api). Each report also needs the view permission of the data it shows, and each dashboard section follows its own view permission. Cashiers and sales staff see the dashboard but not reports; the inventory manager sees only inventory reports.
+
+## Staff management
+
+Owners (`users.manage`) manage who can sign in to the business on the **Business → Staff** screen (`/staff`):
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/v1/staff` | Members of the current business, with role and status |
+| `GET /api/v1/staff/roles` | Roles that can be given (every seeded role except SaaS Admin) |
+| `POST /api/v1/staff` | Add a person with a role. A new email needs an initial password (at least 10 characters). An email that already has a sign-in is linked and keeps its password. `409 already_member` if they are already active. |
+| `PUT /api/v1/staff/{userId}/role` | Change the role (one role per business) |
+| `PUT /api/v1/staff/{userId}/status` | Deactivate or reactivate the membership |
+
+**Deactivation**
+- It affects this business only: the person's refresh tokens for it are revoked, and their next request is refused with `401`.
+- Their sign-in keeps working for any other business they belong to.
+
+**Refusals (`409`)**
+- Nobody can change or deactivate their own membership (`own_account`).
+- The business always keeps at least one active owner (`last_owner`).
+- An inactive member must be reactivated before their role can change (`member_inactive`).
+
+**Choosing a business**
+- `select-tenant` and the business list read each business and its shops inside that business's own tenant context, and only after confirming the membership.
+- Before this fix, row-level security hid every shop from a non-superuser database role, so choosing a business failed.
+
 Route guards accept one or more codes: `permissionGuard(a, b)` allows navigation when the user holds any of them.
 
 Services check permissions with `PermissionGuard`. A missing permission returns `403 Forbidden`, which the client does not treat as an expired session. `401` is reserved for authentication and membership failures.

@@ -55,6 +55,8 @@ public static class DocumentSequenceTypes
     public const string SalesReturn = "sales_return";
     public const string CreditNote = "credit_note";
     public const string Refund = "refund";
+    public const string InventoryAdjustment = "inventory_adjustment";
+    public const string WarehouseTransfer = "warehouse_transfer";
 }
 
 /// <summary>

@@ -4,6 +4,7 @@ using Vyapar.Application.Common.Exceptions;
 using Vyapar.Application.Common.Interfaces;
 using Vyapar.Application.Shops;
 using Vyapar.Domain.Entities.Shops;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Shops;
 
@@ -12,7 +13,8 @@ namespace Vyapar.Api.Modules.Shops;
 /// not duplicated: tax settings read and write <c>shops.gst_number</c>. GST rate and product tax data
 /// are managed by the GST module.
 /// </summary>
-public sealed class ShopSettingsService(IShopRepository shops, ITenantContext tenant, PermissionGuard guard, ShopService shopService)
+public sealed class ShopSettingsService(
+    IShopRepository shops, ITenantContext tenant, PermissionGuard guard, ShopService shopService, Inventory.InventoryContext inventory, ITenantCache cache)
 {
     public Task<ShopSettingsResponse> GetCurrentAsync(CancellationToken cancellationToken) =>
         GetAsync(tenant.CurrentShopId ?? throw new PermissionDeniedException("Select a business before performing this action."), cancellationToken);
@@ -20,6 +22,12 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
     public async Task<ShopSettingsResponse> GetAsync(Guid shopId, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.ShopsView, cancellationToken);
+        return await cache.GetOrCreateAsync($"shop-settings:{shopId:N}", [CacheRegion.Settings], perShop: false,
+            ct => LoadAsync(shopId, ct), cancellationToken);
+    }
+
+    private async Task<ShopSettingsResponse> LoadAsync(Guid shopId, CancellationToken cancellationToken)
+    {
         var shop = await FindAsync(shopId, cancellationToken);
 
         // Shops created before settings existed get default values until settings are first saved.
@@ -70,6 +78,9 @@ public sealed class ShopSettingsService(IShopRepository shops, ITenantContext te
         settings.InventoryEnabled = request.Inventory.InventoryEnabled;
         settings.AllowNegativeStock = request.Inventory.AllowNegativeStock;
         settings.UpdatedAt = DateTimeOffset.UtcNow;
+        // Switching inventory on in the active shop gives it a default warehouse now; other shops get one on first use.
+        if (settings.InventoryEnabled && shopId == tenant.CurrentShopId)
+            await inventory.DefaultWarehouseAsync(settings, cancellationToken);
 
         await shops.SaveChangesAsync(cancellationToken);
         return Map(shop, settings, isPersisted: true);

@@ -1,8 +1,9 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, from, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { AuthenticationService } from '../../../core/auth/authentication.service';
 import { CustomerService } from '../../customers/customer.service';
 import { CustomerListItem, CustomerType } from '../../customers/customer.models';
@@ -11,10 +12,16 @@ import { ProductSku } from '../../products/product-sku.models';
 import { BulkOrderService } from '../bulk-order.service';
 import { CreateOrderInput, Order, OrderItemInput, OrderPermissions } from '../order.models';
 import { OrderService } from '../order.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { translate } from '../../../core/i18n/translation.service';
+import { ConnectivityService } from '../../../core/pwa/connectivity.service';
+import { ToastService } from '../../../core/pwa/toast.service';
+import { OfflineCatalogueService } from '../offline/offline-catalogue.service';
+import { OfflineDraftService } from '../offline/offline-draft.service';
 
 @Component({
   selector: 'app-order-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './order-form.component.html',
 })
 export class OrderFormComponent implements OnInit {
@@ -27,6 +34,10 @@ export class OrderFormComponent implements OnInit {
   private readonly skuService = inject(ProductSkuService);
   private readonly auth = inject(AuthenticationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly connectivity = inject(ConnectivityService);
+  private readonly offlineCatalogue = inject(OfflineCatalogueService);
+  private readonly offlineDrafts = inject(OfflineDraftService);
+  private readonly toasts = inject(ToastService);
 
   protected readonly permissions = OrderPermissions;
   protected readonly can = (code: string) => this.auth.hasPermission(code);
@@ -46,6 +57,11 @@ export class OrderFormComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly skuError = signal<string | null>(null);
   private readonly skuLabels = new Map<string, string>();
+  /**
+   * Offline, a new (non-bulk) order is saved on this device as a draft and synced later. Editing existing orders,
+   * bulk orders and new customers need the server, so they stay unavailable offline.
+   */
+  protected readonly offlineDraftMode = computed(() => !this.connectivity.online() && !this.orderId() && !this.bulkMode());
 
   protected readonly form = this.fb.group({
     fulfillmentType: this.fb.nonNullable.control<'delivery' | 'collection'>('collection'),
@@ -77,15 +93,17 @@ export class OrderFormComponent implements OnInit {
   constructor() {
     this.customerService.types().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (types) => this.customerTypes.set(types),
-      error: () => this.error.set('Customer types could not be loaded.'),
+      error: () => { if (this.connectivity.online()) this.error.set('Customer types could not be loaded.'); },
     });
     this.customerSearch.valueChanges.pipe(
       startWith(''),
       debounceTime(250),
       map((value) => value.trim()),
       distinctUntilChanged(),
-      switchMap((search) => this.customerService.search({ search: search || undefined, scope: 'shop', isActive: true, page: 1, pageSize: 15 })
-        .pipe(catchError(() => of(null)))),
+      switchMap((search) => this.connectivity.online()
+        ? this.customerService.search({ search: search || undefined, scope: 'shop', isActive: true, page: 1, pageSize: 15 })
+            .pipe(catchError((error: unknown) => isOffline(error) ? this.offlineCustomers(search) : of(null)))
+        : this.offlineCustomers(search)),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((result) => {
       if (result) this.customers.set(result.items);
@@ -94,20 +112,28 @@ export class OrderFormComponent implements OnInit {
       debounceTime(250),
       map((value) => value.trim()),
       distinctUntilChanged(),
-      switchMap((search) => search
-        ? this.skuService.search({ search, isActive: true, page: 1, pageSize: 20 }).pipe(catchError(() => of(null)))
-        : of(null)),
+      switchMap((search) => !search
+        ? of(null)
+        : this.connectivity.online()
+          ? this.skuService.search({ search, isActive: true, page: 1, pageSize: 20 })
+              .pipe(catchError((error: unknown) => isOffline(error) ? this.offlineSkus(search) : of(null)))
+          : this.offlineSkus(search)),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe((result) => {
       this.skuCandidates.set(result?.items ?? []);
-      this.skuError.set(result ? null : 'Enter a search term to find an exact SKU.');
+      this.skuError.set(result
+        ? (this.offlineDraftMode() && !result.items.length && !this.offlineCatalogue.info().skus ? translate('drafts.noCatalogue') : null)
+        : 'Enter a search term to find an exact SKU.');
     });
   }
 
   ngOnInit(): void {
     this.bulkMode.set(this.route.snapshot.data['bulkOrder'] === true);
     const id = this.route.snapshot.paramMap.get('orderId');
-    if (!id) return;
+    if (!id) {
+      void this.offlineCatalogue.refreshInfo();
+      return;
+    }
     this.orderId.set(id);
     this.loading.set(true);
     const request = this.bulkMode()
@@ -251,6 +277,10 @@ export class OrderFormComponent implements OnInit {
       this.error.set('Complete the delivery address before saving.');
       return;
     }
+    if (this.offlineDraftMode()) {
+      void this.saveOffline(input);
+      return;
+    }
     this.saving.set(true);
     this.error.set(null);
     const bulkInput = { ...input, customerId: this.order()?.customerId ?? input.customerId };
@@ -268,9 +298,40 @@ export class OrderFormComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.saving.set(false);
+        // The connection dropped while saving a new order: keep it as an offline draft instead of losing it.
+        if (isOffline(error) && !this.orderId() && !this.bulkMode() && !this.newCustomerMode()) {
+          void this.saveOffline(input);
+          return;
+        }
         this.error.set(serverMessage(error) ?? 'Order could not be saved. Check customer, SKU and pricing details.');
       },
     });
+  }
+
+  /** Saves the order on this device; it is created on the server as a draft when the connection returns. */
+  private async saveOffline(input: CreateOrderInput & { expectedFulfillmentDate: string | null }): Promise<void> {
+    if (this.newCustomerMode() || input.newCustomer) {
+      this.error.set(translate('drafts.newCustomerOffline'));
+      return;
+    }
+    this.saving.set(true);
+    try {
+      await this.offlineDrafts.save(input, this.selectedCustomerLabel(), input.items.map((line) => `${this.labelFor(line.productSkuId)} × ${line.quantity}`));
+      this.toasts.show(translate('drafts.savedOffline'), { tone: 'success' });
+      void this.router.navigate(['/orders/offline-drafts']);
+    } catch {
+      this.error.set(translate('common.somethingWrong'));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private offlineCustomers(search: string): Observable<{ items: CustomerListItem[] }> {
+    return from(this.offlineCatalogue.searchCustomers(search)).pipe(map((items) => ({ items })));
+  }
+
+  private offlineSkus(search: string): Observable<{ items: ProductSku[] }> {
+    return from(this.offlineCatalogue.searchSkus(search)).pipe(map((items) => ({ items })));
   }
 
   private addLine(
@@ -289,6 +350,10 @@ export class OrderFormComponent implements OnInit {
     }));
   }
 
+}
+
+function isOffline(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 0;
 }
 
 function serverMessage(error: unknown): string | null {

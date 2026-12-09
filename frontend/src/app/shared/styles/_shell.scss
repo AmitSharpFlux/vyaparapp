@@ -1,0 +1,173 @@
+// Application shell: account menu, connection indicator and the mobile bottom navigation (Prompt 19).
+// Global (not component) styles to keep the shell component's stylesheet within its size budget.
+
+app-application-shell {
+  .navigation-count {
+    min-width: 20px;
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 10px;
+    color: #123c2c;
+    background: #f2c75c;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .environment-indicator.offline {
+    background: #f2a65c;
+    box-shadow: 0 0 0 4px rgb(242 166 92 / 15%);
+  }
+
+  .header-title {
+    min-width: 0;
+
+    strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .account {
+    position: relative;
+  }
+
+  .account-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    display: grid;
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid #e3e9e2;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgb(15 50 37 / 14%);
+
+    a,
+    button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 10px;
+      color: #1d3025;
+      background: none;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background: #f1f6f1;
+      }
+    }
+  }
+
+  .account-email {
+    margin: 4px 12px 8px;
+    overflow: hidden;
+    color: #6c7a71;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+  }
+
+  .bottom-navigation {
+    display: none;
+  }
+
+  @media (max-width: 850px) {
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      height: 64px;
+      gap: 10px;
+    }
+
+    .header-end {
+      gap: 8px;
+    }
+
+    .main-content {
+      padding-top: 22px;
+      // Room for the bottom navigation.
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-navigation {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 25;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      border-top: 1px solid #e3e9e2;
+      background: rgb(255 255 255 / 96%);
+      backdrop-filter: blur(14px);
+
+      a,
+      button {
+        display: grid;
+        flex: 1 1 0;
+        justify-items: center;
+        gap: 2px;
+        min-width: 0;
+        min-height: 52px;
+        padding: 6px 2px;
+        border: 0;
+        border-radius: 12px;
+        color: #5b6b60;
+        background: none;
+        font: inherit;
+        font-size: 0.7rem;
+        text-decoration: none;
+        cursor: pointer;
+
+        span {
+          font-size: 1.2rem;
+          line-height: 1.1;
+        }
+
+        &.active {
+          color: #123c2c;
+          font-weight: 700;
+          background: #edf5ee;
+        }
+      }
+
+      .primary span {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 50%;
+        color: #123c2c;
+        background: #f2c75c;
+      }
+    }
+  }
+
+  @media (max-width: 520px) {
+    .header-title p {
+      display: none;
+    }
+
+    .header {
+      padding-right: 12px;
+      padding-left: 12px;
+    }
+
+    .main-content {
+      padding-right: 14px;
+      padding-left: 14px;
+    }
+  }
+}

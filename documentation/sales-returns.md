@@ -67,10 +67,15 @@ The first settlement automatically issues the credit note if it does not exist y
 
 `POST /returns/{id}/stock-dispositions` records the condition of returned units: `good` (restockable), `damaged`, `defective` or `supplier_return`. It can include a location and notes, and quantities may be split across conditions. The total per line cannot exceed the returned quantity (`disposition_exceeds_return`).
 
-**Inventory.** The repository has no inventory module yet. At completion, `IReturnInventoryGateway` is called:
-- the current implementation, `DeferredReturnInventoryGateway`, records `pending_inventory_module` for good units when inventory is enabled, and `not_tracked` otherwise;
-- returns therefore work the same with inventory on or off;
-- once the inventory module exists, only the gateway needs replacing so that good units are restocked.
+**Inventory.** At completion, `IReturnInventoryGateway` is called. Since Prompt 16 it is `InventoryReturnGateway`:
+- with inventory on, it posts the dispositions to the default warehouse, linked to the return, and records `applied`:
+  - good units go back to sellable stock;
+  - damaged and defective units are kept in their own buckets;
+  - supplier-return units are received and written out again;
+- with inventory off, it records `not_tracked`, and returns work exactly as before;
+- returns completed before Prompt 16 keep their `pending_inventory_module` status and are not back-posted.
+
+See [inventory.md](inventory.md#return-integration).
 
 ### Completion
 

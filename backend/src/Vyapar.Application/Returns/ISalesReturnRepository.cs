@@ -61,9 +61,8 @@ public interface ISalesReturnRepository
 }
 
 /// <summary>
-/// Applies the stock outcome of a completed return. The application has no inventory module yet: the default
-/// implementation records nothing and reports whether stock would have been tracked, so a future module can plug in
-/// here without changing the return workflow.
+/// Applies the stock outcome of a completed return: posts its dispositions to inventory when the shop tracks
+/// stock (see the inventory module), otherwise records that nothing is tracked.
 /// </summary>
 public interface IReturnInventoryGateway
 {

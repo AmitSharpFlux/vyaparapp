@@ -1,0 +1,188 @@
+# Production / staging stack. Same file for both; each environment has its own env file and domain.
+#
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env/production.env pull
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env/production.env run --rm migrate
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env/production.env up -d
+#
+# Images come from the registry (built by CI); nothing here contains a secret. With a managed PostgreSQL or
+# Redis, drop those services (profile "bundled-db" / "bundled-redis") and point the variables at the managed ones.
+name: vyapar-${VYAPAR_ENVIRONMENT:-production}
+
+x-app-env: &app-env
+  ConnectionStrings__VyaparDatabase: "Host=${PGHOST:-postgres};Port=${PGPORT:-5432};Database=${PGDATABASE:-vyapar};Username=${VYAPAR_APP_DB_USER};Password=${VYAPAR_APP_DB_PASSWORD};SSL Mode=${PG_SSL_MODE:-Disable};Maximum Pool Size=50"
+  Redis__Configuration: "${REDIS_CONFIGURATION:-redis:6379,abortConnect=false,password=${REDIS_PASSWORD}}"
+  Redis__InstanceName: "vyapar:${VYAPAR_ENVIRONMENT:-production}:"
+  Jwt__Issuer: "${JWT_ISSUER:-Vyapar.Api}"
+  Jwt__Audience: "${JWT_AUDIENCE:-Vyapar.Web}"
+  Jwt__SigningKey: "${JWT_SIGNING_KEY}"
+  FileStorage__Provider: "${FILE_STORAGE_PROVIDER:-S3}"
+  FileStorage__PublicBaseUrl: "https://${VYAPAR_DOMAIN}/media"
+  FileStorage__S3__BucketName: "${S3_BUCKET}"
+  FileStorage__S3__Region: "${S3_REGION:-ap-south-1}"
+  FileStorage__S3__ServiceUrl: "${S3_SERVICE_URL:-}"
+  FileStorage__S3__ForcePathStyle: "${S3_FORCE_PATH_STYLE:-false}"
+  FileStorage__S3__AccessKey: "${S3_ACCESS_KEY:-}"
+  FileStorage__S3__SecretKey: "${S3_SECRET_KEY:-}"
+  FileStorage__S3__KeyPrefix: "${S3_KEY_PREFIX:-}"
+  Email__Provider: "${EMAIL_PROVIDER:-Smtp}"
+  Email__FromAddress: "${EMAIL_FROM}"
+  Email__Smtp__Host: "${SMTP_HOST}"
+  Email__Smtp__Port: "${SMTP_PORT:-587}"
+  Email__Smtp__UserName: "${SMTP_USER:-}"
+  Email__Smtp__Password: "${SMTP_PASSWORD:-}"
+  Email__Smtp__UseSsl: "${SMTP_USE_SSL:-true}"
+  Push__Provider: "${PUSH_PROVIDER:-None}"
+  Push__Fcm__ProjectId: "${FCM_PROJECT_ID:-}"
+  Push__Fcm__ServiceAccountJson: "${FCM_SERVICE_ACCOUNT_JSON:-}"
+  Push__Fcm__Web__ApiKey: "${FCM_WEB_API_KEY:-}"
+  Push__Fcm__Web__AuthDomain: "${FCM_WEB_AUTH_DOMAIN:-}"
+  Push__Fcm__Web__ProjectId: "${FCM_PROJECT_ID:-}"
+  Push__Fcm__Web__MessagingSenderId: "${FCM_WEB_SENDER_ID:-}"
+  Push__Fcm__Web__AppId: "${FCM_WEB_APP_ID:-}"
+  Push__Fcm__Web__VapidKey: "${FCM_WEB_VAPID_KEY:-}"
+  App__PublicUrl: "https://${VYAPAR_DOMAIN}"
+  Logging__LogLevel__Default: "${LOG_LEVEL:-Information}"
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      VYAPAR_DOMAIN: ${VYAPAR_DOMAIN:?VYAPAR_DOMAIN is required}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api: { condition: service_healthy }
+      web: { condition: service_healthy }
+    networks: [edge]
+
+  web:
+    image: ${REGISTRY:-ghcr.io/amitsharpflux}/vyapar-web:${VYAPAR_VERSION:?VYAPAR_VERSION is required}
+    restart: unless-stopped
+    environment:
+      MEDIA_ORIGIN: ${MEDIA_ORIGIN:-}
+    read_only: true
+    tmpfs: ["/var/cache/nginx", "/var/run", "/etc/nginx/conf.d", "/tmp"]
+    networks: [edge]
+
+  api:
+    image: ${REGISTRY:-ghcr.io/amitsharpflux}/vyapar-api:${VYAPAR_VERSION}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      AllowedHosts: "${VYAPAR_DOMAIN};localhost"
+      Cors__AllowedOrigins__0: "https://${VYAPAR_DOMAIN}"
+      Security__BehindReverseProxy: "true"
+      Security__TrustedProxies__0: "172.28.0.0/16"
+    volumes:
+      - app-storage:/data/storage   # only used when FILE_STORAGE_PROVIDER=Local
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+    networks: [edge, backend]
+
+  worker:
+    image: ${REGISTRY:-ghcr.io/amitsharpflux}/vyapar-worker:${VYAPAR_VERSION}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+    volumes:
+      - app-storage:/data/storage
+    read_only: true
+    tmpfs: ["/tmp"]
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [backend]
+
+  # One-off job: docker compose ... run --rm migrate  (backs up, applies migrations, refreshes grants).
+  migrate:
+    image: ${REGISTRY:-ghcr.io/amitsharpflux}/vyapar-migrations:${VYAPAR_VERSION}
+    profiles: ["jobs"]
+    environment:
+      PGHOST: ${PGHOST:-postgres}
+      PGPORT: ${PGPORT:-5432}
+      PGDATABASE: ${PGDATABASE:-vyapar}
+      PGUSER: ${PG_OWNER_USER:?PG_OWNER_USER is required}
+      PGPASSWORD: ${PG_OWNER_PASSWORD:?PG_OWNER_PASSWORD is required}
+      PGSSLMODE: ${PG_SSL_MODE_LIBPQ:-}
+      VYAPAR_APP_DB_USER: ${VYAPAR_APP_DB_USER:?VYAPAR_APP_DB_USER is required}
+      VYAPAR_APP_DB_PASSWORD: ${VYAPAR_APP_DB_PASSWORD:?VYAPAR_APP_DB_PASSWORD is required}
+      BACKUP_BEFORE_MIGRATE: "true"
+    volumes:
+      - backups:/backups
+    networks: [backend]
+
+  postgres:
+    image: postgres:18-alpine
+    profiles: ["bundled-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-vyapar}
+      POSTGRES_USER: ${PG_OWNER_USER}
+      POSTGRES_PASSWORD: ${PG_OWNER_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_OWNER_USER} -d ${PGDATABASE:-vyapar}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  redis:
+    image: redis:8-alpine
+    profiles: ["bundled-redis"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [backend]
+
+  backup:
+    image: ${REGISTRY:-ghcr.io/amitsharpflux}/vyapar-backup:${VYAPAR_VERSION}
+    restart: unless-stopped
+    environment:
+      PGHOST: ${PGHOST:-postgres}
+      PGPORT: ${PGPORT:-5432}
+      PGDATABASE: ${PGDATABASE:-vyapar}
+      PGUSER: ${PG_OWNER_USER}
+      PGPASSWORD: ${PG_OWNER_PASSWORD}
+      BACKUP_SCHEDULE: ${BACKUP_SCHEDULE:-30 20 * * *}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_S3_URI: ${BACKUP_S3_URI:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_KEY:-}
+      AWS_DEFAULT_REGION: ${S3_REGION:-ap-south-1}
+      AWS_ENDPOINT_URL: ${BACKUP_S3_ENDPOINT:-}
+    volumes:
+      - backups:/backups
+    networks: [backend]
+
+networks:
+  edge:
+    ipam:
+      config: [{ subnet: 172.28.0.0/16 }]
+  backend:
+    internal: false
+
+volumes:
+  caddy-data:
+  caddy-config:
+  app-storage:
+  backups:
+  postgres-data:
+  redis-data:

@@ -26,7 +26,7 @@
       <article class="ui-card shop-card" [class.inactive]="!shop.isActive">
         <div class="identity" (click)="open(shop.shopId)">
           <div class="ui-logo ui-logo-small">
-            @if (shop.logoUrl) { <img [src]="shop.logoUrl" alt="" /> } @else { {{ shop.shopName.charAt(0) }} }
+            @if (shop.logoUrl) { <img [src]="shop.logoUrl" alt="" loading="lazy" /> } @else { {{ shop.shopName.charAt(0) }} }
           </div>
           <div>
             <h2>{{ shop.shopName }}</h2>

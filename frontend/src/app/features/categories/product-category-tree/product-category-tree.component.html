@@ -38,7 +38,7 @@
   <aside class="ui-card details">
     @if (selected(); as c) {
       <div class="ui-logo">
-        @if (c.imageUrl) { <img [src]="c.imageUrl" alt="" /> } @else { {{ c.categoryName.charAt(0) }} }
+        @if (c.imageUrl) { <img [src]="c.imageUrl" alt="" loading="lazy" /> } @else { {{ c.categoryName.charAt(0) }} }
       </div>
       <p class="ui-eyebrow">{{ c.path.slice(0, -1).join(' › ') || 'Top level' }}</p>
       <h2>{{ c.categoryName }}</h2>

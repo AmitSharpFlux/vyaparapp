@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;using Npgsql;using Vyapar.Infrastructure.Per
 namespace Vyapar.Infrastructure.IntegrationTests;
 public sealed class DatabaseFoundationTests
 {
- private static readonly string Admin=$"Host=localhost;Port={Environment.GetEnvironmentVariable("VYAPAR_TEST_POSTGRES_PORT")??"55432"};Database=postgres;Username=vyapar;Password=vyapar_local_only";
- private static readonly string Test=$"Host=localhost;Port={Environment.GetEnvironmentVariable("VYAPAR_TEST_POSTGRES_PORT")??"55432"};Database=vyapar_prompt03_tests;Username=vyapar;Password=vyapar_local_only";
+ private static readonly string Admin=TestDatabase.For("postgres");
+ private static readonly string Test=TestDatabase.For("vyapar_prompt03_tests");
  [Fact]
  public async Task InitialMigrationConstraintsAndRlsWorkOnCleanPostgresql()
  {

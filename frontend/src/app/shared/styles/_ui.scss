@@ -451,3 +451,93 @@
     flex: 1 1 auto;
   }
 }
+
+// ---------------------------------------------------------------- Prompt 19: shared states and mobile layout
+
+.ui-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Loading indicator (see LoadingStateComponent).
+.ui-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #d5e0d7;
+  border-top-color: #285b43;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: ui-spin 0.8s linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.ui-skeleton {
+  display: block;
+  height: 14px;
+  margin: 8px 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #edf2ec 25%, #f6f9f5 50%, #edf2ec 75%);
+  background-size: 200% 100%;
+  animation: ui-skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes ui-skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.ui-empty-icon {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.ui-alert-info {
+  border-color: #cfe0f3;
+  color: #1f4a73;
+  background: #eef5fc;
+}
+
+// Small screens: wide tables scroll sideways inside their card instead of widening the page,
+// and touch targets get a comfortable minimum size.
+@media (max-width: 720px) {
+  .ui-table:not(.ui-table-stack) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ui-btn,
+  button.ui-btn,
+  a.ui-btn {
+    min-height: 44px;
+  }
+
+  .ui-page-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ui-page-heading h1 {
+    font-size: 1.45rem;
+  }
+}

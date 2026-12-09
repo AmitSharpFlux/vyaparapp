@@ -3,6 +3,7 @@ using Vyapar.Api.Modules.Billing.DTOs;
 using Vyapar.Application.Billing;
 using Vyapar.Application.Common.Exceptions;
 using Vyapar.Domain.Entities.Billing;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Billing;
 
@@ -10,14 +11,17 @@ namespace Vyapar.Api.Modules.Billing;
 /// Per-shop payment methods. Cash, UPI, bank transfer, card and cheque are created on first use; shops can rename,
 /// reorder or deactivate them and add their own. Methods are never deleted because payments reference them.
 /// </summary>
-public sealed class PaymentMethodService(IBillingRepository billing, BillingSupport support, PermissionGuard guard)
+public sealed class PaymentMethodService(IBillingRepository billing, BillingSupport support, PermissionGuard guard, ITenantCache cache)
 {
     public async Task<IReadOnlyList<PaymentMethodResponse>> ListAsync(bool includeInactive, CancellationToken ct)
     {
         await guard.RequireAnyAsync(ct, PermissionCodes.PaymentsRecord, PermissionCodes.PaymentsView, PermissionCodes.PaymentMethodsManage);
-        await billing.EnsureDefaultPaymentMethodsAsync(support.TenantId, support.ShopId, ct);
-        return (await billing.GetPaymentMethodsAsync(support.ShopId, ct))
-            .Where(x => includeInactive || x.IsActive).Select(Map).ToList();
+        return await cache.GetOrCreateAsync($"payment-methods:{includeInactive}", [CacheRegion.Settings], perShop: true, async token =>
+        {
+            await billing.EnsureDefaultPaymentMethodsAsync(support.TenantId, support.ShopId, token);
+            return (IReadOnlyList<PaymentMethodResponse>)(await billing.GetPaymentMethodsAsync(support.ShopId, token))
+                .Where(x => includeInactive || x.IsActive).Select(Map).ToList();
+        }, ct);
     }
 
     public async Task<PaymentMethodResponse> CreateAsync(CreatePaymentMethodRequest request, CancellationToken ct)

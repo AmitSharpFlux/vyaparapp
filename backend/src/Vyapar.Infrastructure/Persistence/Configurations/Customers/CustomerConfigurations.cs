@@ -144,6 +144,7 @@ public sealed class CustomerShopMappingConfiguration : IEntityTypeConfiguration<
         // Unique key, also the target of shop-scoped customer pricing (a customer must be linked to the shop).
         builder.HasAlternateKey(x => new { x.TenantId, x.CustomerId, x.ShopId }).HasName("ux_customer_shop_mappings_customer_shop");
         builder.HasIndex(x => new { x.TenantId, x.ShopId }).HasDatabaseName("ix_customer_shop_mappings_tenant_id_shop_id");
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CreatedAt }).HasDatabaseName("ix_customer_shop_mappings_tenant_id_shop_id_created_at");
     }
 }
 

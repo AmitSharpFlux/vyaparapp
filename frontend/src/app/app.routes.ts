@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { authenticationGuard } from './core/guards/authentication.guard';
+import { OfflinePageComponent } from './features/offline/offline-page.component';
 export const routes: Routes = [
+  // Part of the main bundle (not lazy), so it can always be shown, even when other pages' code is not on the device.
+  { path: 'offline', component: OfflinePageComponent, title: 'Offline | Vyapar' },
   {
     path: 'auth/login',
     loadComponent: () =>
@@ -24,6 +27,11 @@ export const routes: Routes = [
       import('./features/auth/reset-password/reset-password.component').then(
         (m) => m.ResetPasswordComponent,
       ),
+  },
+  {
+    path: 'auth/verify-email',
+    loadComponent: () =>
+      import('./features/auth/verify-email/verify-email.component').then((m) => m.VerifyEmailComponent),
   },
   {
     path: 'auth/select-tenant',
@@ -87,6 +95,14 @@ export const routes: Routes = [
         loadChildren: () => import('./features/returns/returns.routes').then((m) => m.returnRoutes),
       },
       {
+        path: 'inventory',
+        loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.inventoryRoutes),
+      },
+      {
+        path: 'reports',
+        loadChildren: () => import('./features/reports/reports.routes').then((m) => m.reportRoutes),
+      },
+      {
         path: 'payments',
         loadChildren: () => import('./features/payments/payments.routes').then((m) => m.paymentRoutes),
       },
@@ -102,6 +118,23 @@ export const routes: Routes = [
       {
         path: 'shops',
         loadChildren: () => import('./features/shops/shops.routes').then((m) => m.shopRoutes),
+      },
+      {
+        path: 'staff',
+        loadChildren: () => import('./features/staff/staff.routes').then((m) => m.staffRoutes),
+      },
+      {
+        path: 'notifications',
+        loadChildren: () => import('./features/notifications/notifications.routes').then((m) => m.notificationRoutes),
+      },
+      {
+        path: 'background',
+        loadChildren: () => import('./features/notifications/notifications.routes').then((m) => m.backgroundRoutes),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+        title: 'Settings | Vyapar',
       },
       {
         path: 'gst',

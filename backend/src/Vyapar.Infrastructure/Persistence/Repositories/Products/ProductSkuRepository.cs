@@ -27,9 +27,22 @@ public sealed class ProductSkuRepository(VyaparDbContext db) : IProductSkuReposi
 
         if (!string.IsNullOrWhiteSpace(criteria.Term))
         {
+            // Every word must appear in the SKU code, product name, brand, variant or packaging name
+            // ("president apple", "turdal 30kg"). A single-word term also matches an exact barcode.
             var term = criteria.Term.Trim();
-            var like = "%" + EscapeLike(term) + "%";
-            query = query.Where(x => EF.Functions.ILike(x.SkuCode, like, "\\") || x.Barcode == term);
+            var words = term.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(6).ToList();
+            var barcode = words.Count == 1 ? term : null;
+            foreach (var word in words)
+            {
+                var like = "%" + EscapeLike(word) + "%";
+                query = query.Where(x =>
+                    (barcode != null && x.Barcode == barcode)
+                    || EF.Functions.ILike(x.SkuCode, like, "\\")
+                    || EF.Functions.ILike(x.Product.ProductName, like, "\\")
+                    || (x.Product.Brand != null && EF.Functions.ILike(x.Product.Brand, like, "\\"))
+                    || (x.Variant != null && EF.Functions.ILike(x.Variant.VariantName, like, "\\"))
+                    || EF.Functions.ILike(x.PackagingOption.PackagingName, like, "\\"));
+            }
         }
 
         var total = await query.CountAsync(cancellationToken);

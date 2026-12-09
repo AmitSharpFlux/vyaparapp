@@ -21,6 +21,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         });
         builder.HasKey(x => x.OrderId);
         builder.HasAlternateKey(x => new { x.TenantId, x.ShopId, x.OrderId });
+        builder.HasIndex(x => new { x.TenantId, x.ClientDraftId }).IsUnique().HasFilter("client_draft_id IS NOT NULL").HasDatabaseName("ux_orders_client_draft");
         builder.Property(x => x.OrderId).ValueGeneratedNever();
         builder.Property(x => x.OrderNumber).HasMaxLength(40).IsRequired();
         builder.Property(x => x.Status).HasMaxLength(30).IsRequired();
@@ -46,6 +47,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.OrderNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.Status, x.CreatedAt });
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CustomerId, x.CreatedAt });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CreatedAt });
     }
 }
 
@@ -199,6 +201,7 @@ public sealed class OrderFulfillmentConfiguration : IEntityTypeConfiguration<Ord
             .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.OrderId, x.FulfillmentNumber }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.OrderId, x.Status, x.ScheduledDate });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.Status });
     }
 }
 

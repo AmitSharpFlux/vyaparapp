@@ -94,9 +94,17 @@ Confirmed orders with locked prices are invoiced from the order (normal orders i
 
 A settled sales return can create a replacement order. It is an ordinary **draft order** for the same customer, created with `OrderService.CreateDraftAsync` and priced with current prices and GST, and it is linked through `replacement_orders`. The return value applied to it is issued as customer credit. Any price difference is paid on the replacement invoice. The order then follows the normal workflow (confirm, fulfil, invoice). See [sales-returns.md](sales-returns.md#settlement-resolution).
 
-## Inventory limitation
+## Inventory
 
-The current repository does not contain an inventory persistence/service module to query. Consequently, this order implementation does not validate availability or reserve stock, including when inventory settings are enabled. Inventory-disabled orders work without stock checks. Availability validation should be integrated when the inventory module exists; this is a known pending dependency, not an assertion that enabled-inventory validation is complete.
+Since Prompt 16, orders are integrated with the optional inventory module. When the shop's inventory is **off**, orders work without stock checks, as before. When it is **on**, every status and fulfillment change syncs the order's stock inside the same transaction:
+- drafts hold nothing;
+- confirmation reserves the ordered quantity (if *Reserve on confirmation* is on);
+- completing a normal order deducts it;
+- recording a bulk fulfillment deducts only the fulfilled quantity;
+- cancelling releases the reservation;
+- cancelling a recorded fulfillment restores its deduction.
+
+Overselling fails with `409 insufficient_stock` unless the shop allows negative stock. See [inventory.md](inventory.md#order-and-fulfillment-integration).
 
 ## Test coverage
 

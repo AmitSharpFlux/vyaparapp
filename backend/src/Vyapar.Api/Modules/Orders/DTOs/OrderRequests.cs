@@ -15,6 +15,11 @@ public sealed class CreateOrderRequest
     [Required, MinLength(1), MaxLength(100)]
     public IReadOnlyList<OrderItemRequest> Items { get; init; } = [];
     [MaxLength(2000)] public string? Note { get; init; }
+    /// <summary>
+    /// Set by clients that save drafts offline: retrying a create with the same id returns the order already
+    /// created instead of creating a second one.
+    /// </summary>
+    public Guid? ClientDraftId { get; init; }
 }
 
 public sealed class UpdateDraftOrderRequest
@@ -28,6 +33,11 @@ public sealed class UpdateDraftOrderRequest
     [Required, MinLength(1), MaxLength(100)]
     public IReadOnlyList<OrderItemRequest> Items { get; init; } = [];
     [MaxLength(2000)] public string? Note { get; init; }
+    /// <summary>
+    /// Optional optimistic-concurrency check: the order's <c>UpdatedAt</c> as the client last saw it. When the order
+    /// has changed since, the update is refused with 409 <c>order_changed</c> so newer server data is never overwritten.
+    /// </summary>
+    public DateTimeOffset? ExpectedUpdatedAt { get; init; }
 }
 
 public sealed class OrderItemRequest

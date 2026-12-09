@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 using Vyapar.Application.Storage;
 using Vyapar.Infrastructure.Configuration;
@@ -6,7 +5,7 @@ using Vyapar.Infrastructure.Configuration;
 namespace Vyapar.Infrastructure.Storage;
 
 /// <summary>Development storage on the local disk. Keys are validated so they cannot escape the root folder.</summary>
-public sealed partial class LocalFileStorageService(IOptions<FileStorageOptions> options) : IFileStorageService
+public sealed class LocalFileStorageService(IOptions<FileStorageOptions> options) : IFileStorageService
 {
     private readonly string rootPath = Path.GetFullPath(options.Value.LocalRootPath);
     private readonly string publicBaseUrl = options.Value.PublicBaseUrl.TrimEnd('/');
@@ -52,10 +51,7 @@ public sealed partial class LocalFileStorageService(IOptions<FileStorageOptions>
 
     private string Resolve(string storageKey)
     {
-        if (string.IsNullOrWhiteSpace(storageKey) || !KeyPattern().IsMatch(storageKey) || storageKey.Contains("..", StringComparison.Ordinal))
-        {
-            throw new ArgumentException("Invalid storage key.", nameof(storageKey));
-        }
+        StorageKey.Validate(storageKey);
 
         var path = Path.GetFullPath(Path.Combine(rootPath, storageKey));
         if (!path.StartsWith(rootPath + Path.DirectorySeparatorChar, StringComparison.Ordinal))
@@ -65,7 +61,4 @@ public sealed partial class LocalFileStorageService(IOptions<FileStorageOptions>
 
         return path;
     }
-
-    [GeneratedRegex("^[a-z0-9][a-z0-9/_.-]{0,499}$", RegexOptions.CultureInvariant)]
-    private static partial Regex KeyPattern();
 }

@@ -148,6 +148,7 @@ public sealed class SalesReturnItemConfiguration : IEntityTypeConfiguration<Sale
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => new { x.SalesReturnId, x.InvoiceItemId }).IsUnique().HasDatabaseName("ux_sales_return_items_line_once");
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.InvoiceItemId });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.ProductSkuId });
     }
 }
 
@@ -269,6 +270,7 @@ public sealed class CreditNoteConfiguration : IEntityTypeConfiguration<CreditNot
         builder.HasIndex(x => x.SalesReturnId).IsUnique().HasDatabaseName("ux_credit_notes_one_per_return");
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CreditNoteNumber }).IsUnique().HasDatabaseName("ux_credit_notes_shop_number");
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.InvoiceId });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CreditNoteDate });
         builder.HasMany(x => x.Items).WithOne(x => x.CreditNote)
             .HasForeignKey(x => new { x.TenantId, x.ShopId, x.CreditNoteId })
             .HasPrincipalKey(x => new { x.TenantId, x.ShopId, x.CreditNoteId })
@@ -332,6 +334,7 @@ public sealed class CustomerCreditTransactionConfiguration : IEntityTypeConfigur
         builder.HasOne<Payment>().WithMany().HasForeignKey(x => x.PaymentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CustomerId, x.EntryNumber }).IsUnique()
             .HasDatabaseName("ux_customer_credit_transactions_entry");
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.CreatedAt });
     }
 }
 
@@ -364,6 +367,7 @@ public sealed class RefundTransactionConfiguration : IEntityTypeConfiguration<Re
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.RefundNumber }).IsUnique().HasDatabaseName("ux_refund_transactions_shop_number");
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.InvoiceId });
         builder.HasIndex(x => new { x.TenantId, x.ShopId, x.SalesReturnId });
+        builder.HasIndex(x => new { x.TenantId, x.ShopId, x.RefundDate });
     }
 }
 

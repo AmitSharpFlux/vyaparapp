@@ -7,6 +7,7 @@ using Vyapar.Application.Common.Exceptions;
 using Vyapar.Application.Products;
 using Vyapar.Application.Storage;
 using Vyapar.Domain.Entities.Products;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Products;
 
@@ -18,7 +19,8 @@ public sealed partial class ProductCategoryService(
     IProductCategoryRepository categories,
     IFileStorageService storage,
     PermissionGuard guard,
-    IOptions<ProductCatalogueOptions> options)
+    IOptions<ProductCatalogueOptions> options,
+    ITenantCache cache)
 {
     private int MaxDepth => options.Value.MaxCategoryDepth;
 
@@ -60,6 +62,12 @@ public sealed partial class ProductCategoryService(
     public async Task<IReadOnlyList<ProductCategoryTreeNode>> GetTreeAsync(bool includeInactive, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.ProductsView, cancellationToken);
+        return await cache.GetOrCreateAsync($"categories:tree:{includeInactive}", [CacheRegion.Catalogue], perShop: false,
+            ct => BuildTreeAsync(includeInactive, ct), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<ProductCategoryTreeNode>> BuildTreeAsync(bool includeInactive, CancellationToken cancellationToken)
+    {
         var (index, counts) = await LoadAsync(cancellationToken);
 
         ProductCategoryTreeNode Node(ProductCategory c, int level)

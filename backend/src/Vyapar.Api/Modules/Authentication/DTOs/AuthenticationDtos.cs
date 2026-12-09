@@ -9,3 +9,5 @@ public sealed record ChangePasswordRequest([Required]string CurrentPassword,[Req
 public sealed record AuthResponse(string AccessToken,DateTimeOffset ExpiresAt,IReadOnlyList<TenantOption> Tenants,Guid? ActiveTenantId,Guid? ActiveShopId);
 public sealed record TenantOption(Guid TenantId,string BusinessName,IReadOnlyList<ShopOption> Shops);public sealed record ShopOption(Guid ShopId,string ShopName,bool IsDefault);
 public sealed record VerifyEmailRequest([Required]string Token);
+public sealed record UserPreferencesResponse(string Language,IReadOnlyList<string> SupportedLanguages);
+public sealed record UpdateUserPreferencesRequest([Required,RegularExpression("^(en|hi|mr)$",ErrorMessage="Choose one of the supported languages.")]string Language);

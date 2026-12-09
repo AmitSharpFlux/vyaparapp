@@ -1,0 +1,20 @@
+# Build context is the repository root. Only sources go in; never local settings, secrets or build output.
+.git
+.github
+.test-artifacts
+**/bin/
+**/obj/
+**/storage/
+**/*.user
+**/appsettings.Local.json
+**/secrets.json
+**/.vs/
+**/TestResults/
+.env
+.env.*
+deploy/env/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+documentation/

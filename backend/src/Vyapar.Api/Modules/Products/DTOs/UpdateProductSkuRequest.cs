@@ -13,7 +13,7 @@ public sealed class UpdateProductSkuRequest
 
 public sealed class ProductSkuSearchRequest
 {
-    /// <summary>Contains-match on the SKU code, or an exact barcode.</summary>
+    /// <summary>Words, each matched (contains) against SKU code, product name, brand, variant or packaging name; or an exact barcode.</summary>
     [MaxLength(60)] public string? Search { get; init; }
 
     public Guid? ProductId { get; init; }

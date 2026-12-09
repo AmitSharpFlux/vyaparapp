@@ -4,13 +4,53 @@
     <meta charset="utf-8" />
     <title>Vyapar</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Orders, billing, payments, stock and reports for your shop." />
     <meta name="theme-color" content="#123c2c" />
+    <meta name="color-scheme" content="light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Vyapar" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <style>
+      /* Splash shown until the application starts (also when launched from the home screen). */
+      .app-splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        background: #f4f7f2;
+        color: #123c2c;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      .app-splash img { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 14px 40px rgb(18 60 44 / 18%); }
+      .app-splash strong { font-size: 1.35rem; letter-spacing: 0.01em; }
+      .app-splash span { color: #6b7d70; font-size: 0.85rem; }
+      .app-splash i {
+        width: 120px; height: 3px; border-radius: 3px; overflow: hidden;
+        background: linear-gradient(90deg, #123c2c 0 40%, #dbe6dc 40% 100%);
+        background-size: 250% 100%;
+        animation: app-splash-progress 1.1s ease-in-out infinite;
+      }
+      @keyframes app-splash-progress { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+      @media (prefers-reduced-motion: reduce) { .app-splash i { animation: none; } }
+    </style>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <div class="app-splash" role="status" aria-live="polite">
+        <img src="icons/icon-192x192.png" alt="" width="88" height="88" />
+        <strong>Vyapar</strong>
+        <span>Business workspace</span>
+        <i aria-hidden="true"></i>
+      </div>
+    </app-root>
     <noscript>Please enable JavaScript to continue using this application.</noscript>
   </body>
 </html>

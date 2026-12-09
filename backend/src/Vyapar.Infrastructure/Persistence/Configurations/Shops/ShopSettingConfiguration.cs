@@ -34,6 +34,15 @@ public sealed class ShopSettingConfiguration : IEntityTypeConfiguration<ShopSett
         builder.Property(x => x.RequireOrderConfirmation).HasDefaultValue(true);
         builder.Property(x => x.AllowPartialFulfillment).HasDefaultValue(true);
         builder.Property(x => x.AllowNegativeStock).HasDefaultValue(false);
+        builder.Property(x => x.LowStockAlertsEnabled).HasDefaultValue(true);
+        builder.Property(x => x.ReserveStockOnConfirmation).HasDefaultValue(true);
+        builder.Property(x => x.RequireAdjustmentApproval).HasDefaultValue(true);
+        builder.Property(x => x.StockValuationMethod).HasMaxLength(20).IsRequired().HasDefaultValue("weighted_average");
+        builder.ToTable(t => t.HasCheckConstraint("ck_shop_settings_stock_valuation_method", "stock_valuation_method IN ('fifo','weighted_average')"));
+        builder.HasOne<Vyapar.Domain.Entities.Inventory.Warehouse>().WithMany()
+            .HasForeignKey(x => new { x.TenantId, x.ShopId, x.DefaultWarehouseId })
+            .HasPrincipalKey(x => new { x.TenantId, x.ShopId, x.WarehouseId })
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(x => x.Shop).WithOne(x => x.Setting).HasForeignKey<ShopSetting>(x => new { x.TenantId, x.ShopId }).HasPrincipalKey<Shop>(x => new { x.TenantId, x.ShopId }).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(x => new { x.TenantId, x.ShopId }).IsUnique();
     }

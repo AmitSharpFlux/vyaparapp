@@ -43,6 +43,12 @@ export const orderRoutes: Routes = [
     title: 'Create order | Vyapar',
   },
   {
+    path: 'offline-drafts',
+    canActivate: [permissionGuard(OrderPermissions.create)],
+    loadComponent: () => import('./offline/offline-drafts.component').then((m) => m.OfflineDraftsComponent),
+    title: 'Offline drafts | Vyapar',
+  },
+  {
     path: 'confirm',
     canActivate: [permissionGuard(OrderPermissions.confirm)],
     loadComponent: () => import('./order-confirmation/order-confirmation.component').then((m) => m.OrderConfirmationComponent),

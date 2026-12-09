@@ -6,6 +6,7 @@ using Vyapar.Application.Common.Interfaces;
 using Vyapar.Application.Products;
 using Vyapar.Domain.Entities.Products;
 using static Vyapar.Api.Modules.Products.ProductCategoryService;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Products;
 
@@ -19,17 +20,17 @@ public sealed partial class UnitService(
     IProductPackagingRepository packaging,
     UnitConversionService conversions,
     PermissionGuard guard,
-    ITenantContext tenant)
+    ITenantContext tenant,
+    ITenantCache cache)
 {
     private const decimal MaxFactor = 1_000_000_000m;
 
     public async Task<IReadOnlyList<UnitResponse>> ListAsync(string? category, bool includeInactive, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.ProductsView, cancellationToken);
-        return (await units.ListUnitsAsync(includeInactive, cancellationToken))
-            .Where(x => category is null || string.Equals(x.UnitCategory, category.Trim(), StringComparison.OrdinalIgnoreCase))
-            .Select(Map)
-            .ToList();
+        var all = await cache.GetOrCreateAsync($"units:{includeInactive}", [CacheRegion.MasterData], perShop: false,
+            async ct => (IReadOnlyList<UnitResponse>)(await units.ListUnitsAsync(includeInactive, ct)).Select(Map).ToList(), cancellationToken);
+        return all.Where(x => category is null || string.Equals(x.UnitCategory, category.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     public async Task<UnitResponse> GetAsync(Guid unitId, CancellationToken cancellationToken)

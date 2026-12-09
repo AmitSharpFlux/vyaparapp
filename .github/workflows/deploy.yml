@@ -1,0 +1,105 @@
+# Release pipeline: CI → publish images → staging (automatic) → health checks → production (manual + approval).
+#
+# Production is never deployed automatically:
+#   1. the production job runs only when this workflow is started by hand with "deploy_production" ticked, and
+#   2. it uses the GitHub environment "production", which must have required reviewers configured
+#      (Settings → Environments → production → Required reviewers), so a person must approve it.
+#
+# Secrets (per environment, Settings → Environments → <env> → Secrets):
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS   SSH access to the Docker host
+#   ENV_FILE                                                        full contents of deploy/env/<env>.env
+# Variables: PUBLIC_URL (e.g. https://staging.example.com)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Promote this commit to production after staging succeeds (still needs approval)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  VERSION: sha-${{ github.sha }}
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish images
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          owner="$(echo "${REGISTRY}" | tr '[:upper:]' '[:lower:]')"
+          for t in api worker migrations; do
+            docker build -f backend/Dockerfile --target $t -t "$owner/vyapar-$t:${VERSION}" .
+            docker push "$owner/vyapar-$t:${VERSION}"
+          done
+          docker build -f frontend/Dockerfile -t "$owner/vyapar-web:${VERSION}" . && docker push "$owner/vyapar-web:${VERSION}"
+          docker build -f deploy/backup/Dockerfile -t "$owner/vyapar-backup:${VERSION}" . && docker push "$owner/vyapar-backup:${VERSION}"
+
+  staging:
+    name: Deploy to staging
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        uses: ./.github/actions/compose-deploy
+        with:
+          environment: staging
+          version: ${{ env.VERSION }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          env-file: ${{ secrets.ENV_FILE }}
+      - name: Health checks
+        run: bash deploy/health-check.sh "${{ vars.PUBLIC_URL }}"
+
+  production:
+    name: Deploy to production
+    needs: staging
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+    runs-on: ubuntu-latest
+    environment:
+      name: production   # required reviewers must approve before this job starts
+      url: ${{ vars.PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        uses: ./.github/actions/compose-deploy
+        with:
+          environment: production
+          version: ${{ env.VERSION }}
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          ssh-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          env-file: ${{ secrets.ENV_FILE }}
+      - name: Health checks
+        run: bash deploy/health-check.sh "${{ vars.PUBLIC_URL }}"

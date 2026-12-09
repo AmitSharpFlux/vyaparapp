@@ -201,10 +201,3 @@ public sealed class SalesReturnRepository(VyaparDbContext db) : ISalesReturnRepo
             .Replace("%", "\\%", StringComparison.Ordinal)
             .Replace("_", "\\_", StringComparison.Ordinal);
 }
-
-/// <summary>No inventory module exists yet: nothing is moved, and the return records whether stock is tracked.</summary>
-public sealed class DeferredReturnInventoryGateway : IReturnInventoryGateway
-{
-    public Task<string> ApplyAsync(SalesReturn salesReturn, bool inventoryEnabled, CancellationToken cancellationToken) =>
-        Task.FromResult(inventoryEnabled ? ReturnInventoryStatuses.PendingInventoryModule : ReturnInventoryStatuses.NotTracked);
-}

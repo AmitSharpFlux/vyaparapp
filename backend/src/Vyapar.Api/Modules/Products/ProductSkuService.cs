@@ -9,6 +9,7 @@ using Vyapar.Application.Common.Models;
 using Vyapar.Application.Products;
 using Vyapar.Domain.Entities.Products;
 using static Vyapar.Api.Modules.Products.ProductCategoryService;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Products;
 
@@ -24,7 +25,8 @@ public sealed partial class ProductSkuService(
     ProductService products,
     PermissionGuard guard,
     ITenantContext tenant,
-    IOptions<ProductCatalogueOptions> options)
+    IOptions<ProductCatalogueOptions> options,
+    ITenantCache cache)
 {
     public async Task<IReadOnlyList<ProductSkuResponse>> ListForProductAsync(Guid productId, CancellationToken cancellationToken)
     {
@@ -46,7 +48,8 @@ public sealed partial class ProductSkuService(
     public async Task<ProductSkuResponse> GetAsync(Guid skuId, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.ProductSkusView, cancellationToken);
-        return Map(await FindAsync(skuId, cancellationToken));
+        return await cache.GetOrCreateAsync($"sku:{skuId:N}", [CacheRegion.Catalogue], perShop: false,
+            async ct => Map(await FindAsync(skuId, ct)), cancellationToken);
     }
 
     /// <summary>Exact lookup by SKU code or barcode (e.g. a barcode scan), including inactive SKUs.</summary>

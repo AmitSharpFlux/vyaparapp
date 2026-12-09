@@ -8,6 +8,7 @@ using Vyapar.Application.Common.Interfaces;
 using Vyapar.Application.Common.Models;
 using Vyapar.Application.Customers;
 using Vyapar.Domain.Entities.Customers;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Customers;
 
@@ -20,14 +21,16 @@ public sealed class CustomerService(
     CustomerDuplicateDetector duplicates,
     PermissionGuard guard,
     ITenantContext tenant,
-    IOptions<CustomerOptions> options)
+    IOptions<CustomerOptions> options,
+    ITenantCache cache)
 {
     public const string PossibleDuplicateCode = "possible_duplicate";
 
     public async Task<IReadOnlyList<CustomerTypeResponse>> ListTypesAsync(CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.CustomersView, cancellationToken);
-        return (await customers.ListTypesAsync(activeOnly: true, cancellationToken)).Select(t => t.ToResponse()).ToList();
+        return await cache.GetOrCreateAsync("customer-types:active", [CacheRegion.MasterData], perShop: false,
+            async ct => (IReadOnlyList<CustomerTypeResponse>)(await customers.ListTypesAsync(activeOnly: true, ct)).Select(t => t.ToResponse()).ToList(), cancellationToken);
     }
 
     public async Task<PagedResult<CustomerListItemResponse>> SearchAsync(CustomerSearchRequest request, CancellationToken cancellationToken)

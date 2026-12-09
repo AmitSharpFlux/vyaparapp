@@ -1,0 +1,39 @@
+name: Compose deploy
+description: Copies the compose stack to a Docker host over SSH, runs migrations (with a backup first) and starts the new version.
+inputs:
+  environment: { required: true, description: staging or production }
+  version: { required: true, description: image tag }
+  host: { required: true, description: SSH host }
+  user: { required: true, description: SSH user }
+  ssh-key: { required: true, description: private key }
+  known-hosts: { required: true, description: known_hosts line(s) for the host }
+  env-file: { required: true, description: contents of the environment file }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+        ENV_FILE: ${{ inputs.env-file }}
+        TARGET: ${{ inputs.user }}@${{ inputs.host }}
+        STACK: vyapar-${{ inputs.environment }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        install -m 700 -d ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        ssh_cmd="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes"
+        $ssh_cmd "$TARGET" "mkdir -p ~/$STACK/env ~/$STACK/caddy && chmod 700 ~/$STACK/env"
+        scp -i ~/.ssh/deploy_key deploy/docker-compose.prod.yml "$TARGET:~/$STACK/docker-compose.yml"
+        scp -i ~/.ssh/deploy_key deploy/caddy/Caddyfile "$TARGET:~/$STACK/caddy/Caddyfile"
+        # The env file is written with the release version and never echoed.
+        { printf '%s\n' "$ENV_FILE" | grep -v '^VYAPAR_VERSION='; echo "VYAPAR_VERSION=$VERSION"; } \
+          | $ssh_cmd "$TARGET" "umask 077 && cat > ~/$STACK/env/app.env"
+        $ssh_cmd "$TARGET" "cd ~/$STACK && \
+          docker compose --env-file env/app.env pull && \
+          docker compose --env-file env/app.env --profile jobs run --rm migrate && \
+          docker compose --env-file env/app.env up -d --remove-orphans && \
+          docker image prune -f"
+        rm -f ~/.ssh/deploy_key

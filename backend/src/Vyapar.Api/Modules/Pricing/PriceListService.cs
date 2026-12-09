@@ -7,6 +7,7 @@ using Vyapar.Application.Pricing;
 using Vyapar.Domain.Entities.Pricing;
 using Vyapar.Domain.Entities.Shops;
 using static Vyapar.Api.Modules.Products.ProductCategoryService;
+using Vyapar.Application.Caching;
 
 namespace Vyapar.Api.Modules.Pricing;
 
@@ -14,13 +15,19 @@ namespace Vyapar.Api.Modules.Pricing;
 /// Price lists of the active shop: create, edit, activate, set default and copy. At most one active default list
 /// may apply on any date (enforced by the service and by a database exclusion constraint).
 /// </summary>
-public sealed partial class PriceListService(IPricingRepository pricing, PricingContext context, PermissionGuard guard)
+public sealed partial class PriceListService(IPricingRepository pricing, PricingContext context, PermissionGuard guard, ITenantCache cache)
 {
     public async Task<IReadOnlyList<PriceListResponse>> ListAsync(PriceListQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         await guard.RequireAsync(PermissionCodes.PricingView, cancellationToken);
         var today = await context.TodayAsync(cancellationToken);
+        var key = $"price-lists:{today:yyyyMMdd}:{query.IsActive}:{query.PriceListType?.Trim().ToLowerInvariant()}:{CatalogueText.Clean(query.Search)?.ToLowerInvariant()}";
+        return await cache.GetOrCreateAsync(key, [CacheRegion.Pricing], perShop: true, ct => LoadListAsync(query, today, ct), cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<PriceListResponse>> LoadListAsync(PriceListQuery query, DateOnly today, CancellationToken cancellationToken)
+    {
         IEnumerable<PriceList> lists = await pricing.ListPriceListsAsync(context.ShopId, cancellationToken);
         if (query.IsActive is bool active)
         {
@@ -45,7 +52,9 @@ public sealed partial class PriceListService(IPricingRepository pricing, Pricing
     public async Task<PriceListResponse> GetAsync(Guid priceListId, CancellationToken cancellationToken)
     {
         await guard.RequireAsync(PermissionCodes.PricingView, cancellationToken);
-        return await ResponseAsync(await context.FindListAsync(priceListId, cancellationToken), cancellationToken);
+        var today = await context.TodayAsync(cancellationToken);
+        return await cache.GetOrCreateAsync($"price-list:{priceListId:N}:{today:yyyyMMdd}", [CacheRegion.Pricing], perShop: true,
+            async ct => await ResponseAsync(await context.FindListAsync(priceListId, ct), ct), cancellationToken);
     }
 
     public async Task<PriceListResponse> CreateAsync(CreatePriceListRequest request, CancellationToken cancellationToken)

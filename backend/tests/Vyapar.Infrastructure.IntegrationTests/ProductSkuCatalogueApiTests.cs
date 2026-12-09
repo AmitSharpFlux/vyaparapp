@@ -225,6 +225,12 @@ public sealed class ProductSkuCatalogueApiTests(ApiTestFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/v1/product-skus/lookup?code=NOPE")).StatusCode);
         Assert.Equal(3, (await GetAsync(client, "/api/v1/product-skus?search=KOL-"))["totalCount"]!.GetValue<int>()); // RICE-KOL-25KG, -1KG, -5KG
         Assert.Equal(1, (await GetAsync(client, "/api/v1/product-skus?search=8901000000011"))["totalCount"]!.GetValue<int>());
+
+        // Search by name too: every word must match the code, product, variant or packaging name.
+        Assert.Equal(3, (await GetAsync(client, "/api/v1/product-skus?search=kolam"))["totalCount"]!.GetValue<int>());
+        Assert.Equal(2, (await GetAsync(client, "/api/v1/product-skus?search=rice%20kolam%20bag"))["totalCount"]!.GetValue<int>());
+        Assert.Equal("RICE-BASMATI-1KG", (await GetAsync(client, "/api/v1/product-skus?search=Basmati%20packet"))["items"]![0]!["skuCode"]!.GetValue<string>());
+        Assert.Equal(0, (await GetAsync(client, "/api/v1/product-skus?search=kolam%20basmati"))["totalCount"]!.GetValue<int>());
         Assert.Equal(2, (await GetAsync(client, $"/api/v1/product-skus?productVariantId={basmati}"))["totalCount"]!.GetValue<int>());
 
         // Editing keeps the combination; changing the code to a taken one is refused.

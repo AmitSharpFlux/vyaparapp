@@ -23,7 +23,8 @@ public sealed class OrderService(
     CustomerService customers,
     PermissionGuard guard,
     ITenantContext tenant,
-    TimeProvider clock)
+    TimeProvider clock,
+    Inventory.OrderInventoryService stock)
 {
     private const int MaxLines = 100;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -43,6 +44,14 @@ public sealed class OrderService(
         if (isBulkOrder && !shop.AllowPartialFulfillment)
             throw new BusinessRuleViolationException("Enable partial fulfillment in shop settings before creating bulk orders.", "partial_fulfillment_disabled");
         ValidateOrderInputs(request.FulfillmentType, request.PlaceOfSupplyState, request.DeliveryAddress, request.Items);
+
+        // An offline draft being synced again (e.g. the response was lost): return the order already created.
+        if (request.ClientDraftId is Guid clientDraftId && await orders.FindByClientDraftIdAsync(clientDraftId, ct) is { } existing)
+        {
+            if (existing.ShopId != shop.ShopId || existing.CreatedByUserId != tenant.CurrentUserId)
+                throw new BusinessRuleViolationException("This draft id is already used by another order.", "client_draft_conflict");
+            return Map(existing, await CustomerNameAsync(existing.CustomerId, ct));
+        }
 
         await using var transaction = await orders.BeginTransactionAsync(ct);
         var customerId = request.CustomerId;
@@ -75,6 +84,7 @@ public sealed class OrderService(
             CreatedByUserId = tenant.CurrentUserId!.Value,
             CreatedAt = now,
             UpdatedAt = now,
+            ClientDraftId = request.ClientDraftId,
         };
         var inputs = request.Items.Select(line => new LineInput(line, false)).ToList();
         await RebuildItemsAsync(order, inputs, shop, ct);
@@ -95,6 +105,11 @@ public sealed class OrderService(
         ValidateOrderInputs(request.FulfillmentType, request.PlaceOfSupplyState, request.DeliveryAddress, request.Items);
         await using var transaction = await orders.BeginTransactionAsync(ct);
         var order = await RequireOrderAsync(orderId, ct);
+        // Never let an older (e.g. offline) copy overwrite a newer server version. Compared at millisecond precision,
+        // as clients round-trip the timestamp through JSON.
+        if (request.ExpectedUpdatedAt is DateTimeOffset expected && order.UpdatedAt.ToUnixTimeMilliseconds() != expected.ToUnixTimeMilliseconds())
+            throw new BusinessRuleViolationException("The order was changed by someone else. Reload it before saving.", "order_changed",
+                new { order.UpdatedAt, order.Status });
         RequireDraft(order);
         if (order.IsBulkOrder && !shop.AllowPartialFulfillment)
             throw new BusinessRuleViolationException("Enable partial fulfillment in shop settings before editing bulk orders.", "partial_fulfillment_disabled");
@@ -199,6 +214,7 @@ public sealed class OrderService(
         {
             await ConfirmCoreAsync(order, shop, tenant.CurrentUserId!.Value, request.Remark, now, ct);
         }
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(order, await CustomerNameAsync(order.CustomerId, ct));
@@ -214,6 +230,7 @@ public sealed class OrderService(
             throw InvalidTransition(order.Status, OrderStatusCodes.Confirmed);
         var shop = await RequireShopAsync(ct);
         await ConfirmCoreAsync(order, shop, tenant.CurrentUserId!.Value, request.Remark, clock.GetUtcNow(), ct);
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(order, await CustomerNameAsync(order.CustomerId, ct));
@@ -249,6 +266,7 @@ public sealed class OrderService(
         Transition(order, nextStatus, request.Remark, now);
         if (nextStatus == OrderStatusCodes.Completed) order.CompletedAt = now;
         order.UpdatedAt = now;
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(order, await CustomerNameAsync(order.CustomerId, ct));
@@ -318,6 +336,7 @@ public sealed class OrderService(
         order.CancelledAt = now;
         order.UpdatedAt = now;
         Transition(order, OrderStatusCodes.Cancelled, reason.Trim(), now);
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(order, await CustomerNameAsync(order.CustomerId, ct));

@@ -57,6 +57,12 @@ public sealed class OrderRepository(VyaparDbContext db) : IOrderRepository
             .Include(x => x.PriceAdjustments)
             .SingleOrDefaultAsync(x => x.OrderId == orderId, cancellationToken);
 
+    public async Task<Order?> FindByClientDraftIdAsync(Guid clientDraftId, CancellationToken cancellationToken)
+    {
+        var id = await db.Orders.Where(x => x.ClientDraftId == clientDraftId).Select(x => (Guid?)x.OrderId).SingleOrDefaultAsync(cancellationToken);
+        return id is Guid orderId ? await GetAsync(orderId, cancellationToken) : null;
+    }
+
     public Task<Order?> GetBulkOrderAsync(Guid orderId, CancellationToken cancellationToken) =>
         db.Orders
             .AsSplitQuery()

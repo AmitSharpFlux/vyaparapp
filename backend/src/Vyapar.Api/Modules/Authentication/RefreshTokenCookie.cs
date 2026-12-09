@@ -14,7 +14,17 @@ public static class RefreshTokenCookie
             Secure = true,
             SameSite = SameSiteMode.Strict,
             Path = "/api/v1/auth",
-            Expires = DateTimeOffset.UtcNow.AddDays(14),
+            Expires = DateTimeOffset.UtcNow.AddDays(Days(response)),
         });
     }
+
+    /// <summary>Removes the cookie with the same path and flags it was written with (browsers ignore a mismatched delete).</summary>
+    public static void Delete(HttpResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        response.Cookies.Delete(Name, new CookieOptions { HttpOnly = true, Secure = true, SameSite = SameSiteMode.Strict, Path = "/api/v1/auth" });
+    }
+
+    private static int Days(HttpResponse response) =>
+        response.HttpContext.RequestServices.GetService<Microsoft.Extensions.Options.IOptions<Vyapar.Api.Configuration.JwtOptions>>()?.Value.RefreshTokenDays ?? 14;
 }

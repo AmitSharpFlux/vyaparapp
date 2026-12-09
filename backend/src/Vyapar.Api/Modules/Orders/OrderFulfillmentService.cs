@@ -13,7 +13,8 @@ public sealed class OrderFulfillmentService(
     PermissionGuard guard,
     ITenantContext tenant,
     TimeProvider clock,
-    BulkOrderService bulkOrders)
+    BulkOrderService bulkOrders,
+    Inventory.OrderInventoryService stock)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -160,6 +161,7 @@ public sealed class OrderFulfillmentService(
             : OrderFulfillmentStatuses.PartiallyCompleted;
         fulfillment.UpdatedAt = now;
         ApplyOrderProgress(order, now, tenant.CurrentUserId!.Value);
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(fulfillment, orderItems);
@@ -193,6 +195,7 @@ public sealed class OrderFulfillmentService(
         fulfillment.CancellationReason = request.Reason.Trim();
         fulfillment.UpdatedAt = now;
         ApplyOrderProgress(order, now, tenant.CurrentUserId!.Value);
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Map(fulfillment, order.Items.ToDictionary(x => x.OrderItemId));
@@ -242,6 +245,7 @@ public sealed class OrderFulfillmentService(
         order.RemainingCloseReason = request.Reason.Trim();
         TransitionOrder(order, OrderStatusCodes.Completed, request.Reason.Trim(), tenant.CurrentUserId!.Value, now);
         order.CompletedAt = now;
+        await stock.SyncAsync(order, ct);
         await orders.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return await bulkOrders.GetAsync(orderId, ct);

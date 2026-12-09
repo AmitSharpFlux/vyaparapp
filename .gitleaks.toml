@@ -1,0 +1,18 @@
+# Secret scanning (CI). Values below are well-known local-development or test-only placeholders that are
+# intentionally in the repository; real secrets never are.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local development and test placeholders"
+regexes = [
+  '''vyapar_local_only''',
+  '''app_local_only''',
+  '''development-only-signing-key-change-me-[0-9]+''',
+  '''test-signing-key-that-is-(at-least|longer-than)-thirty-two-characters''',
+  '''vyapar-test-secret-1''',
+  '''replace_with_at_least_32_random_characters''',
+]
+paths = [
+  '''frontend/package-lock\.json''',
+]

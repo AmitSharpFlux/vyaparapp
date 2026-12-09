@@ -1,0 +1,135 @@
+# Continuous integration: every push and pull request. Restores, builds, tests, runs security checks and
+# builds the Docker images (without pushing). Deployment is a separate workflow (deploy.yml).
+name: CI
+
+# Pushes to main run CI through deploy.yml (which calls this workflow first), so it is not triggered twice.
+on:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          # Throwaway CI database: these are test-only values, not secrets.
+          POSTGRES_USER: vyapar
+          POSTGRES_PASSWORD: vyapar_local_only
+          POSTGRES_DB: postgres
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vyapar" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      VYAPAR_TEST_POSTGRES_PORT: "55432"
+      VYAPAR_TEST_S3_ENDPOINT: http://localhost:59000
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Start MinIO (S3 storage tests)
+        run: |
+          docker run -d --name minio -p 59000:9000 -e MINIO_ROOT_USER=vyapartest -e MINIO_ROOT_PASSWORD=vyapar-test-secret-1 minio/minio server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:59000/minio/health/live && break; sleep 2; done
+      - name: Restore
+        run: dotnet restore backend/Vyapar.sln
+      - name: Build (warnings are errors)
+        run: dotnet build backend/Vyapar.sln --no-restore -c Release
+      - name: Test
+        run: dotnet test backend/Vyapar.sln --no-build -c Release --logger "trx;LogFileName=backend.trx" --results-directory TestResults
+      - name: Check the model has no pending migration
+        run: |
+          dotnet tool install --global dotnet-ef --version 10.0.*
+          dotnet ef migrations has-pending-model-changes --project backend/src/Vyapar.Infrastructure --startup-project backend/src/Vyapar.Api -c Release --no-build
+      - name: Generate idempotent migration script (for review)
+        run: dotnet ef migrations script --idempotent --project backend/src/Vyapar.Infrastructure --startup-project backend/src/Vyapar.Api -c Release --no-build -o TestResults/migrations.sql
+      - name: Flag destructive migration statements
+        run: |
+          # DROP TABLE/COLUMN or TRUNCATE in a migration needs explicit approval before it reaches production.
+          if grep -nE '^\s*(DROP TABLE|ALTER TABLE .* DROP COLUMN|TRUNCATE)' TestResults/migrations.sql | grep -v 'IF EXISTS "__' ; then
+            echo "::warning::The migration script contains destructive statements. Review before deploying (see documentation/deployment.md)."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: TestResults
+
+  frontend:
+    name: Frontend build and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Unit and component tests
+        run: npx ng test --watch=false
+      - name: Production build (bundle budgets enforced)
+        run: npx ng build --configuration production
+
+  security:
+    name: Security checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vulnerable NuGet packages
+        run: |
+          dotnet restore backend/Vyapar.sln
+          dotnet list backend/Vyapar.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -qE '\b(High|Critical)\b' vulnerable.txt; then echo "::error::High or critical vulnerable packages"; exit 1; fi
+      - name: Vulnerable npm packages (production dependencies)
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+      - name: Secret scan
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact --no-banner --exit-code 1
+
+  images:
+    name: Docker images
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, security]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build images
+        run: |
+          for t in api worker migrations; do docker build -f backend/Dockerfile --target $t -t vyapar-$t:ci .; done
+          docker build -f frontend/Dockerfile -t vyapar-web:ci .
+          docker build -f deploy/backup/Dockerfile -t vyapar-backup:ci .
+      - name: Scan images (high and critical, with a fix available)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: vyapar-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

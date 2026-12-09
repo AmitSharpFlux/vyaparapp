@@ -70,7 +70,29 @@ $env:DOTNET_ENVIRONMENT='Development'
 dotnet run --project src/Vyapar.Worker
 ```
 
-The worker logs PostgreSQL and Redis status every 30 seconds and responds to graceful shutdown (`Ctrl+C`).
+The worker processes the transactional outbox (notifications, alerts, report exports), runs the scheduled jobs and sends a heartbeat. It logs PostgreSQL and Redis status every 30 seconds and responds to graceful shutdown (`Ctrl+C`); unfinished work is picked up again after a restart.
+
+- Run the API and the worker against the **same database and Redis**, with the same `Redis__InstanceName`, so cache invalidation and wake-up signals reach both. The checked-in Development settings already match.
+- `GET http://localhost:5246/health/background` shows whether a worker heartbeat is recent.
+- E-mails are only logged in development (`Email__Provider=Log`). To send real mail, set `Email__Provider=Smtp`, `Email__Smtp__Host`, `Email__Smtp__UserName` and `Email__Smtp__Password` as environment variables or user secrets, never in appsettings files.
+- To silence scheduled jobs locally, set `Worker__Schedule__Enabled=false`.
+
+### Background and cache environment variables
+
+| Variable | Purpose |
+|---|---|
+| `ConnectionStrings__VyaparDatabase` | PostgreSQL (API and worker) |
+| `Redis__Configuration`, `Redis__InstanceName`, `Redis__ChannelPrefix` | Redis connection, key prefix (same for API and worker), signal channel prefix |
+| `Caching__Enabled`, `Caching__Minutes__<Region>`, `Caching__RedisRetryAfterSeconds` | cache switch, lifetimes, outage back-off |
+| `Worker__Outbox__*` | batch size, concurrency, poll interval, lease, attempts, retry delays |
+| `Worker__Schedule__*` | scheduler switch, time zone, job times, heartbeat |
+| `Worker__Reminders__*`, `Worker__Retention__*` | reminder rules, data retention |
+| `Email__Provider`, `Email__FromAddress`, `Email__Smtp__*` | e-mail delivery |
+| `Push__Provider` (`None`, `Log`, `Fcm`), `Push__MaxAttempts`, `Push__MaxAgeMinutes` | push delivery (API and worker) |
+| `Push__Fcm__ProjectId`, `Push__Fcm__ServiceAccountFile` / `Push__Fcm__ServiceAccountJson` | FCM sending (worker; **secret**) |
+| `Push__Fcm__Web__*` (ApiKey, AuthDomain, ProjectId, MessagingSenderId, AppId, VapidKey) | public Firebase web config the API hands to the browser |
+
+The full list with defaults is in [background-processing.md](background-processing.md#configuration).
 
 ## Run Frontend
 
@@ -90,7 +112,7 @@ npm run build
 npm test -- --watch=false
 ```
 
-The production build emits the Angular service worker and web manifest. Service workers are disabled during normal `ng serve` development.
+The production build emits the Angular service worker and web manifest. Service workers are disabled during normal `ng serve` development. To try installation, offline mode or push locally, serve the production build. See [pwa-notifications.md](pwa-notifications.md#7-build-and-deploy).
 
 ## Configuration Safety
 

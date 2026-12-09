@@ -90,10 +90,15 @@ Settings live in `shop_settings`, one row per shop. `PUT` replaces all sections 
 | Orders | Price-locking method | `order_price_lock_mode` | `at_confirmation` (default) or `at_fulfillment` |
 | | Require owner confirmation | `require_order_confirmation` | default on |
 | | Allow partial fulfillment | `allow_partial_fulfillment` | default on |
-| Inventory | Inventory management | `inventory_enabled` | default off |
+| Inventory | Inventory management | `inventory_enabled` | default off; turning it on creates a `MAIN` warehouse if none exists |
 | | Allow negative stock | `allow_negative_stock` | default off; can only be on while inventory is enabled |
+| | Low-stock alerts | `low_stock_alerts_enabled` | default on (Prompt 16) |
+| | Reserve stock on confirmation | `reserve_stock_on_confirmation` | default on (Prompt 16) |
+| | Adjustment approval | `require_adjustment_approval` | default on (Prompt 16) |
+| | Valuation method | `stock_valuation_method` | `weighted_average` (default) or `fifo` (Prompt 16) |
+| | Default warehouse | `default_warehouse_id` | must be an active warehouse of the shop (Prompt 16) |
 
-Invoice numbering (prefix, sequence, financial-year suffix) moved out of shop settings in Prompt 14 to `invoice_number_settings`, managed at `/api/v1/invoice-numbering` with its own permission and audit log; see [invoices-payments.md](invoices-payments.md#invoice-numbering). The former `invoice_prefix`/`invoice_sequence` values were migrated there. No GST rates are stored or hard-coded here; product tax rates belong to the GST module. Order, billing and inventory modules will read these settings when they are built.
+Invoice numbering (prefix, sequence, financial-year suffix) moved out of shop settings in Prompt 14 to `invoice_number_settings`, managed at `/api/v1/invoice-numbering` with its own permission and audit log; see [invoices-payments.md](invoices-payments.md#invoice-numbering). The former `invoice_prefix`/`invoice_sequence` values were migrated there. No GST rates are stored or hard-coded here; product tax rates belong to the GST module. The order, billing and inventory modules read these settings. Inventory settings can also be managed at `/api/v1/inventory/settings`; see [inventory.md](inventory.md#settings).
 
 **Defaults for new shops** come from configuration (`ShopDefaults` in `appsettings.json`: country, language, time zone, date format, currency, invoice prefix, maximum logo size). Every value can be changed per shop afterwards. The option lists above are served by `GET /api/v1/shops/reference-data`, so the UI never hard-codes them.
 

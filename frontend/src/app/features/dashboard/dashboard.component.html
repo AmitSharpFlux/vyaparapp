@@ -1,61 +1,195 @@
-<section class="page-heading">
+<header class="ui-page-heading">
   <div>
-    <p class="eyebrow">System foundation</p>
-    <h1>Workspace overview</h1>
-    <p>The Vyapar application shell is ready for business modules.</p>
+    <p class="ui-eyebrow">{{ response()?.shopName ?? 'Overview' }}</p>
+    <h1>Business overview</h1>
+    <p>
+      @if (data(); as d) {
+        {{ periodText() }} · updated {{ d.generatedAt | date: 'shortTime' }}
+      } @else { Sales, orders, payments and stock for your shop. }
+    </p>
   </div>
-  <span class="release-badge">Initial setup</span>
-</section>
-
-<section class="overview-grid">
-  <article class="welcome-card">
-    <div>
-      <span class="card-label">Vyapar platform</span>
-      <h2>Built for grocery and wholesale businesses</h2>
-      <p>Multi-tenant foundations, reliable dependencies, and a responsive PWA shell are connected and ready.</p>
+  @if (allowed()) {
+    <div class="heading-tools">
+      <app-period-filter [selection]="selection()" (changed)="choose($event)" />
+      @if (response()?.canViewReports) { <a class="ui-btn ui-btn-secondary" routerLink="/reports">All reports</a> }
     </div>
-    <div class="logo-watermark" aria-hidden="true">V</div>
-  </article>
-
-  @if (healthState$ | async; as state) {
-    <article class="health-card">
-      <header>
-        <div>
-          <span class="card-label">Live connection</span>
-          <h2>Backend health</h2>
-        </div>
-        <span class="status-pill" [class.healthy]="state.health?.status === 'Healthy'" [class.error]="state.connectionError">
-          @if (state.loading) { Checking }
-          @else if (state.connectionError) { Offline }
-          @else { {{ state.health?.status }} }
-        </span>
-      </header>
-
-      @if (state.connectionError) {
-        <p class="connection-message">The API is not reachable. Start <code>Vyapar.Api</code> on port 5246 and refresh.</p>
-      } @else if (state.health) {
-        <div class="dependency-list">
-          @for (dependency of state.health.dependencies | keyvalue; track dependency.key) {
-            <div>
-              <span class="dependency-dot" [class.healthy]="dependency.value.status === 'Healthy'"></span>
-              <span>
-                <strong>{{ dependency.key | titlecase }}</strong>
-                <small>{{ dependency.value.description }}</small>
-              </span>
-              <em>{{ dependency.value.status }}</em>
-            </div>
-          }
-        </div>
-        <footer>Checked {{ state.health.checkedAtUtc | date: 'medium' }}</footer>
-      }
-    </article>
   }
-</section>
+</header>
 
-<section class="next-step-card">
-  <span>Next milestone</span>
-  <div>
-    <h2>Business modules will be introduced after setup approval</h2>
-    <p>No customer, product, pricing, order, or authentication functionality is included in this foundation.</p>
+@if (!allowed()) {
+  <section class="ui-card"><div class="ui-empty"><strong>The overview is not available to you.</strong>Use the menu to open the screens you work with.</div></section>
+} @else if (error()) {
+  <p class="ui-alert" role="alert">{{ error() }} <button class="ui-btn ui-btn-secondary" type="button" (click)="load()">Retry</button></p>
+} @else if (data(); as d) {
+  <section class="kpis" aria-label="Summary" [attr.aria-busy]="loading()">
+    @if (d.sales; as s) {
+      <article class="kpi kpi-hero">
+        <h2>Sales</h2>
+        <p class="kpi-value">{{ money(s.totalSales) }}</p>
+        <p class="kpi-sub">{{ s.invoiceCount }} invoice{{ s.invoiceCount === 1 ? '' : 's' }} · GST {{ money(s.gstAmount) }}</p>
+        <dl class="kpi-split">
+          <div><dt>Today</dt><dd>{{ money(s.todaySales) }}</dd></div>
+          <div><dt>This month</dt><dd>{{ money(s.monthSales) }}</dd></div>
+          <div><dt>Net of returns</dt><dd>{{ money(s.netSales) }}</dd></div>
+        </dl>
+      </article>
+    }
+    @if (d.payments; as p) {
+      <article class="kpi">
+        <h2>Payments received</h2>
+        <p class="kpi-value">{{ money(p.received) }}</p>
+        <p class="kpi-sub">{{ p.paymentCount }} payment{{ p.paymentCount === 1 ? '' : 's' }}@if (p.creditApplied) { · {{ money(p.creditApplied) }} credit used }</p>
+      </article>
+    }
+    @if (d.invoices; as i) {
+      <article class="kpi">
+        <h2>Outstanding</h2>
+        <p class="kpi-value">{{ money(i.outstandingAmount) }}</p>
+        <p class="kpi-sub">{{ i.openInvoices }} open invoice{{ i.openInvoices === 1 ? '' : 's' }}@if (i.overdueAmount) { · <span class="kpi-alert">{{ money(i.overdueAmount) }} overdue</span> }</p>
+      </article>
+      <article class="kpi">
+        <h2>Invoices</h2>
+        <p class="kpi-value">{{ i.totalInvoices }}</p>
+        <dl class="kpi-split">
+          <div><dt>Paid</dt><dd>{{ i.paid }}</dd></div>
+          <div><dt>Part paid</dt><dd>{{ i.partiallyPaid }}</dd></div>
+          <div><dt>Unpaid</dt><dd>{{ i.unpaid }}</dd></div>
+          <div><dt>Overdue</dt><dd>{{ i.overdue }}</dd></div>
+        </dl>
+      </article>
+    }
+    @if (d.orders; as o) {
+      <article class="kpi">
+        <h2>Orders</h2>
+        <p class="kpi-value">{{ o.totalOrders }}</p>
+        <dl class="kpi-split">
+          <div><dt>Pending</dt><dd>{{ o.pendingConfirmation }}</dd></div>
+          <div><dt>Confirmed</dt><dd>{{ o.confirmed }}</dd></div>
+          <div><dt>Completed</dt><dd>{{ o.completed }}</dd></div>
+          <div><dt>Cancelled</dt><dd>{{ o.cancelled }}</dd></div>
+        </dl>
+      </article>
+      <article class="kpi">
+        <h2>Still to deliver</h2>
+        <p class="kpi-value">{{ qty(o.pendingBulkQuantity) }}</p>
+        <p class="kpi-sub">bulk quantity open · {{ o.pendingFulfillments }} fulfillment{{ o.pendingFulfillments === 1 ? '' : 's' }} pending</p>
+      </article>
+    }
+    @if (d.customers; as c) {
+      <article class="kpi">
+        <h2>Customers</h2>
+        <p class="kpi-value">{{ c.totalCustomers }}</p>
+        <dl class="kpi-split">
+          <div><dt>New</dt><dd>{{ c.newCustomers }}</dd></div>
+          <div><dt>Bought</dt><dd>{{ c.activeCustomers }}</dd></div>
+        </dl>
+      </article>
+    }
+    @if (d.returns; as r) {
+      <article class="kpi">
+        <h2>Returns</h2>
+        <p class="kpi-value">{{ money(r.returnValue) }}</p>
+        <p class="kpi-sub">{{ r.returns }} accepted · {{ money(r.refunded) }} refunded · {{ money(r.creditIssued) }} credit</p>
+      </article>
+    }
+  </section>
+
+  <div class="dashboard-grid">
+    @if (d.sales) {
+      <section class="ui-card span-2">
+        <h2>Sales trend</h2>
+        <p>Invoice totals per {{ d.salesTrendGrouping }}, including GST.</p>
+        <app-line-chart [points]="trend()" valueType="money" label="Sales per {{ d.salesTrendGrouping }}" countLabel="invoices" />
+      </section>
+    }
+    @if (d.orders) {
+      <section class="ui-card">
+        <h2>Orders by status</h2>
+        <p>Orders created in the period.</p>
+        <app-bar-chart [points]="orderStatuses()" valueType="count" label="Orders by status" />
+      </section>
+    }
+    @if (d.payments) {
+      <section class="ui-card">
+        <h2>Payment collection</h2>
+        <p>Recorded payments by method.</p>
+        <app-bar-chart [points]="collections()" valueType="money" label="Payments by method" countLabel="payments" />
+      </section>
+    }
+    @if (d.sales) {
+      <section class="ui-card">
+        <h2>Top products</h2>
+        <p>By invoiced value.</p>
+        <app-bar-chart [points]="topProducts()" valueType="money" label="Top products by sales" />
+      </section>
+    }
+
+    @if (attention().length || d.inventory) {
+      <section class="ui-card">
+        <h2>Needs attention</h2>
+        <ul class="attention">
+          @for (item of attention(); track item.label) {
+            <li [class.quiet]="!item.count"><a [routerLink]="item.link" [queryParams]="item.query"><strong>{{ item.count }}</strong> {{ item.label }}</a></li>
+          }
+          @if (d.inventory; as inv) {
+            <li [class.quiet]="!inv.lowStockCount"><a routerLink="/inventory/low-stock"><strong>{{ inv.lowStockCount }}</strong> low-stock item{{ inv.lowStockCount === 1 ? '' : 's' }}</a></li>
+          }
+        </ul>
+        @if (d.inventory?.lowStock?.length) {
+          <table class="ui-table compact">
+            <caption class="ui-muted">Lowest stock</caption>
+            <thead><tr><th scope="col">SKU</th><th scope="col">Warehouse</th><th scope="col" class="ui-num">Available</th><th scope="col" class="ui-num">Minimum</th></tr></thead>
+            <tbody>
+              @for (item of d.inventory!.lowStock; track item.productSkuId + item.warehouseName) {
+                <tr><td>{{ item.skuCode }} <small>{{ item.productName }}</small></td><td>{{ item.warehouseName }}</td><td class="ui-num">{{ qty(item.available) }}</td><td class="ui-num">{{ qty(item.minimum) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        }
+      </section>
+    }
+
+    @if (d.orders) {
+      <section class="ui-card">
+        <h2>Recent orders</h2>
+        @if (d.recentOrders.length) {
+          <table class="ui-table compact">
+            <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Status</th><th scope="col" class="ui-num">Value</th></tr></thead>
+            <tbody>
+              @for (o of d.recentOrders; track o.orderId) {
+                <tr>
+                  <td><a [routerLink]="o.isBulkOrder ? ['/orders/bulk', o.orderId] : ['/orders', o.orderId]">{{ o.orderNumber }}</a></td>
+                  <td>{{ o.customerName }}</td>
+                  <td><span class="ui-badge" [class.ui-badge-muted]="o.status === 'cancelled'">{{ label(o.status) }}</span></td>
+                  <td class="ui-num">{{ money(o.grandTotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else { <div class="ui-empty"><strong>No orders yet.</strong></div> }
+      </section>
+    }
+    @if (d.payments) {
+      <section class="ui-card">
+        <h2>Recent payments</h2>
+        @if (d.recentPayments.length) {
+          <table class="ui-table compact">
+            <thead><tr><th scope="col">Receipt</th><th scope="col">Customer</th><th scope="col">Method</th><th scope="col" class="ui-num">Amount</th></tr></thead>
+            <tbody>
+              @for (p of d.recentPayments; track p.paymentId) {
+                <tr>
+                  <td><a [routerLink]="['/payments', p.paymentId]">{{ p.paymentNumber }}</a></td>
+                  <td>{{ p.customerName }}</td>
+                  <td>{{ p.methodName }}</td>
+                  <td class="ui-num">{{ money(p.amount) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else { <div class="ui-empty"><strong>No payments yet.</strong></div> }
+      </section>
+    }
   </div>
-</section>
+} @else {
+  <p class="ui-muted" aria-live="polite">Loading the overview…</p>
+}
